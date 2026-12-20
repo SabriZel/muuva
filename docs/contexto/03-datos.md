@@ -72,7 +72,7 @@ animales (
   id uuid primary key,
   finca_id uuid references fincas,
   marca_id uuid references marcas,   -- define el dueño
-  numero text,                       -- '157' (número junto a la marca)
+  numero text null,                  -- '157'. Puede ser null SOLO en terneros/as todavía sin marcar
   arete text null,                   -- '0457'
   nombre text null,                  -- 'Pinta'
   sexo text not null,                -- 'H' | 'M'

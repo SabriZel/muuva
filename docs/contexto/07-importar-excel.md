@@ -12,7 +12,7 @@ La finca ya tiene datos en Excel. La carga tiene que ser **a prueba de planillas
 
 | Dato de Muuva | Títulos que se reconocen (sin tildes ni mayúsculas) | Obligatorio |
 |---|---|---|
-| Número | numero, nro, n°, marca, caravana | Sí |
+| Número | numero, nro, n°, marca, caravana | Sí, salvo terneros/as (pueden venir sin número) |
 | Sigla de la marca | sigla, marca fierro, fierro, dueño, propietario | Si hay varias marcas |
 | Categoría | categoria, tipo, clase | Sí (o deducible del sexo y la edad) |
 | Sexo | sexo, s, m/h | Si no sale de la categoría |
@@ -28,7 +28,7 @@ La finca ya tiene datos en Excel. La carga tiene que ser **a prueba de planillas
 | Estado reproductivo | preñada, estado, tacto | No (se guarda como evento `prenez`) |
 
 4. **Vista previa:** tabla con todas las filas y una columna "Revisar" con lo que encontró:
-   - 🔴 **No se puede cargar:** falta el número; categoría que no se entiende.
+   - 🔴 **No se puede cargar:** falta el número (en un animal que no es ternero/a); categoría que no se entiende.
    - 🟠 **Revisar:** marca + número repetidos (dentro del archivo o con lo que ya hay); la madre no existe en el archivo ni en la finca (se carga sin madre); fecha mal escrita; seña que no es sí/no.
    - Cada problema se puede arreglar en la misma tabla tocando la celda.
 5. Botón **Cargar N animales** (los rojos quedan afuera y se pueden bajar como Excel para corregir).

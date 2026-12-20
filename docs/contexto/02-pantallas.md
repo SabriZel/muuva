@@ -18,7 +18,9 @@ Arriba el nombre **muuva** (logotipo, sin ícono). Título "Tu ganado, en orden 
 3. **¿Cómo quieres cargar tus animales?**
    - **Desde un Excel** — "Si ya tienes una planilla" → va a Cargar desde Excel.
    - **Uno por uno** — "De a poco, cuando tengas tiempo" → va a Agregar animal.
-   - **Pasando por la manga** — "Escaneas los aretes uno tras otro" → en la fase 1 muestra "Pronto" y lleva a Uno por uno.
+   - **Pasando por la manga** — "Escaneas los aretes uno tras otro" → en la fase 1 se muestra con la etiqueta "Pronto" y **no se puede elegir**.
+
+En la fase 1 viene elegida **Desde un Excel** (la finca ya tiene sus datos en Excel), no la manga como en la captura.
 
 Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 
@@ -67,13 +69,14 @@ Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 ## 5 · Agregar animal (`AgregarAnimal.dc.html`, computadora `Escritorio-AgregarAnimal.dc.html`)
 
 - **Sacar foto** (opcional).
-- **Marca de fierro \*** (número) y la **sigla del dueño** en botones (EZ, CZ, LZ…). Si la finca tiene una sola marca, va elegida y no se muestra.
+- **Marca de fierro \*** (número; **opcional solo para Ternero/Ternera**, ver abajo) y la **sigla del dueño** en botones (EZ, CZ, LZ…). Si la finca tiene una sola marca, va elegida y no se muestra.
 - **¿Qué es? \*** Vaca · Vaquilla · Ternero (con "macho o hembra") · Toro · Torete. Cada uno con su punto de color.
 - **Arete** (si tiene), **Su madre** (marca; busca entre las vacas de la finca), **¿Tiene seña?** Sí / No.
 - **+ Raza, edad, peso y lote** (abre campos opcionales): raza, fecha de nacimiento **o** edad aproximada ("unos 3 años"), peso, lote.
 - Si es Ternero y se elige madre, el dueño se completa solo: "Igual que su madre · Ernesto".
 - Texto de ayuda: "Solo lo que tiene * es obligatorio. Lo demás lo puedes completar después."
 - Botones: **Guardar animal** (celular); **Guardar** y **Guardar y agregar otro** (computadora).
+- **Terneros sin número:** muchos terneros se marcan recién al destete. Si es Ternero o Ternera, el número puede quedar vacío: en las listas se muestra "—" en el cuadro de marca (como en la captura de Animales) y se nombra "Ternero de la 157" (el número de la madre). Cuando lo marcan, se le pone el número con **Editar datos**. Al destetar, la app pregunta "¿Ya tiene número?" y avisa en Inicio si hay terneros destetados sin número.
 - Valida: marca + número repetidos en la finca → "Ya hay un animal con la marca EZ 157. ¿Es el mismo?".
 - Computadora: a la derecha, cuadro "¿Tienes muchos animales? Arrastra tu Excel aquí".
 
@@ -104,6 +107,15 @@ Reglas comunes:
 - **Guardar** cierra, muestra un aviso abajo "Parto guardado · Deshacer" durante 5 segundos (deshacer = evento de anulación) y vuelve a donde estaba.
 - Sin señal, el aviso dice "Guardado en el celular. Se sube cuando haya señal."
 - Computadora: los mosaicos a la izquierda y el formulario a la derecha; casilla "Anotar a todo un lote".
+
+## Lo que muestran las capturas y NO va en la fase 1
+
+Las capturas son de la app completa. En la fase 1 se dejan **fuera** o con la etiqueta **"Pronto"**:
+- Bienvenida: "Pasando por la manga" (con "Pronto", no elegible).
+- Inicio: avisos de depósito ("Queda sal para 5 días", "Quedan 8 dosis de antiparasitario"); solo van los avisos de la sección 7 de `04-reglas.md`.
+- Panel de computadora: el botón "Tareas del equipo" (fase 2), y "Lo que entró / Lo que se gastó" (plata, fase 3).
+- "Marcar hecho" en los avisos: **no va**, porque los avisos se calculan solos. En su lugar cada aviso tiene un botón de acción (**Anotar**, **Ver**): el aviso desaparece cuando se anota lo que corresponde.
+- Ficha: "Lo que costó" (fase 3, con "Pronto").
 
 ## 8 · Ajustes mínimos de la fase 1 (`Ajustes.dc.html`)
 
