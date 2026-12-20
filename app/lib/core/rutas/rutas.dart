@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../catalogo/catalogo.dart';
 import '../textos.dart';
 import 'pantalla_pendiente.dart';
 
@@ -16,6 +17,9 @@ abstract final class Rutas {
   static const String anotar = '/anotar';
   static const String resumen = '/resumen';
   static const String ajustes = '/ajustes';
+
+  /// Solo en modo debug: todos los componentes base.
+  static const String catalogo = '/catalogo';
 
   /// Dirección de la ficha de un animal.
   static String fichaDe(String id) => '/ficha/${Uri.encodeComponent(id)}';
@@ -43,6 +47,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       _pendiente(Rutas.anotar, Textos.anotar),
       _pendiente(Rutas.resumen, Textos.resumen),
       _pendiente(Rutas.ajustes, Textos.ajustes),
+      if (mostrarCatalogo)
+        GoRoute(
+          path: Rutas.catalogo,
+          builder: (context, state) => Catalogo(
+            letraGrande: state.uri.queryParameters['letra'] == 'grande',
+            desde:
+                double.tryParse(state.uri.queryParameters['desde'] ?? '') ?? 0,
+          ),
+        ),
     ],
     errorBuilder: (context, state) => const PantallaPendiente(
       titulo: Textos.pantallaNoEncontrada,

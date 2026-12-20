@@ -32,7 +32,7 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
 - [x] **Parte 1 · App base** · 20 dic 2026
   > Lee CLAUDE.md. Crea la app Flutter dentro de `app/` (org `bo.muuva`, nombre `muuva`, plataformas android, ios, web y windows) sin borrar las carpetas que ya existen en `lib/`. Agrega los paquetes de la lista de Tecnología, `flutter_lints` estricto y `build_runner`. Arma `main.dart` con Riverpod y `go_router` con rutas vacías para: entrar, bienvenida, inicio, animales, ficha/:id, agregar, importar, anotar, resumen, ajustes. Lee `SUPABASE_URL` y `SUPABASE_ANON_KEY` con `--dart-define-from-file=.env` y deja un `app/.env.ejemplo`. Agrega `datos_privados/` y `app/.env` al `.gitignore`. Terminado: `flutter analyze` limpio, `flutter test` con una prueba de humo y `flutter run -d chrome` abre una pantalla con "Muuva".
 
-- [ ] **Parte 2 · Marca y componentes**
+- [x] **Parte 2 · Marca y componentes** · 20 dic 2026
   > Lee CLAUDE.md y docs/contexto/05-diseno.md, y mira docs/boceto/Bienvenida.dc.html, Main.dc.html, Animales.dc.html y Escritorio-Panel.dc.html. Crea en `core/marca/` el tema y los tokens, y en `core/widgets/` todos los componentes base de la lista. Agrega `BarraAbajo` para celular y `BarraLateral` para computadora (corte 900 px) con el logo SVG. Genera los íconos de la app con `flutter_launcher_icons` desde `assets/marca/muuva-icono-app-1024.png`, el manifest de la web (nombre Muuva, color #1F5E3A) y empaqueta Roboto para web. Crea una ruta `/catalogo` (solo en modo debug) que muestre cada componente en sus estados. Terminado: el catálogo se ve como el boceto en 360 px y en 1440 px, y con Letra grande no se corta nada. Muéstrame capturas.
 
 - [ ] **Parte 3 · Reglas del negocio**
@@ -92,3 +92,4 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
 | Parte | Fecha | Qué quedó |
 |---|---|---|
 | 1 · App base | 20 dic 2026 | App Flutter en `app/` (android, ios, web, windows) con Riverpod, go_router y las 10 rutas vacías; claves de Supabase por `.env`; lints estrictos; 2 pruebas de humo. `flutter_launcher_icons` va como herramienta global por choque de versiones con `flutter_svg`. |
+| 2 · Marca y componentes | 20 dic 2026 | Tema y tokens en `core/marca/` (colores, letra, medidas, Letra grande ×1,3); 14 componentes en `core/widgets/` (más `FilaAnimal` y `ArmazonMuuva`); barra de abajo y lateral con corte en 900 px; íconos de la app, manifest web y Roboto 500–800 empaquetada; `/catalogo` en debug. 16 pruebas. |
