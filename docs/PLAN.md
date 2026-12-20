@@ -1,0 +1,94 @@
+# Plan parte por parte · Fases 0 y 1
+
+Cada parte es un pedido para Claude Code. Se hacen **en orden y de a una**. Al terminar una, Claude Code la marca con `[x]`, pone la fecha y una línea de lo que quedó.
+
+Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el pedido de la parte). Para revisar sin programar: **`/revisar`**.
+
+---
+
+## Fase 0 · Preparación (lo haces tú, sin código)
+
+- [ ] **0.A Instalar herramientas.** Git, [Flutter](https://docs.flutter.dev/get-started/install) (canal estable), Android Studio (para el SDK de Android y un emulador), VS Code con la extensión de Flutter, Chrome, y Claude Code. Comprobar con `flutter doctor` (todo en verde salvo Xcode si no usas Mac). Opcional para probar el servidor en tu computadora: Docker Desktop y la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started).
+- [ ] **0.B Crear Supabase.** En supabase.com, plan gratis, dos proyectos: `muuva-prueba` y `muuva-real` (región São Paulo, la más cercana). En cada uno: *Authentication → Providers*: activar **Email** (con código de 6 dígitos: en *Email Templates* usar `{{ .Token }}`) y **Google** (necesita crear credenciales OAuth en Google Cloud; se puede dejar para la parte 6). Copiar *Project URL* y *anon key* de `muuva-prueba` a `app/.env` (ver parte 1). La clave `service_role` **nunca** va en la app ni en el repositorio.
+- [ ] **0.C Conversar con la finca.** Con las 3 personas, usando la guía de entrevista. Confirmar y anotar en `docs/contexto/08-finca.md` (lo crea Claude Code con tus notas):
+  - quiénes son, qué rol tendría cada uno y si todos pueden ver la plata;
+  - qué celular usa cada uno (Android o iPhone) y si hay señal en la casa o en el campo;
+  - cómo identifican a los animales (marca, número, arete, nombre) y cuántas marcas/dueños hay;
+  - nombres que usan para cada categoría (¿torete o torillo? ¿vaquilla o vaquillona?);
+  - a qué edad destetan, cuándo es la temporada de servicio, si hacen IATF;
+  - qué vacunas ponen y cuándo (aftosa, rabia, carbunco, brucelosis…);
+  - qué anotan hoy en el cuaderno y qué les cuesta más.
+- [ ] **0.D Revisar el Excel.** Ponerlo en `datos_privados/` (esa carpeta está en `.gitignore`: **los datos reales no se suben a GitHub**). Pedir a Claude Code: *"Lee el Excel de datos_privados/, dime qué columnas tiene, cómo se emparejan con docs/contexto/07-importar-excel.md y qué hay que limpiar. No lo subas al repo."*
+- [ ] **0.E Tablero.** En GitHub: *Projects → New project → Board* con columnas Por hacer, En curso, Hecho. Una tarjeta por parte de este plan.
+
+**Puerta de la fase 0:** la finca acepta usar Muuva un mes.
+
+---
+
+## Fase 1 · Prototipo (con Claude Code)
+
+### Ciclo 1 · Cimientos (semanas 3 y 4)
+
+- [ ] **Parte 1 · App base**
+  > Lee CLAUDE.md. Crea la app Flutter dentro de `app/` (org `bo.muuva`, nombre `muuva`, plataformas android, ios, web y windows) sin borrar las carpetas que ya existen en `lib/`. Agrega los paquetes de la lista de Tecnología, `flutter_lints` estricto y `build_runner`. Arma `main.dart` con Riverpod y `go_router` con rutas vacías para: entrar, bienvenida, inicio, animales, ficha/:id, agregar, importar, anotar, resumen, ajustes. Lee `SUPABASE_URL` y `SUPABASE_ANON_KEY` con `--dart-define-from-file=.env` y deja un `app/.env.ejemplo`. Agrega `datos_privados/` y `app/.env` al `.gitignore`. Terminado: `flutter analyze` limpio, `flutter test` con una prueba de humo y `flutter run -d chrome` abre una pantalla con "Muuva".
+
+- [ ] **Parte 2 · Marca y componentes**
+  > Lee CLAUDE.md y docs/contexto/05-diseno.md, y mira docs/boceto/Bienvenida.dc.html, Main.dc.html, Animales.dc.html y Escritorio-Panel.dc.html. Crea en `core/marca/` el tema y los tokens, y en `core/widgets/` todos los componentes base de la lista. Agrega `BarraAbajo` para celular y `BarraLateral` para computadora (corte 900 px) con el logo SVG. Genera los íconos de la app con `flutter_launcher_icons` desde `assets/marca/muuva-icono-app-1024.png`, el manifest de la web (nombre Muuva, color #1F5E3A) y empaqueta Roboto para web. Crea una ruta `/catalogo` (solo en modo debug) que muestre cada componente en sus estados. Terminado: el catálogo se ve como el boceto en 360 px y en 1440 px, y con Letra grande no se corta nada. Muéstrame capturas.
+
+- [ ] **Parte 3 · Reglas del negocio**
+  > Lee docs/contexto/03-datos.md y 04-reglas.md. En `domain/` crea los modelos (Finca, Marca, Lote, Animal, Evento con sus datos por tipo como clases selladas) y las funciones puras de las secciones 0 a 8 de 04-reglas.md: eventos vigentes, categoría, edad, estado, estado reproductivo y fecha probable de parto, dueño, último peso y ganancia diaria, UA, avisos de Inicio e indicadores de cría. Todo recibe `hoy` como parámetro (nada de `DateTime.now()` adentro). Escribe pruebas con casos normales y raros (sin fecha de nacimiento, evento anulado, madre desconocida, parto sin preñez registrada, dos pesajes el mismo día). Terminado: `flutter test` en verde y cobertura de `domain/` mayor a 90 %.
+
+- [ ] **Parte 4 · Servidor Supabase**
+  > Lee docs/contexto/03-datos.md. En `supabase/` inicializa la configuración de la CLI y escribe las migraciones en `supabase/migrations/` (la CLI exige ese nombre): tablas, índices, funciones `es_miembro` y `rol_en`, triggers (`seq`, dueño al crear finca, `creado_por = auth.uid()`), y todas las políticas RLS de la tabla de permisos. Escribe pruebas SQL en `supabase/tests/` (pgTAP) que comprueben, con usuarios dueño, capataz, peón y veterinario, quién ve y quién puede insertar qué; sobre todo que el capataz recibe 0 filas de `eventos_plata` y que nadie puede hacer update ni delete de `eventos`. Crea `supabase/datos_prueba/finca_ejemplo.sql` con un script generador (Dart o Python, guardado en el repo) que arme la finca de ejemplo del boceto: "Estancia de ejemplo", marcas EZ Ernesto, CZ Carmen y LZ Luis, 4 lotes, unos 225 animales (142 vacas, 58 terneros, 4 toros, el resto vaquillas y toretes) con eventos de los últimos 2 años coherentes con las reglas (partos, tactos, vacunas, pesajes, algunas ventas y bajas), incluidas Pinta (EZ 157), Mora, Canela y el toro Bravo. Terminado: `supabase db reset` y `supabase test db` pasan; explícame cómo aplicar las migraciones a `muuva-prueba` con `supabase link` y `supabase db push`.
+
+- [ ] **Parte 5 · Base en el celular**
+  > Lee docs/contexto/03-datos.md y 06-sin-senal.md. En `data/local/` crea la base Drift con las mismas tablas más `cola_por_subir`, `fotos_por_subir`, `sync_estado` y `yo`, con soporte web (WASM). En `data/` crea repositorios (`AnimalesRepositorio`, `EventosRepositorio`, `FincasRepositorio`) que guardan local y encolan en una sola transacción, y exponen `Stream`s que ya devuelven los cálculos de `domain/` (por ejemplo, la lista de animales con su categoría y estado). Carga la finca de ejemplo localmente en modo debug para probar sin servidor. Terminado: pruebas de los repositorios con base en memoria, incluida la de que guardar un parto crea la cría y deja 2 entradas en la cola.
+
+### Ciclo 2 · Entrar y los animales (semanas 5 y 6)
+
+- [ ] **Parte 6 · Entrar, Bienvenida y crear la finca**
+  > Lee docs/contexto/02-pantallas.md (Entrar y Bienvenida) y mira docs/boceto/Bienvenida.dc.html. Haz la pantalla Entrar (correo con código de 6 dígitos y Google con Supabase Auth) y la Bienvenida con sus tres preguntas. Al tocar Empezar se crea la finca local (y se encola), con la marca y el lote por defecto, y se va al camino elegido. Si la persona tiene una invitación pendiente, entra directo a esa finca. Guía paso a paso para configurar Google en Supabase si falta. Terminado: alguien nuevo entra, crea su finca y llega a Inicio; al cerrar y abrir la app sigue adentro.
+
+- [ ] **Parte 7 · Mis animales y la ficha**
+  > Lee 02-pantallas.md (secciones 3 y 4) y mira Animales, Escritorio-Animales, Ficha y Escritorio-Ficha del boceto. Haz la lista del celular y la tabla de la computadora con buscador, chips de filtro, filtro por dueño y panel lateral; y la ficha con su historia. Todo leído de los repositorios y calculado con `domain/`. Agrega "Descargar Excel" de la lista visible. Terminado: con la finca de ejemplo, buscar "157" encuentra a Pinta, el filtro Preñadas cuadra con las reglas, y la lista de 225 animales se desplaza fluida en un celular de gama baja.
+
+- [ ] **Parte 8 · Agregar animal**
+  > Lee 02-pantallas.md (sección 5) y mira AgregarAnimal y Escritorio-AgregarAnimal. Haz el formulario con validación de marca repetida, madre buscable, dueño heredado de la madre, foto comprimida y campos opcionales plegables. "Guardar y agregar otro" deja la marca y el tipo elegidos. Terminado: agregar un ternero con madre lo muestra en la historia de la madre y con su mismo dueño.
+
+- [ ] **Parte 9 · Cargar desde Excel**
+  > Lee docs/contexto/07-importar-excel.md (y la sección de columnas de la finca si ya existe). Haz el flujo completo: elegir archivo, hoja, emparejar columnas, vista previa con problemas editables, carga en una transacción, resultado y "Bajar plantilla". Crea 3 archivos de prueba en `app/test/fixtures/` (uno limpio, uno desordenado, uno con errores) y pruebas para la limpieza. Terminado: el archivo desordenado carga bien lo que se puede y explica lo que no.
+
+### Ciclo 3 · Anotar y lo de hoy (semanas 7 y 8)
+
+- [ ] **Parte 10 · Anotar rápido**
+  > Lee 02-pantallas.md (sección 7) y 03-datos.md (tipos de evento), y mira Anotar y Escritorio-Anotar. Haz los 9 mosaicos con sus formularios, el elegir animal o lote, "¿Cuándo?" con Hoy por defecto, la línea de qué va a pasar, el aviso con Deshacer (anulación) y "Anotar a todo un lote" en computadora. Los montos de compra y venta solo aparecen para el rol Dueño y van a `eventos_plata`. Desde la ficha, "Anotar algo" abre con el animal ya elegido. Terminado: anotar un parto toma menos de 20 segundos y 5 toques; el ternero aparece en Mis animales al instante, también en modo avión.
+
+- [ ] **Parte 11 · Inicio con lo de hoy**
+  > Lee 02-pantallas.md (sección 2) y 04-reglas.md (sección 7), y mira Main y Escritorio-Panel. Haz Inicio con saludo, contadores, avisos de "Hoy tienes que hacer" (cada uno abre su destino con el filtro o los animales ya elegidos), estado vacío "Todo al día", y en computadora la tabla Por parir pronto y el gráfico de nacimientos por mes. Haz también Resumen simple (contadores por categoría y bajas del año). Terminado: con la finca de ejemplo y una fecha fija de prueba, los avisos coinciden con las reglas; hay pruebas de widget para Inicio.
+
+- [ ] **Parte 12 · Sincronizar**
+  > Lee docs/contexto/06-sin-senal.md completo. Haz el sincronizador (subir en orden con upsert, bajar por `seq`, reintentos, errores que no bloquean), la cola de fotos con la opción de solo wifi, el estado de guardado en todas las pantallas y la pantalla de primera carga. Haz las 4 pruebas obligatorias contra el Supabase local y escribe en `docs/pruebas-sin-senal.md` cómo repetirlas a mano en dos teléfonos. Terminado: las 4 pruebas pasan.
+
+### Ciclo 4 · Entregar (semanas 9 y 10)
+
+- [ ] **Parte 13 · Ajustes y equipo**
+  > Lee 02-pantallas.md (sección 8) y mira Ajustes y Equipo. Haz los ajustes mínimos de la fase 1: nombre de la finca, marcas y dueños, lotes, edad de destete y edad adulta, Letra grande, solo wifi para fotos, invitar por correo con rol, quitar acceso, "Cosas que no se pudieron subir" y cerrar sesión. Terminado: el dueño invita a un capataz por correo; el capataz entra, ve la finca, anota, y no ve ningún precio.
+
+- [ ] **Parte 14 · Armar el APK y la web solos**
+  > Crea `.github/workflows/`: en cada push a `dev` corre analyze y test; en cada etiqueta `v*` arma el APK firmado (la llave va en los secretos de GitHub; explícame cómo crearla) y lo sube a GitHub Releases, y arma la web y la publica en Cloudflare Pages (`muuva`), con las claves de Supabase como secretos. Escribe `docs/entregar.md` con los pasos para sacar una versión. Terminado: la etiqueta `v0.1.0` deja un APK descargable y la web en `muuva.pages.dev`.
+
+- [ ] **Parte 15 · Pulir y probar en el campo**
+  > Revisa toda la app contra el boceto y la lista "Terminado significa" de CLAUDE.md, pantalla por pantalla, en 360 px, 1440 px y con Letra grande. Arregla textos, espacios, estados vacíos y errores. Mide el arranque y el desplazamiento en modo profile en un Android de gama baja. Prueba la web en Safari de iPhone instalada en la pantalla de inicio. Escribe `docs/guia-de-uso.md`: una página con capturas para la gente de la finca (cómo instalar en Android, cómo agregar a inicio en iPhone, cómo anotar un parto, qué significa "por subir"). Terminado: lista de lo revisado con todo marcado.
+
+- [ ] **Parte 16 · Entregar a la finca y seguir el uso**
+  > Ayúdame a preparar la entrega: cargar el Excel real limpio en el ambiente real, crear las cuentas e invitaciones de las 3 personas, y una planilla `docs/seguimiento.md` para anotar cada semana qué usan, qué no, qué piden y qué errores aparecen.
+
+**Puerta de la fase 1:** la finca usa Muuva un mes en vez del cuaderno.
+
+---
+
+## Progreso
+
+| Parte | Fecha | Qué quedó |
+|---|---|---|
+| — | — | — |

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reproducción</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -4px 0 -8px; font-size: 17px; font-weight: 800; color: #1F5E3A">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>Inicio</a>
+    <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Reproducción</h1>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 26px; font-weight: 800; color: #226B40">78%</span><span style="font-size: 13px; font-weight: 700; color: #6C6C70; text-align: center">Preñadas</span></div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 26px; font-weight: 800; color: #B83267">13</span><span style="font-size: 13px; font-weight: 700; color: #6C6C70; text-align: center">Meses entre partos</span></div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 26px; font-weight: 800; color: #7048C2">9</span><span style="font-size: 13px; font-weight: 700; color: #6C6C70; text-align: center">Por revisar preñez</span></div>
+    </div>
+
+    <h2 style="margin: 4px 0 0; font-size: 20px; font-weight: 800">Próximos partos</h2>
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 4px 14px; display: flex; flex-direction: column">
+      <sc-for list="{{partos}}" as="p" hint-placeholder-count="4">
+        <a href="Ficha.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EEEEF1">
+          <span style="width: 46px; height: 46px; border-radius: 12px; background: #FCE7EF; color: #9C2556; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.1"><span style="font-size: 17px; font-weight: 800">{{p.arete}}</span><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.8">MARCA</span></span>
+          <span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 17px; font-weight: 800">{{p.nombre}}</span><span style="font-size: 14px; font-weight: 600; color: #6C6C70">{{p.fecha}}</span></span>
+          <span style="{{p.badge}}">{{p.falta}}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <h2 style="margin: 4px 0 0; font-size: 20px; font-weight: 800">Toros</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800">Bravo · 004</span><span style="font-size: 14px; font-weight: 600; color: #6C6C70">31 crías · 82%</span></div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800">Lucero · 034</span><span style="font-size: 14px; font-weight: 600; color: #6C6C70">22 crías · 74%</span></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="IATF.dc.html" style="min-height: 56px; border-radius: 18px; background: #FCE7EF; color: #8C1D47; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800">IATF · Lote 3</a>
+      <a href="Anotar.dc.html" style="min-height: 56px; border-radius: 18px; background: #1F5E3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800">+ Anotar</a>
+    </div>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pill = (bg, c) => 'flex-shrink: 0; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 800; background: ' + bg + '; color: ' + c;
+    const partos = [
+      { arete: '212', nombre: 'Mora', fecha: 'Aprox. 22 dic', falta: '3 días', badge: pill('#FFF3DF', '#8A4B00') },
+      { arete: '075', nombre: 'Gaviota', fecha: 'Aprox. 24 dic', falta: '5 días', badge: pill('#FFF3DF', '#8A4B00') },
+      { arete: '157', nombre: 'Pinta', fecha: 'Aprox. 12 ene', falta: '24 días', badge: pill('#EEEEF1', '#3A3A3C') },
+      { arete: '198', nombre: 'Lucera', fecha: 'Aprox. 28 ene', falta: '40 días', badge: pill('#EEEEF1', '#3A3A3C') },
+    ];
+    return { partos };
+  }
+}
+</script>
+</body>
+</html>

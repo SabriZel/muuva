@@ -1,0 +1,108 @@
+# 02 · Pantallas de la fase 1
+
+Referencia visual: `docs/boceto/`. Esta guía dice **qué hace** cada pantalla; el boceto dice **cómo se ve**. Si chocan, gana el comportamiento de esta guía y el aspecto del boceto.
+
+## Navegación
+
+- **Celular:** barra de abajo fija con 4 botones: **Inicio**, **Animales**, **Anotar** (botón central destacado, verde) y **Resumen**. En la fase 1, Resumen muestra solo contadores simples; el resumen completo es de la fase 2.
+- **Computadora (≥ 900 px):** barra lateral izquierda con el logo Muuva arriba, el nombre de la finca debajo ("Estancia [FINCA] ▾", toca para cambiar de finca), y el menú: Inicio, Mis animales, Anotar, Sanidad, Insumos, Potreros, Reproducción, Plata, Resumen. En la fase 1 los módulos que no existen se muestran con la etiqueta "Pronto" y no se pueden tocar.
+- **Estado de guardado**, siempre visible (arriba en celular, abajo de la barra lateral en computadora): "Todo guardado · sincronizado" en verde, "3 por subir · se suben cuando haya señal" en ámbar, "Sin señal: se guarda en el celular" en gris.
+- Cada pantalla interior tiene **botón de volver** arriba a la izquierda con el nombre de la pantalla anterior ("‹ Mis animales").
+
+## 1 · Bienvenida (`Bienvenida.dc.html`) — solo la primera vez
+
+Arriba el nombre **muuva** (logotipo, sin ícono). Título "Tu ganado, en orden y en tu bolsillo". Subtítulo "Tres preguntas y empiezas. Funciona aunque no tengas señal."
+
+1. **¿Cómo se llama tu finca?** campo de texto (obligatorio).
+2. **¿Cuántos animales tienes más o menos?** tres opciones: Hasta 100 · 100 a 200 · Más de 200. Solo sirve para ajustar consejos; no limita nada.
+3. **¿Cómo quieres cargar tus animales?**
+   - **Desde un Excel** — "Si ya tienes una planilla" → va a Cargar desde Excel.
+   - **Uno por uno** — "De a poco, cuando tengas tiempo" → va a Agregar animal.
+   - **Pasando por la manga** — "Escaneas los aretes uno tras otro" → en la fase 1 muestra "Pronto" y lleva a Uno por uno.
+
+Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
+
+### Entrar (no está en el boceto; diseñarla con el mismo estilo)
+
+- Logotipo, una línea: "Entra con tu correo. Te mandamos un código."
+- Campo de correo + botón **Mandar código**. Luego 6 casillas grandes para el código.
+- Botón alterno **Entrar con Google**.
+- Si la persona fue invitada a una finca, entra directo a esa finca y **no** ve la Bienvenida.
+- La sesión queda abierta en el teléfono; no se pide volver a entrar salvo que cierre sesión.
+
+## 2 · Inicio (`Main.dc.html`, computadora `Escritorio-Panel.dc.html`)
+
+- Arriba: "Estancia [nombre] ▾" y el saludo según la hora ("Buenos días", "Buenas tardes", "Buenas noches").
+- **Tres contadores** grandes: Vacas, Terneros, Toros (calculados por categoría; vaquillas y toretes cuentan aparte en Mis animales).
+- **Hoy tienes que hacer**: tarjetas calculadas desde los eventos (ver `04-reglas.md` → Avisos). En la fase 1:
+  - *N vacas por parir* — "Esta semana" → abre Mis animales filtrado por "Por parir".
+  - *Vacuna de [nombre]* — "Lote X · en N días", si hay una vacuna programada (evento `vacuna` con fecha futura o próxima dosis).
+  - *N vacas vacías* — "Más de 4 meses sin preñarse".
+  - *N terneros para destetar* — "Cumplieron [edad de destete]".
+  - Si no hay nada: "Todo al día. Buen trabajo." con el símbolo de Muuva.
+- Botón grande **Anotar algo**.
+- Computadora: además, tabla "Por parir pronto" (marca, nombre, lote, fecha probable, falta) y gráfico "Nacimientos por mes" del año.
+
+## 3 · Mis animales (`Animales.dc.html`, computadora `Escritorio-Animales.dc.html`)
+
+- Título, total ("225 en total") y botón **+ Agregar**.
+- Buscador: por marca, arete o nombre, con resultado mientras se escribe.
+- Filtros en chips: **Todas · Vacas · Terneros · Toros · Preñadas** (más Vaquillas, Toretes, Por parir y Vacías en un "Más ▾").
+- Filtro **Dueño**: Todos o cada marca ("EZ · Ernesto · 205"). Solo aparece si la finca tiene más de una marca.
+- **Celular:** lista. Cada fila: cuadro con la marca (`EZ`) y el número, nombre o "Sin nombre", detalle ("Vaca · Arete 0457") y una píldora de estado: Preñada (verde), Por parir (ámbar), Vacía (rojo), Al pie / Activo / Destetado (gris).
+- **Computadora:** tabla con columnas Marca, Dueño, Arete, Nombre, Tipo, Edad, Peso, Lote, Seña, Estado. Al tocar una fila se abre un panel a la derecha con el resumen y "Su historia"; botón **Ver ficha completa**. Botón **Descargar Excel**.
+- Los animales dados de baja o vendidos **no** aparecen salvo con el filtro "Ya no están".
+
+## 4 · Ficha del animal (`Ficha.dc.html`, computadora `Escritorio-Ficha.dc.html`)
+
+- Encabezado: nombre (o "Marca 157"), marca, arete, raza, edad, "Con seña" o "Sin seña", dueño con su sigla.
+- Estado grande: "Preñada · pare aprox. 12 ene", "Vacía hace 5 meses", "Al pie de la 157", etc.
+- Datos clave en tarjetas: partos (vacas), último peso con fecha, madre (marca, toca para abrir su ficha), padre si se sabe.
+- **Su historia:** lista de eventos del más nuevo al más viejo, con punto de color por tipo, título, detalle y fecha. Eventos anulados se ven tachados.
+- Botones **+ Anotar algo** (abre Anotar con este animal ya elegido) y **Editar datos** (nombre, arete, raza, lote, seña; cada cambio queda en el historial).
+- "Lo que costó" se muestra solo al rol Dueño y en la fase 1 dice "Pronto".
+
+## 5 · Agregar animal (`AgregarAnimal.dc.html`, computadora `Escritorio-AgregarAnimal.dc.html`)
+
+- **Sacar foto** (opcional).
+- **Marca de fierro \*** (número) y la **sigla del dueño** en botones (EZ, CZ, LZ…). Si la finca tiene una sola marca, va elegida y no se muestra.
+- **¿Qué es? \*** Vaca · Vaquilla · Ternero (con "macho o hembra") · Toro · Torete. Cada uno con su punto de color.
+- **Arete** (si tiene), **Su madre** (marca; busca entre las vacas de la finca), **¿Tiene seña?** Sí / No.
+- **+ Raza, edad, peso y lote** (abre campos opcionales): raza, fecha de nacimiento **o** edad aproximada ("unos 3 años"), peso, lote.
+- Si es Ternero y se elige madre, el dueño se completa solo: "Igual que su madre · Ernesto".
+- Texto de ayuda: "Solo lo que tiene * es obligatorio. Lo demás lo puedes completar después."
+- Botones: **Guardar animal** (celular); **Guardar** y **Guardar y agregar otro** (computadora).
+- Valida: marca + número repetidos en la finca → "Ya hay un animal con la marca EZ 157. ¿Es el mismo?".
+- Computadora: a la derecha, cuadro "¿Tienes muchos animales? Arrastra tu Excel aquí".
+
+## 6 · Cargar desde Excel
+
+Ver `07-importar-excel.md`. Pasos: elegir archivo → emparejar columnas → vista previa con problemas marcados → **Cargar N animales**.
+
+## 7 · Anotar rápido (`Anotar.dc.html`, computadora `Escritorio-Anotar.dc.html`)
+
+Arriba "¿Qué pasó?" con una cuadrícula de mosaicos grandes (86 px de alto), cada uno con su color:
+
+| Mosaico | Fondo / tinta | Abre |
+|---|---|---|
+| Parió | `#FCE7EF` / `#B83267` | ¿Qué vaca? · ¿Cuándo? · ¿El ternero es… Macho / Hembra? · arete y peso al nacer opcionales |
+| Destete | `#FFF6D6` / `#9A6B00` | ¿Qué terneros? (uno o varios, o "todos los de [edad]") · peso al destete opcional |
+| Vacuna | `#E6F4EA` / `#226B40` | ¿Qué vacuna? · ¿A quién? (un animal, un lote o varios) · próxima dosis opcional |
+| Tratamiento | `#FDE8E6` / `#B3261E` | ¿Qué tiene y qué le pusiste? · animal |
+| Pesaje | `#E0F3F7` / `#16788F` | Animal · peso en kg |
+| Preñez | `#EFE9FB` / `#7048C2` | Vaca · Preñada / Vacía · meses de preñez si se sabe · quién revisó |
+| Compra | `#E4EEFA` / `#1F6FB2` | Animales que llegaron (abre Agregar animal en modo varios) · precio solo para Dueño |
+| Venta | `#FFF0DC` / `#C26A00` | Animales · peso · comprador · precio solo para Dueño |
+| Murió / se perdió | `#EEEEF1` / `#5A5A60` | Animal · causa (Enfermedad, Parto, No aparece, Víbora o accidente, Robo, Otra) · foto opcional |
+
+Reglas comunes:
+- **¿Cuándo?** viene con **Hoy** elegido; también Ayer y "Otro día" (calendario). Nunca permite fechas futuras salvo para programar una vacuna.
+- Elegir animal: buscador por marca, arete o nombre; muestra los últimos usados.
+- Debajo del formulario, una línea dice qué va a pasar: "Se crea su ficha solita, unida a la madre." / "Sale del stock." / "Suma a los kilos destetados por vaca."
+- **Guardar** cierra, muestra un aviso abajo "Parto guardado · Deshacer" durante 5 segundos (deshacer = evento de anulación) y vuelve a donde estaba.
+- Sin señal, el aviso dice "Guardado en el celular. Se sube cuando haya señal."
+- Computadora: los mosaicos a la izquierda y el formulario a la derecha; casilla "Anotar a todo un lote".
+
+## 8 · Ajustes mínimos de la fase 1 (`Ajustes.dc.html`)
+
+Solo: nombre de la finca, marcas y dueños (agregar sigla + nombre), lotes (nombre), **edad de destete** (meses), **Letra grande** (sí/no), **Equipo**: invitar por correo con rol, y cerrar sesión. El resto aparece con "Pronto".

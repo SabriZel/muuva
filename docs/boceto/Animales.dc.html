@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis animales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Mis animales</h1>
+      <a href="AgregarAnimal.dc.html" style="min-height: 44px; padding: 0 16px; border-radius: 22px; background: #1F5E3A; color: #FFFFFF; display: flex; align-items: center; font-size: 16px; font-weight: 800">+ Agregar</a>
+    </div>
+
+    <label style="background: #FFFFFF; border: 2px solid #E5E5EA; border-radius: 16px; min-height: 54px; padding: 0 14px; display: flex; align-items: center; gap: 10px">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input placeholder="Buscar por marca o arete" aria-label="Buscar por marca o arete" style="border: none; outline: none; background: transparent; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 17px; font-weight: 600; flex-grow: 1; min-width: 0; color: #1C1C1E">
+      <span style="display: flex" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="background: #E5E5EA; border-radius: 12px; padding: 3px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+        <sc-for list="{{duenos}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #6C6C70; padding-left: 4px">{{duenoTxt}}</span>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+        <button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <a href="Ficha.dc.html" style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 14px">
+          <span style="width: 52px; height: 52px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.1; {{r.tile}}"><span style="font-size: 18px; font-weight: 800">{{r.marca}}</span><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.8">{{r.marcaLbl}}</span></span>
+          <span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+            <span style="font-size: 18px; font-weight: 800">{{r.nombre}}</span>
+            <span style="font-size: 15px; font-weight: 600; color: #6C6C70">{{r.detalle}}</span>
+          </span>
+          <span style="{{r.badgeStyle}}">{{r.estado}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filtro: 'Todas', dueno: 'Todos' };
+  }
+  renderVals() {
+    const base = 'min-height: 44px; padding: 0 16px; border-radius: 22px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; ';
+    const on = base + 'background: #1F5E3A; color: #FFFFFF; border: 2px solid #1F5E3A';
+    const off = base + 'background: #FFFFFF; color: #3A3A3C; border: 2px solid #E5E5EA';
+    const chips = ['Todas', 'Vacas', 'Terneros', 'Toros', 'Preñadas'].map((l) => ({
+      label: l,
+      style: this.state.filtro === l ? on : off,
+      pick: () => this.setState({ filtro: l }),
+    }));
+    const pill = 'flex-shrink: 0; padding: 6px 10px; border-radius: 12px; font-size: 14px; font-weight: 800; ';
+    const tipos = {
+      prenada: pill + 'background: #E6F4EA; color: #226B40',
+      parir: pill + 'background: #FFF3DF; color: #8A4B00',
+      vacia: pill + 'background: #FDE8E6; color: #B3261E',
+      normal: pill + 'background: #EBEBF0; color: #3A3A3C',
+    };
+    const data = [
+      { arete: '0457', dueno: 'EZ', nombre: 'Pinta', detalle: 'Vaca · Arete 0457', estado: 'Preñada', t: 'prenada', cat: 'Vacas' },
+      { arete: '0312', dueno: 'CZ', nombre: 'Mora', detalle: 'Vaca · Arete 0312', estado: 'Por parir', t: 'parir', cat: 'Vacas' },
+      { arete: '0288', dueno: 'LZ', nombre: 'Canela', detalle: 'Vaca · Arete 0288', estado: 'Vacía', t: 'vacia', cat: 'Vacas' },
+      { arete: '0612', dueno: 'EZ', nombre: 'Sin nombre', detalle: 'Ternero · Arete 0612', estado: 'Al pie', t: 'normal', cat: 'Terneros' },
+      { arete: '0021', dueno: 'EZ', nombre: 'Bravo', detalle: 'Toro · Arete 0021', estado: 'Activo', t: 'normal', cat: 'Toros' },
+    ];
+    const f = this.state.filtro;
+    const OW = { EZ: ['Ernesto', 205], CZ: ['Carmen', 11], LZ: ['Luis', 9] };
+    const dn = this.state.dueno;
+    const seg = 'min-height: 40px; border: none; border-radius: 10px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; ';
+    const duenos = ['Todos', 'EZ', 'CZ', 'LZ'].map((k) => ({ label: k, style: seg + (dn === k ? 'background: #FFFFFF; color: #1C1C1E; box-shadow: 0 1px 3px rgba(0,0,0,0.12)' : 'background: transparent; color: #3A3A3C'), pick: () => this.setState({ dueno: k }) }));
+    const duenoTxt = dn === 'Todos' ? '225 animales · 3 dueños' : 'Marca ' + dn + ' · ' + OW[dn][0] + ' · ' + OW[dn][1] + ' animales';
+    const rows = data
+      .filter((d) => f === 'Todas' || d.cat === f || (f === 'Preñadas' && d.t === 'prenada'))
+      .filter((d) => dn === 'Todos' || d.dueno === dn)
+      .map((d) => ({ ...d, marca: ({'0457':'157','0312':'212','0288':'088','0021':'004'})[d.arete] || '—', marcaLbl: d.dueno, badgeStyle: tipos[d.t], tile: d.cat === 'Toros' ? 'background: #EFE9FB; color: #5B34A8' : d.cat === 'Terneros' ? 'background: #FFF0DC; color: #9A4F00' : 'background: #E4EEFA; color: #1A5C96' }));
+    return { chips, rows, duenos, duenoTxt };
+  }
+}
+</script>
+</body>
+</html>

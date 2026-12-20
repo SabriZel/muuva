@@ -8,3 +8,8 @@ supabase/.temp/
 # Python
 __pycache__/
 .venv/
+datos_privados/*
+!datos_privados/.gitkeep
+app/.env
+*.jks
+key.properties

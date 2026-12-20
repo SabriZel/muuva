@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Anotar baja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <a href="ContarLote.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 17px; font-weight: 800; color: #1F5E3A">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>Conteo</a>
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Murió o se perdió</h1>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 800; color: #6C6C70">ANIMAL</span><span style="font-size: 17px; font-weight: 800">Torete · arete 0577</span><span style="font-size: 13px; font-weight: 600; color: #6C6C70">Lote 2 · 301 kg</span></span><span style="font-size: 22px; color: #6C6C70">›</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 800; color: #3A3A3C">¿Qué pasó?</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{causas}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button style="min-height: 64px; border-radius: 16px; border: 2px dashed #C7C7CC; background: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; color: #3A3A3C; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A3A3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"></path></svg>Sacar foto</button>
+      <div style="min-height: 64px; border-radius: 16px; background: #E9F3DC; color: #3B5E17; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 800"><span style="font-size: 15px">Potrero 5</span>Ubicación guardada</div>
+    </div>
+    <div style="{{avisoCaja}}">{{aviso}}</div>
+    <div style="background: #EEEEF1; border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #3A3A3C; line-height: 1.35">Sale del stock y lo que llevaba costando (Bs [MONTO]) queda como pérdida en Plata.</div>
+    <button style="min-height: 58px; border: none; border-radius: 18px; background: #1F5E3A; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer">Guardar baja</button>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: 4 }; }
+  renderVals() {
+    const chip = (on) => 'min-height: 44px; padding: 0 14px; border-radius: 12px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; ' + (on ? 'border: none; background: #1F5E3A; color: #FFFFFF' : 'border: 2px solid #E5E5EA; background: #FFFFFF; color: #1C1C1E');
+    const C = ['Enfermedad', 'Parto', 'Víbora o accidente', 'Animal de monte', 'No aparece', 'Robo'];
+    const c = this.state.c;
+    const avisos = {
+      0: ['#FFF3DF', '#6B3A00', 'Si hay más casos en el lote, avisa al veterinario. La app lo notifica al Dr. Rojas.'],
+      4: ['#FFF3DF', '#6B3A00', 'Queda como "no aparece" 30 días. Si aparece, se marca de nuevo y vuelve al stock.'],
+      5: ['#FDE8E6', '#8C1D18', 'Guarda marca, arete y foto: sirven para la denuncia. La app arma la ficha del animal en PDF.'],
+    };
+    const a = avisos[c] || ['#E4EEFA', '#1A5C96', 'Queda registrado con fecha, lugar y quién lo anotó.'];
+    return {
+      causas: C.map((label, i) => ({ label, style: chip(i === c), pick: () => this.setState({ c: i }) })),
+      aviso: a[2],
+      avisoCaja: 'border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 700; line-height: 1.35; background: ' + a[0] + '; color: ' + a[1],
+    };
+  }
+}
+</script>
+</body>
+</html>

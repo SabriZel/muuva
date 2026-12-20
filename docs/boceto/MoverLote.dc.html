@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mover lote</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <a href="Potreros.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 17px; font-weight: 800; color: #1F5E3A">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>Mis potreros</a>
+    <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Mover lote</h1>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{lotes}}" as="l" hint-placeholder-count="3">
+        <button onClick="{{l.pick}}" style="{{l.style}}">{{l.label}}</button>
+      </sc-for>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 800; color: #6C6C70">PESA EN TOTAL</span><span style="font-size: 15px; font-weight: 700; color: #6C6C70">{{animales}}</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 28px; font-weight: 800">{{kg}}</span><span style="font-size: 22px; font-weight: 800; color: #1F6FB2">≈ {{ua}} UA</span></div>
+      <span style="font-size: 13px; font-weight: 600; color: #6C6C70">{{fuente}}</span>
+    </div>
+    <span style="font-size: 15px; font-weight: 800; color: #3A3A3C">¿A qué potrero?</span>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{destinos}}" as="d" hint-placeholder-count="3">
+        <button onClick="{{d.pick}}" style="{{d.style}}">
+          <span style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; flex-grow: 1; min-width: 0"><span style="font-size: 16px; font-weight: 800">{{d.nombre}}</span><span style="font-size: 13px; font-weight: 600; color: #6C6C70">{{d.info}}</span></span>
+          <span style="{{d.badge}}">{{d.veredicto}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <button style="min-height: 58px; border: none; border-radius: 18px; background: #1F5E3A; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer">{{boton}}</button>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lote: 'Lote 2', dest: 'p4' }; }
+  renderVals() {
+    const L = {
+      'Lote 1': { n: 52, kg: 21300, pes: 40 },
+      'Lote 2': { n: 48, kg: 18400, pes: 32 },
+      'Toros': { n: 4, kg: 3040, pes: 4 },
+    };
+    const lt = L[this.state.lote];
+    const ua = Math.round((lt.kg / 450) * 10) / 10;
+    const chip = 'min-height: 44px; padding: 0 14px; border-radius: 22px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; ';
+    const lotes = Object.keys(L).map((k) => ({
+      label: k,
+      style: chip + (this.state.lote === k ? 'background: #1F5E3A; color: #FFFFFF; border: 2px solid #1F5E3A' : 'background: #FFFFFF; color: #3A3A3C; border: 2px solid #E5E5EA'),
+      pick: () => this.setState({ lote: k }),
+    }));
+    const P = [
+      { id: 'p4', nombre: 'Potrero 4 · Arroyo', cap: 45, listo: true, falta: 0 },
+      { id: 'p7', nombre: 'Potrero 7 · Cañada', cap: 30, listo: false, falta: 10 },
+      { id: 'p2', nombre: 'Potrero 2 · La Loma', cap: 25, listo: false, falta: 17 },
+    ];
+    const pill = (bg, c) => 'flex-shrink: 0; padding: 5px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; background: ' + bg + '; color: ' + c;
+    const row = 'min-height: 60px; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; cursor: pointer; ';
+    const destinos = P.map((p) => {
+      const entra = ua <= p.cap;
+      const dias = Math.max(1, Math.round((p.cap / ua) * 12));
+      let veredicto, badge, info;
+      if (!p.listo) { veredicto = 'Faltan ' + p.falta + ' días'; badge = pill('#FFF3DF', '#8A4B00'); info = 'Aguanta ' + p.cap + ' UA · todavía descansando'; }
+      else if (!entra) { veredicto = 'Muy chico'; badge = pill('#FDE8E6', '#8C1D18'); info = 'Aguanta ' + p.cap + ' UA'; }
+      else { veredicto = 'Entra bien'; badge = pill('#E6F4EA', '#17502D'); info = 'Aguanta ' + p.cap + ' UA · dura unos ' + dias + ' días'; }
+      return {
+        ...p, veredicto, badge, info,
+        style: row + (this.state.dest === p.id ? 'background: #EAF5EE; border: 2px solid #1F5E3A' : 'background: #FFFFFF; border: 2px solid #E5E5EA'),
+        pick: () => this.setState({ dest: p.id }),
+      };
+    });
+    const sel = P.find((p) => p.id === this.state.dest);
+    return {
+      lotes, destinos,
+      animales: lt.n + ' animales',
+      kg: lt.kg.toLocaleString('es-BO') + ' kg',
+      ua,
+      fuente: lt.pes + ' con pesaje reciente' + (lt.n > lt.pes ? ' · ' + (lt.n - lt.pes) + ' con peso estimado' : ''),
+      boton: 'Mover ' + this.state.lote + ' al ' + sel.nombre.split(' · ')[0],
+    };
+  }
+}
+</script>
+</body>
+</html>

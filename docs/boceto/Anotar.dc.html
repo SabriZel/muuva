@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Anotar rápido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">¿Qué pasó?</h1>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="9">
+        <button onClick="{{t.pick}}" style="{{t.style}}">
+          <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{t.color}}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{t.ink}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></span>
+          <span>{{t.label}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 800">{{pregunta}}</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="arete" style="font-size: 15px; font-weight: 800; color: #3A3A3C">{{quien}}</label>
+        <div style="display: flex; gap: 8px">
+          <input id="arete" value="{{valor}}" style="flex-grow: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 0 14px; border: 2px solid #E5E5EA; border-radius: 14px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 18px; font-weight: 700; color: #1C1C1E">
+          <button aria-label="Leer arete con la cámara" style="width: 54px; height: 54px; border-radius: 14px; border: none; background: #E6F4EA; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#226B40" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+      </div>
+
+      <sc-if value="{{esDestete}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="pdest" style="font-size: 15px; font-weight: 800; color: #3A3A3C">Peso al destete</label>
+          <input id="pdest" value="185 kg" style="min-height: 54px; box-sizing: border-box; padding: 0 14px; border: 2px solid #E5E5EA; border-radius: 14px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 18px; font-weight: 700; color: #1C1C1E; background: #FFFFFF">
+          <span style="font-size: 14px; font-weight: 600; color: #6C6C70">Suma a los kilos destetados por vaca. Pasa al lote de recría.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{esTrat}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="trat" style="font-size: 15px; font-weight: 800; color: #3A3A3C">¿Qué tiene y qué le pusiste?</label>
+          <input id="trat" placeholder="Ej. pietín · remedio y dosis del veterinario" style="min-height: 54px; box-sizing: border-box; padding: 0 14px; border: 2px solid #E5E5EA; border-radius: 14px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px; font-weight: 600; color: #1C1C1E; background: #FFFFFF">
+          <span style="font-size: 14px; font-weight: 600; color: #6C6C70">Queda en su ficha, se descuenta del depósito y suma a su costo.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{esCompra}}" hint-placeholder-val="{{ false }}">
+        <a href="AgregarAnimal.dc.html" style="min-height: 50px; border-radius: 14px; background: #E4EEFA; color: #1A5C96; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">Cargar los animales comprados ›</a>
+      </sc-if>
+      <sc-if value="{{esPeso}}" hint-placeholder-val="{{ false }}">
+        <a href="PesajeManga.dc.html" style="min-height: 50px; border-radius: 14px; background: #E0F3F7; color: #0F5566; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">Pesar un lote entero en la manga ›</a>
+      </sc-if>
+      <sc-if value="{{esBaja}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <a href="AnotarBaja.dc.html" style="min-height: 50px; border-radius: 14px; background: #EEEEF1; color: #1C1C1E; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">Anotar la baja ›</a>
+          <a href="ContarLote.dc.html" style="min-height: 50px; border-radius: 14px; background: #EEEEF1; color: #1C1C1E; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">Contar un lote ›</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{esParto}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; font-weight: 800; color: #3A3A3C">¿El ternero es…?</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <button onClick="{{pickMacho}}" style="{{machoStyle}}">Macho</button>
+            <button onClick="{{pickHembra}}" style="{{hembraStyle}}">Hembra</button>
+          </div>
+          <span style="font-size: 14px; font-weight: 600; color: #6C6C70">Se crea su ficha solita, unida a la madre.</span>
+        </div>
+      </sc-if>
+
+      <button style="min-height: 58px; border: none; border-radius: 18px; background: #1F5E3A; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 20px; font-weight: 800; cursor: pointer">Guardar</button>
+      <span style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: #6C6C70">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.4" stroke-linecap="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.3-1.6M12 20h.01"></path></svg>
+        Sin señal: se guarda en el celular
+      </span>
+    </div>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tipo: 'parto', sexo: 'Macho' };
+  }
+  renderVals() {
+    const tileBase = 'min-height: 86px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; ';
+    const defs = [
+      { id: 'parto', color: '#FCE7EF', ink: '#B83267', label: 'Parió', q: 'Anotar parto', icon: 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z' },
+      { id: 'destete', color: '#FFF6D6', ink: '#9A6B00', label: 'Destete', q: 'Anotar destete', icon: 'M9 3h6M10 3v4l-3 4v9h10v-9l-3-4V3M7 14h10' },
+      { id: 'vacuna', color: '#E6F4EA', ink: '#226B40', label: 'Vacuna', q: 'Anotar vacuna', icon: 'm18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5M9 11l4 4M5 19l-3 3' },
+      { id: 'trat', color: '#FDE8E6', ink: '#B3261E', label: 'Tratamiento', q: 'Anotar tratamiento', icon: 'M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7' },
+      { id: 'peso', color: '#E0F3F7', ink: '#16788F', label: 'Pesaje', q: 'Anotar peso', icon: 'M6 20h12M12 4v16M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z' },
+      { id: 'prenez', color: '#EFE9FB', ink: '#7048C2', label: 'Preñez', q: '¿Está preñada?', icon: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
+      { id: 'compra', color: '#E4EEFA', ink: '#1F6FB2', label: 'Compra', q: 'Anotar compra', icon: 'M3 4h2l2.4 10.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6M9 20h.01M17 20h.01' },
+      { id: 'venta', color: '#FFF0DC', ink: '#C26A00', label: 'Venta', q: 'Anotar venta', icon: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+      { id: 'baja', color: '#EEEEF1', ink: '#5A5A60', label: 'Murió', q: 'Anotar baja', icon: 'M18 6 6 18M6 6l12 12' },
+    ];
+    const tiles = defs.map((d) => {
+      const on = this.state.tipo === d.id;
+      return {
+        ...d,
+        ink: d.ink,
+        style: tileBase + (on ? 'background: #EAF5EE; color: #1F5E3A; border: 2px solid #1F5E3A' : 'background: #FFFFFF; color: #1C1C1E; border: 2px solid #FFFFFF'),
+        pick: () => this.setState({ tipo: d.id }),
+      };
+    });
+    const actual = defs.find((d) => d.id === this.state.tipo);
+    const btn = 'min-height: 54px; border-radius: 16px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 18px; font-weight: 800; cursor: pointer; ';
+    const on = btn + 'background: #EAF5EE; color: #1F5E3A; border: 2px solid #1F5E3A';
+    const off = btn + 'background: #FFFFFF; color: #3A3A3C; border: 2px solid #E5E5EA';
+    return {
+      tiles,
+      pregunta: actual.q,
+      esParto: this.state.tipo === 'parto',
+      esPeso: this.state.tipo === 'peso',
+      esDestete: this.state.tipo === 'destete',
+      esTrat: this.state.tipo === 'trat',
+      esCompra: this.state.tipo === 'compra',
+      quien: ({ parto: '¿Qué vaca?', prenez: '¿Qué vaca?', destete: '¿Qué ternero?', compra: '¿A quién le compraste?' })[this.state.tipo] || '¿Qué animal?',
+      valor: ({ destete: 'Arete 0612 · ternero de Pinta', compra: 'Ej. Feria de Montero, Don Raúl', trat: 'Marca 219 · novillo' })[this.state.tipo] || 'Marca 212 · Mora',
+      esBaja: this.state.tipo === 'baja',
+      machoStyle: this.state.sexo === 'Macho' ? on : off,
+      hembraStyle: this.state.sexo === 'Hembra' ? on : off,
+      pickMacho: () => this.setState({ sexo: 'Macho' }),
+      pickHembra: () => this.setState({ sexo: 'Hembra' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

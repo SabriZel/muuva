@@ -1,0 +1,118 @@
+# 04 · Reglas del negocio
+
+Todo esto vive en `app/lib/domain/calculos/` como **funciones puras**: reciben el animal, sus eventos, la fecha de hoy y los ajustes de la finca, y devuelven un resultado. Nada se guarda. Cada regla tiene pruebas en `app/test/domain/`.
+
+> Los números marcados con ⚙ son **ajustes de la finca** (tabla `fincas`) y se confirman con la gente de la finca en la fase 0. Los valores de aquí son el punto de partida.
+
+## 0 · Primero, los eventos vigentes
+
+Antes de cualquier cálculo: quitar los eventos anulados (los que tienen un evento `anulacion` que los apunta) y ordenar por `fecha`, y a igual fecha por `creado_en`. Toda regla trabaja sobre esa lista.
+
+## 1 · Categoría del animal
+
+La categoría sale del **sexo**, la **edad** y los **eventos**. Nunca se escribe a mano después del registro.
+
+**Hembras**
+| Categoría | Cuándo |
+|---|---|
+| Ternera | Desde que nace hasta el destete |
+| Vaquilla | Tiene `destete`, **o** cumplió la edad de destete ⚙ (8 meses) |
+| Vaca | Tiene al menos un `parto` |
+
+**Machos**
+| Categoría | Cuándo |
+|---|---|
+| Ternero | Desde que nace hasta el destete |
+| Torete | Tiene `destete`, **o** cumplió la edad de destete ⚙ |
+| Toro | Tiene evento `reproductor` |
+| Novillo | Tiene evento `castracion` |
+
+Notas:
+- La categoría avanza, nunca retrocede: si se cargó como "vaca", sigue siendo vaca aunque no tenga partos registrados.
+- Si se cargó **sin fecha de nacimiento**, se usa `categoria_al_registrar` y la edad se estima así: ternero/a = la mitad de la edad de destete a la fecha de registro; vaquilla/torete = 15 meses; vaca/toro/novillo = desconocida ("adulta"). Se muestra "edad aprox.".
+- En la pantalla, "Terneros" agrupa ternero y ternera; "Toros" incluye solo toros.
+
+**Pasar de categoría por edad (aviso, no automático):**
+- Terneros que cumplieron la edad de destete sin evento `destete` → aviso "N terneros para destetar". Al confirmar se crean los eventos `destete` (con peso opcional).
+- Toretes que cumplieron la edad adulta ⚙ (24 meses) → aviso "N toretes: ¿quedan como toros o se castran?".
+
+Por edad sola, la categoría cambia (ternero → torete) aunque nadie confirme; el aviso es para que quede el **registro** del destete.
+
+## 2 · Edad
+
+- Con `fecha_nacimiento`: meses cumplidos. Se muestra "5 meses", "1 año y 3 meses", "6 años".
+- Con `nacimiento_aproximado = true`: "unos 3 años".
+- Sin fecha: "edad aprox." según la nota de arriba, o "adulta".
+
+## 3 · Estado (en la finca o no)
+
+| Estado | Cuándo |
+|---|---|
+| En la finca | Ningún `venta` ni `baja` vigente |
+| Vendido | Tiene `venta` |
+| Murió / se perdió | Tiene `baja` con causa distinta de `no_aparece` |
+| No aparece | Tiene `baja` con causa `no_aparece` y ningún `aparecio` posterior. Se sigue contando aparte durante 30 días ⚙ y después pasa a perdido |
+
+Los contadores de Inicio y Mis animales cuentan solo los animales **En la finca**.
+
+## 4 · Estado reproductivo (vacas y vaquillas)
+
+Se mira el último `parto`, el último `servicio` y el último `prenez`.
+
+| Estado | Regla | Píldora |
+|---|---|---|
+| Preñada | Último `prenez` = preñada, posterior al último parto | verde "Preñada" |
+| Por parir | Preñada y la fecha probable de parto cae en los próximos 30 días | ámbar "Por parir" |
+| Recién parida | Parto hace menos de 60 días | gris "Con cría al pie" |
+| Vacía | Último `prenez` = vacía, **o** es vaca con último parto hace más de 4 meses ⚙ y sin preñez confirmada después | rojo "Vacía" |
+| Sin datos | Ninguna de las anteriores | sin píldora |
+
+**Fecha probable de parto**
+- Si hay `servicio` y luego `prenez` preñada: fecha del servicio + **283 días**.
+- Si solo hay `prenez` con `meses`: fecha del tacto + (283 − meses × 30,4) días.
+- Si solo hay `prenez` preñada sin meses: no se calcula; se muestra "Preñada (fecha sin calcular)".
+- Se muestra como "pare aprox. 12 ene".
+
+**Vacas para revisar** (fase 2, la regla ya se deja hecha): vaca con más de 14 meses ⚙ sin parir.
+
+## 5 · Dueño
+
+- El dueño de un animal es el de su `marca`. No hay campo `dueno` en `animales`.
+- La cría de un `parto` recibe la `marca_id` de su madre.
+- Si se cambia el dueño de una marca, cambia para todos sus animales.
+
+## 6 · Pesos
+
+- **Último peso:** el `pesaje` vigente más reciente (o el peso del `destete`, `compra` o `venta` si es más nuevo).
+- **Ganancia diaria:** (peso nuevo − peso anterior) / días entre los dos. Solo si hay al menos 14 días entre pesajes. Se muestra "0,66 kg/día".
+- **UA (unidad animal):** peso / 450 kg. Si no hay peso, por categoría: vaca 1,0 · toro 1,3 · vaquilla 0,7 · torete/novillo 0,7 · ternero/a 0,3. (Fase 3, potreros.)
+
+## 7 · Avisos de "Hoy tienes que hacer" (fase 1)
+
+Se calculan cada vez que se abre Inicio, con la fecha de hoy. Orden: lo atrasado primero, después lo de hoy, después lo de la semana.
+
+| Aviso | Regla | Toca y abre |
+|---|---|---|
+| N vacas por parir | Preñadas con fecha probable en los próximos 7 días (y atrasadas hasta 15 días) | Mis animales → Por parir |
+| Vacuna de X | Algún `vacuna` con `proxima` en los próximos 7 días o vencida | Anotar vacuna con el producto y los animales ya elegidos |
+| N vacas vacías | Estado Vacía | Mis animales → Vacías |
+| N terneros para destetar | Terneros/as sin destete que cumplieron la edad de destete | Anotar destete con esos terneros |
+| N toretes para decidir | Toretes que cumplieron la edad adulta | Lista de toretes con "Toro" / "Novillo" |
+| N animales no aparecen | Baja `no_aparece` sin `aparecio` | Lista con "Apareció" |
+
+Fases siguientes suman: sal que alcanza para menos de 7 días, lote que lleva más días de lo planificado en un potrero, papel que vence, conteo con animales de menos, tarea atrasada.
+
+## 8 · Indicadores de cría (pantalla en la fase 4; las funciones se dejan hechas en la parte 3)
+
+Por temporada de servicio ⚙ (por ejemplo, nov a feb):
+- **Preñez %** = vacas preñadas / vacas en servicio. Meta ⚙ 85 %.
+- **Destete %** = terneros destetados / vacas en servicio. Meta ⚙ 75 %.
+- **Kilos destetados por vaca** = suma de pesos al destete / vacas en servicio. **El número clave.** Meta ⚙ 140 kg.
+- **Intervalo entre partos** = promedio de meses entre partos consecutivos de cada vaca. Meta 12 a 13 meses.
+- **Embudo:** vacas en servicio → preñadas → parieron → llegaron al destete, con la pérdida en cada paso.
+
+## 9 · Plata (fase 3)
+
+- Montos en centavos, en `eventos_plata`, visibles solo para el rol Dueño.
+- **Lo que lleva costando un animal** = su parte de los gastos comunes (por UA-día, por cabeza o en partes iguales, según la regla de reparto) + sus gastos propios (tratamientos, IATF) + la parte del mantenimiento de su madre hasta el destete.
+- **Precio mínimo para no perder** = costo total / peso actual.

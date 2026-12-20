@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi depósito</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1C1C1E;text-decoration:none}a:hover{color:#1C1C1E}
+button,a{transition:transform 120ms ease-out}button:active,a:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button,a{transition:none}button:active,a:active{transform:none}}
+@media (prefers-reduced-transparency: reduce){nav{background:#FFFFFF !important;backdrop-filter:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #1C1C1E; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -4px 0 -8px; font-size: 17px; font-weight: 800; color: #1F5E3A">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>Inicio</a>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap">Mi depósito</h1>
+      <span style="display: flex; gap: 8px"><a href="Mezclas.dc.html" style="min-height: 44px; padding: 0 14px; border-radius: 22px; background: #FFFFFF; border: 2px solid #E5E5EA; display: flex; align-items: center; font-size: 15px; font-weight: 800; white-space: nowrap">Mezclas</a><a href="Compra.dc.html" style="min-height: 44px; padding: 0 16px; border-radius: 22px; background: #1F5E3A; color: #FFFFFF; display: flex; align-items: center; font-size: 15px; font-weight: 800; white-space: nowrap">+ Llegó</a></span>
+    </div>
+
+    <div style="background: #FFF6D6; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 42px; height: 42px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9A6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span>
+      <span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 17px; font-weight: 800; color: #5C4200">Época seca</span><span style="font-size: 14px; font-weight: 600; color: #7A5600">{{secaTxt}}</span></span>
+      <button onClick="{{toggle}}" aria-label="Época seca" style="{{swStyle}}"><span style="width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+    </div>
+
+    <div style="background: #FDE8E6; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 17px; font-weight: 800; color: #8C1D18">{{alerta}}</span>
+      <button style="min-height: 48px; border-radius: 14px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border: none; background: #FFFFFF; color: #8C1D18; min-height: 46px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#226B40" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"></path></svg>Mandar lista de compras</button>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+        <button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{items}}" as="p" hint-placeholder-count="4">
+        <a href="Producto.dc.html" style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 12px">
+            <span style="{{p.tile}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{p.ink}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"></path></svg></span>
+            <span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0"><span style="font-size: 17px; font-weight: 800">{{p.nombre}}</span><span style="font-size: 14px; font-weight: 600; color: #6C6C70">Hay {{p.hay}}</span></span>
+            <span style="{{p.badge}}">{{p.dias}}</span>
+          </span>
+          <span style="height: 8px; border-radius: 4px; background: #EEEEF1; display: block"><span style="{{p.bar}}"></span></span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="background: rgba(255,255,255,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid rgba(60,60,67,0.14); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #1F5E3A; font-size: 13px; font-weight: 800">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5E3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</a>
+    <a href="Animales.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Animales</a>
+    <a href="Anotar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Anotar</a>
+    <a href="Resumen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; color: #6C6C70; font-size: 13px; font-weight: 700">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C6C70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Resumen</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { seca: true, cat: 'Todo' }; }
+  renderVals() {
+    const seca = this.state.seca;
+    const chip = 'min-height: 44px; padding: 0 16px; border-radius: 22px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; ';
+    const chips = ['Todo', 'Alimento', 'Sanidad'].map((l) => ({
+      label: l,
+      style: chip + (this.state.cat === l ? 'background: #1F5E3A; color: #FFFFFF; border: 2px solid #1F5E3A' : 'background: #FFFFFF; color: #3A3A3C; border: 2px solid #E5E5EA'),
+      pick: () => this.setState({ cat: l }),
+    }));
+    const base = [
+      { nombre: 'Sal mineral', hay: '6 bolsas', stock: 6, uso: 0.6, cat: 'Alimento', tile: '#FFF0DC', ink: '#C26A00' },
+      { nombre: 'Balanceado', hay: '14 bolsas', stock: 14, uso: 0.9, cat: 'Alimento', tile: '#E6F4EA', ink: '#226B40' },
+      { nombre: 'Fardos de heno', hay: '120 fardos', stock: 120, uso: 3, cat: 'Alimento', tile: '#FFF6D6', ink: '#9A6B00' },
+      { nombre: 'Antiparasitario', hay: '8 dosis', stock: 8, uso: 1, cat: 'Sanidad', tile: '#E0F3F7', ink: '#16788F' },
+    ];
+    const pill = (bg, c) => 'flex-shrink: 0; padding: 5px 10px; border-radius: 10px; font-size: 14px; font-weight: 800; background: ' + bg + '; color: ' + c;
+    const tile = (bg) => 'width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: ' + bg;
+    let rojos = 0;
+    const items = base.filter((b) => this.state.cat === 'Todo' || b.cat === this.state.cat).map((b) => {
+      const uso = b.cat === 'Alimento' && seca ? b.uso * 2 : b.uso;
+      const dias = Math.round(b.stock / uso);
+      const est = dias < 7 ? 'rojo' : dias <= 15 ? 'amb' : 'verde';
+      if (est === 'rojo') rojos += 1;
+      const col = { rojo: ['#FDE8E6', '#8C1D18', '#E0574A'], amb: ['#FFF3DF', '#8A4B00', '#E0922F'], verde: ['#E6F4EA', '#17502D', '#34A853'] }[est];
+      return {
+        ...b,
+        dias: dias + ' días',
+        alcanza: est === 'rojo' ? 'se acaba pronto' : 'alcanza bien',
+        badge: pill(col[0], col[1]),
+        tile: tile(b.tile),
+        bar: 'display: block; height: 8px; border-radius: 4px; background: ' + col[2] + '; width: ' + Math.min(100, Math.round((dias / 40) * 100)) + '%',
+      };
+    });
+    return {
+      chips, items,
+      secaTxt: seca ? 'Activada: comen el doble de suplemento' : 'Apagada: consumo normal de lluvias',
+      swStyle: 'width: 52px; height: 32px; border-radius: 16px; border: none; padding: 2px; display: flex; flex-shrink: 0; cursor: pointer; justify-content: ' + (seca ? 'flex-end' : 'flex-start') + '; background: ' + (seca ? '#34A853' : '#D1D1D6'),
+      toggle: () => this.setState({ seca: !seca }),
+      alerta: rojos === 0 ? 'Todo alcanza para más de una semana' : (rojos === 1 ? '1 producto se acaba en menos de 7 días' : rojos + ' productos se acaban en menos de 7 días'),
+    };
+  }
+}
+</script>
+</body>
+</html>
