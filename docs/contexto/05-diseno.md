@@ -11,6 +11,7 @@ Todo esto va en `app/lib/core/marca/` como `ThemeData` + una clase de tokens (`M
 - Símbolo: `muuva-simbolo.svg` (cabeza de vaca con ojos de píldora). En la barra lateral va blanco sobre un cuadro de 40 px verde bosque con radio 11.
 - Ícono de la app: `muuva-icono-app-1024.png` (cabeza blanca asomando sobre degradado verde). Generar los íconos de Android, web y PWA con `flutter_launcher_icons`.
 - Manual completo: `docs/marca/manual-de-marca.html`.
+- Kit completo (todas las versiones en SVG y PNG, íconos web y favicon): `docs/marca/kit/`. En `app/assets/marca/` están las versiones que usa la app: logotipo, símbolo, horizontal y vertical, en color, negro, blanco y negativo.
 
 ## Colores
 
