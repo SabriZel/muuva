@@ -2,7 +2,7 @@ Fase,Ciclo,Semanas,Tarea,Estado,Qué incluye / cuándo está lista
 0 · Preparación,—,1,Entrevistar a 3 a 5 productores,Por hacer,"Con la guía de entrevista. Anotar qué celular usan (Android o iPhone) y si pesan con balanza."
 0 · Preparación,—,1,Revisar y limpiar el Excel de datos,Por hacer,"Marcas sin repetir, fechas en un solo formato, dueño por marca. Cada columna emparejada con un dato de Muuva."
 0 · Preparación,—,1,Crear el repositorio y el tablero en GitHub,Por hacer,"Ramas main y dev. Tablero de GitHub Projects con Por hacer, En curso y Hecho."
-0 · Preparación,—,2,Crear el proyecto en Supabase,Por hacer,"Dos ambientes: prueba y real. Entrada por número de celular."
+0 · Preparación,—,2,Crear el proyecto en Supabase,Por hacer,"Dos ambientes gratis: prueba y real. Entrada por correo o Google (sin SMS)."
 0 · Preparación,—,2,Crear la app base en Flutter,Por hacer,"Carpetas core, data, domain y features, como en la Arquitectura técnica."
 0 · Preparación,—,2,Pasar la marca Muuva a la app,Por hacer,"Colores, nombre, ícono, botones, barra de abajo y barra lateral."
 0 · Preparación,—,2,Cargar la finca de ejemplo,Por hacer,"Los datos del boceto en el ambiente de prueba, para probar sin tocar datos reales."
