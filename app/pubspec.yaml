@@ -77,6 +77,24 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/marca/
+
+  # Roboto empaquetada para web y Windows (funciona sin internet).
+  # Pesos fijos sacados de la Roboto oficial de Google Fonts (licencia OFL,
+  # ver assets/fuentes/Roboto-OFL.txt).
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fuentes/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fuentes/Roboto-SemiBold.ttf
+          weight: 600
+        - asset: assets/fuentes/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fuentes/Roboto-ExtraBold.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

@@ -1,0 +1,20 @@
+# Íconos de la app desde el ícono de la marca.
+# Se corre como herramienta global (choca con flutter_svg si va en pubspec):
+#   dart pub global activate flutter_launcher_icons
+#   dart pub global run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/marca/muuva-icono-app-1024.png"
+  android: true
+  min_sdk_android: 21
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#1F5E3A"
+  web:
+    generate: true
+    image_path: "assets/marca/muuva-icono-app-1024.png"
+    background_color: "#F2F2F7"
+    theme_color: "#1F5E3A"
+  windows:
+    generate: true
+    image_path: "assets/marca/muuva-icono-app-1024.png"
+    icon_size: 256

@@ -1,13 +1,14 @@
 {
-    "name": "muuva",
-    "short_name": "muuva",
+    "name": "Muuva",
+    "short_name": "Muuva",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F2F7",
+    "theme_color": "#1F5E3A",
+    "description": "Tu ganado, en orden y en tu bolsillo. Control ganadero que funciona sin señal.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "lang": "es",
     "icons": [
         {
             "src": "icons/Icon-192.png",
