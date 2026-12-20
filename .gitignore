@@ -1,0 +1,10 @@
+# Flutter
+.dart_tool/
+build/
+.flutter-plugins*
+# Supabase
+supabase/.temp/
+.env
+# Python
+__pycache__/
+.venv/
