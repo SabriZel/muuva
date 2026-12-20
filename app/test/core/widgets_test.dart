@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,17 +11,27 @@ import 'package:muuva/core/marca/tema.dart';
 import 'package:muuva/core/widgets/widgets.dart';
 
 /// Envuelve con el tema, Riverpod y "Letra grande" como en la app.
-Widget _app(Widget hijo, {bool letraGrande = false}) {
+Widget _app(Widget hijo, {bool letraGrande = false, bool roboto = false}) {
   return ProviderScope(
     overrides: [
       letraGrandeProvider.overrideWith(() => _LetraFija(letraGrande)),
     ],
     child: MaterialApp(
-      theme: temaMuuva(),
+      theme: temaMuuva(familia: roboto ? familiaRoboto : null),
       builder: (context, child) => EscalaDeLetra(child: child!),
       home: hijo,
     ),
   );
+}
+
+/// Carga la Roboto empaquetada para medir textos con la letra real (las
+/// pruebas usan por defecto una letra de cuadrados).
+Future<void> _cargarRoboto() async {
+  final cargador = FontLoader(familiaRoboto);
+  for (final peso in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    cargador.addFont(rootBundle.load('assets/fuentes/Roboto-$peso.ttf'));
+  }
+  await cargador.load();
 }
 
 class _LetraFija extends LetraGrande {
@@ -95,6 +107,113 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(BarraLateral)).width, closeTo(286, 1));
+  });
+
+  group('Computadora de 1366 × 768', () {
+    setUpAll(_cargarRoboto);
+
+    Future<void> armar(WidgetTester tester, Size tamano) async {
+      await _tamano(tester, tamano);
+      await tester.pumpWidget(
+        _app(
+          const ArmazonMuuva(
+            actual: Destino.inicio,
+            nombreFinca: 'Estancia de ejemplo',
+            guardado: PorSubir(3),
+            child: SizedBox(),
+          ),
+          roboto: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    Rect caja(WidgetTester t) => t.getRect(find.byType(EstadoGuardado));
+
+    testWidgets('el nombre de la finca va en una línea de 13 px', (
+      tester,
+    ) async {
+      await armar(tester, const Size(1366, 768));
+      final nombre = tester.renderObject<RenderParagraph>(
+        find.text('Estancia de ejemplo'),
+      );
+      expect(nombre.didExceedMaxLines, isFalse, reason: 'no se acorta');
+      expect(nombre.text.style?.fontSize, 13);
+      expect(nombre.size.height, lessThan(13 * 1.6));
+    });
+
+    testWidgets('se ven las 9 opciones sobre el estado de guardado', (
+      tester,
+    ) async {
+      await armar(tester, const Size(1366, 768));
+      for (final d in Destino.values) {
+        final r = tester.getRect(find.text(d.nombre));
+        expect(r.bottom, lessThanOrEqualTo(caja(tester).top), reason: d.nombre);
+        expect(r.bottom, lessThanOrEqualTo(768), reason: d.nombre);
+      }
+    });
+
+    testWidgets('en una pantalla más baja el menú se desplaza hasta Resumen', (
+      tester,
+    ) async {
+      // 1366 × 768 con la barra de Chrome y la de Windows deja ~600 px.
+      await armar(tester, const Size(1366, 560));
+      final antes = caja(tester);
+      await tester.scrollUntilVisible(
+        find.text('Resumen'),
+        60,
+        scrollable: find.descendant(
+          of: find.byType(BarraLateral),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      final resumen = tester.getRect(find.text('Resumen'));
+      expect(resumen.bottom, lessThanOrEqualTo(caja(tester).top));
+      expect(caja(tester), antes, reason: 'el estado de guardado no se mueve');
+    });
+  });
+
+  group('El texto de los botones no se parte', () {
+    for (final grande in [false, true]) {
+      testWidgets('dos botones lado a lado en 360 px'
+          '${grande ? ' con Letra grande' : ''}', (tester) async {
+        await _tamano(tester, const Size(360, 800));
+        await tester.pumpWidget(
+          _app(
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: BotonSecundario(
+                      texto: 'Lo que costó',
+                      onPressed: () {},
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BotonPrincipal(
+                      texto: '+ Anotar algo',
+                      onPressed: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            letraGrande: grande,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final t in ['Lo que costó', '+ Anotar algo']) {
+          final p = tester.renderObject<RenderParagraph>(find.text(t));
+          final linea = p.text.style!.fontSize! * (grande ? 1.3 : 1) * 1.5;
+          expect(p.size.height, lessThan(linea), reason: '$t en una línea');
+          expect(p.didExceedMaxLines, isFalse, reason: '$t sin cortar');
+        }
+      });
+    }
   });
 
   testWidgets('El corte entre celular y computadora es 900 px', (tester) async {

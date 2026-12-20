@@ -18,7 +18,8 @@ String? familiaDeLetra({bool esWeb = kIsWeb, TargetPlatform? plataforma}) {
   return null;
 }
 
-ThemeData temaMuuva() {
+/// [familia] cambia la letra (las pruebas cargan la Roboto real).
+ThemeData temaMuuva({String? familia}) {
   final esquema =
       ColorScheme.fromSeed(
         seedColor: MuuvaColores.primario,
@@ -58,7 +59,7 @@ ThemeData temaMuuva() {
     colorScheme: esquema,
     scaffoldBackgroundColor: MuuvaColores.fondo,
     canvasColor: MuuvaColores.fondo,
-    fontFamily: familiaDeLetra(),
+    fontFamily: familia ?? familiaDeLetra(),
     textTheme: textos,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,

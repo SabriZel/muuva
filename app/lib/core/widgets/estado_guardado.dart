@@ -78,7 +78,7 @@ class EstadoGuardado extends StatelessWidget {
       liveRegion: true,
       child: caja
           ? Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: fondo,
                 borderRadius: BorderRadius.circular(14),

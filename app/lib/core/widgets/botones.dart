@@ -79,7 +79,11 @@ class _BotonPrincipalState extends State<BotonPrincipal> {
           radio: widget.tamano.radio,
           fondo: fondo,
           expandido: widget.expandido,
-          relleno: widget.tamano == TamanoBoton.compacto ? 22 : 24,
+          relleno: widget.expandido
+              ? 12
+              : widget.tamano == TamanoBoton.compacto
+              ? 22
+              : 24,
           child: widget.cargando
               ? SizedBox.square(
                   dimension: 24,
@@ -131,7 +135,7 @@ class BotonSecundario extends StatelessWidget {
         fondo: MuuvaColores.superficie,
         borde: MuuvaColores.borde,
         expandido: expandido,
-        relleno: 18,
+        relleno: expandido ? 12 : 18,
         child: _TextoConIcono(
           texto: texto,
           icono: icono,
@@ -272,17 +276,26 @@ class _TextoConIcono extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icono != null) ...[
-          Icon(icono, size: estilo.fontSize! + 4, color: estilo.color),
-          const SizedBox(width: 10),
+    // El texto de un botón nunca se parte ni se corta: si no entra en una
+    // línea (botón angosto, Letra grande), se achica lo justo.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icono != null) ...[
+            Icon(icono, size: estilo.fontSize! + 4, color: estilo.color),
+            const SizedBox(width: 10),
+          ],
+          Text(
+            texto,
+            style: estilo,
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.center,
+          ),
         ],
-        Flexible(
-          child: Text(texto, style: estilo, textAlign: TextAlign.center),
-        ),
-      ],
+      ),
     );
   }
 }

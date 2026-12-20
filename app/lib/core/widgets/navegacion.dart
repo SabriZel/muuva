@@ -240,12 +240,14 @@ class BarraLateral extends StatelessWidget {
                 : MuuvaColores.barraLateral,
             border: const Border(right: BorderSide(color: MuuvaColores.borde)),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 20),
+                // Poco relleno a los lados para que el nombre de la finca
+                // entre en una línea de 13 px, como en el boceto.
+                padding: const EdgeInsets.fromLTRB(4, 4, 0, 12),
                 child: Row(
                   children: [
                     const CuadroSimbolo(),
@@ -259,13 +261,28 @@ class BarraLateral extends StatelessWidget {
                           Presionable(
                             onTap: alTocarFinca,
                             etiqueta: '$nombreFinca. Cambiar de finca',
-                            child: Text(
-                              '$nombreFinca ▾',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: MuuvaTexto.minimo.copyWith(
-                                color: MuuvaColores.primario,
-                              ),
+                            child: Row(
+                              children: [
+                                // Una sola línea; un nombre muy largo se
+                                // acorta con "…" y la flecha queda a la vista.
+                                Flexible(
+                                  child: Text(
+                                    nombreFinca,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: MuuvaTexto.minimo.copyWith(
+                                      color: MuuvaColores.primario,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  ' ▾',
+                                  style: MuuvaTexto.minimo.copyWith(
+                                    color: MuuvaColores.primario,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -274,13 +291,14 @@ class BarraLateral extends StatelessWidget {
                   ],
                 ),
               ),
+              // En pantallas bajas el menú se desplaza (con barra visible)
+              // y el estado de guardado queda fijo abajo, sin taparlo.
               Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
+                child: _MenuDesplazable(
                   children: [
                     for (final d in Destino.values)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: 4),
                         child: _BotonBarraLateral(
                           destino: d,
                           activo: d == actual,
@@ -297,6 +315,38 @@ class BarraLateral extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MenuDesplazable extends StatefulWidget {
+  const _MenuDesplazable({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_MenuDesplazable> createState() => _MenuDesplazableState();
+}
+
+class _MenuDesplazableState extends State<_MenuDesplazable> {
+  final _desplazar = ScrollController();
+
+  @override
+  void dispose() {
+    _desplazar.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _desplazar,
+      thumbVisibility: true,
+      child: ListView(
+        controller: _desplazar,
+        padding: const EdgeInsets.only(right: 6),
+        children: widget.children,
       ),
     );
   }
