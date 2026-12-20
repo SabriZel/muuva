@@ -52,6 +52,8 @@ Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 - **Celular:** lista. Cada fila: cuadro con la marca (`EZ`) y el número, nombre o "Sin nombre", detalle ("Vaca · Arete 0457") y una píldora de estado: Preñada (verde), Por parir (ámbar), Vacía (rojo), Al pie / Activo / Destetado (gris).
 - **Computadora:** tabla con columnas Marca, Dueño, Arete, Nombre, Tipo, Edad, Peso, Lote, Seña, Estado. Al tocar una fila se abre un panel a la derecha con el resumen y "Su historia"; botón **Ver ficha completa**. Botón **Descargar Excel**.
 - Los animales dados de baja o vendidos **no** aparecen salvo con el filtro "Ya no están".
+- Filtro **Lote** (Todos o cada lote).
+- **Mover varios de lote:** en computadora, casillas para elegir filas y botón **Mover a otro lote**; en celular, mantener apretada una fila para empezar a elegir. Crea un evento `movimiento` por animal con el mismo `grupo_id`.
 
 ## 4 · Ficha del animal (`Ficha.dc.html`, computadora `Escritorio-Ficha.dc.html`)
 
@@ -59,7 +61,7 @@ Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 - Estado grande: "Preñada · pare aprox. 12 ene", "Vacía hace 5 meses", "Al pie de la 157", etc.
 - Datos clave en tarjetas: partos (vacas), último peso con fecha, madre (marca, toca para abrir su ficha), padre si se sabe.
 - **Su historia:** lista de eventos del más nuevo al más viejo, con punto de color por tipo, título, detalle y fecha. Eventos anulados se ven tachados.
-- Botones **+ Anotar algo** (abre Anotar con este animal ya elegido) y **Editar datos** (nombre, arete, raza, lote, seña; cada cambio queda en el historial).
+- Botones **+ Anotar algo** (abre Anotar con este animal ya elegido), **Cambiar de lote** (elige el lote nuevo; crea un evento `movimiento`, así queda en su historia "Pasó al Lote 3 · 19 dic") y **Editar datos** (nombre, arete, raza, seña; cada cambio queda en el historial).
 - "Lo que costó" se muestra solo al rol Dueño y en la fase 1 dice "Pronto".
 
 ## 5 · Agregar animal (`AgregarAnimal.dc.html`, computadora `Escritorio-AgregarAnimal.dc.html`)
@@ -105,4 +107,13 @@ Reglas comunes:
 
 ## 8 · Ajustes mínimos de la fase 1 (`Ajustes.dc.html`)
 
-Solo: nombre de la finca, marcas y dueños (agregar sigla + nombre), lotes (nombre), **edad de destete** (meses), **Letra grande** (sí/no), **Equipo**: invitar por correo con rol, y cerrar sesión. El resto aparece con "Pronto".
+Solo: nombre de la finca, marcas y dueños (agregar sigla + nombre), **Lotes** (ver abajo), **edad de destete** (meses), **Letra grande** (sí/no), **Equipo**: invitar por correo con rol, y cerrar sesión. El resto aparece con "Pronto".
+
+### Lotes (Ajustes → Lotes y potreros)
+
+- Lista de lotes con cuántos animales tiene cada uno ("Lote 2 · 48 animales").
+- **+ Lote**: nombre (obligatorio) y para qué es, opcional (cría, recría, engorde, toros, vacas secas).
+- Tocar un lote: **cambiarle el nombre**, ver sus animales (abre Mis animales filtrado por ese lote) y **Mover a todos** a otro lote.
+- **Archivar** un lote solo si está vacío; si tiene animales, pide moverlos primero. No se borra: deja de aparecer en las listas, y la historia de los animales sigue diciendo por dónde pasaron.
+- Dueño y capataz pueden crear, renombrar y mover; el peón solo ve.
+- Los potreros (campos con hectáreas y rotación) son de la fase 3; en la fase 1 el lote es solo un grupo de animales.
