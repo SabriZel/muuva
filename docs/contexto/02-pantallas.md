@@ -1,6 +1,6 @@
 # 02 · Pantallas de la fase 1
 
-Referencia visual: `docs/boceto/`. Esta guía dice **qué hace** cada pantalla; el boceto dice **cómo se ve**. Si chocan, gana el comportamiento de esta guía y el aspecto del boceto.
+Referencia visual: las capturas en `docs/boceto/capturas/` (por ejemplo `Animales.png`), y el código en `docs/boceto/`. Esta guía dice **qué hace** cada pantalla; el boceto dice **cómo se ve**. Si chocan, gana el comportamiento de esta guía y el aspecto del boceto.
 
 ## Navegación
 

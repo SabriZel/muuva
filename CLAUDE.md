@@ -17,7 +17,8 @@ La meta de cada pantalla: **funcional, estética y útil**. Si algo no cumple la
 | `docs/contexto/06-sin-senal.md` | Guardar en el celular, cola por subir, sincronizar |
 | `docs/contexto/07-importar-excel.md` | Cómo se cargan animales desde Excel |
 | `docs/contexto/08-finca.md` | Lo que dijo la finca real (cuando exista). **Si contradice algo, gana la finca** |
-| `docs/boceto/` | Las 76 pantallas del boceto en HTML. Es la referencia visual: textos, orden y jerarquía |
+| `docs/boceto/capturas/` | **Imagen de cada una de las 76 pantallas del boceto. Mírala antes de hacer una pantalla:** la app tiene que verse así |
+| `docs/boceto/*.dc.html` | El código de esas pantallas: medidas, colores y textos exactos |
 | `docs/marca/manual-de-marca.html` | Manual de marca: logo, ícono, colores |
 
 Lee solo lo que la parte actual necesita, pero **siempre** respeta los principios de abajo.
@@ -85,7 +86,7 @@ Reglas de capas:
 ## Cómo se trabaja
 
 1. Abre `docs/PLAN.md` y toma **la primera parte sin marcar**. Una parte por vez.
-2. Lee los documentos que esa parte indica y las pantallas del boceto que nombra.
+2. Lee los documentos que esa parte indica y **mira las capturas** (`docs/boceto/capturas/`) de las pantallas que nombra.
 3. Programa primero `domain/` con pruebas, después `data/`, después la pantalla.
 4. Corre `flutter analyze` y `flutter test`. Si toca pantallas, corre la app (`flutter run -d chrome` o en el celular) y míralo.
 5. Revisa la lista "Terminado significa" de abajo.
@@ -98,7 +99,7 @@ Si algo del plan no tiene sentido o falta un dato del negocio, **pregunta** en v
 
 - [ ] Hace lo que pide la parte, con datos de la finca de ejemplo.
 - [ ] Funciona **en modo avión**: se anota, se ve y no se pierde nada.
-- [ ] Se ve como el boceto (textos, orden, colores) en celular de 360 px de ancho y en computadora.
+- [ ] Se ve como la captura del boceto (textos, orden, colores, tamaños) en celular de 360 px de ancho y en computadora. Toma una captura de la app y compárala lado a lado.
 - [ ] Botones de al menos 48 px de alto (56 px los principales), letra base de 16 px.
 - [ ] Funciona con "Letra grande" (escala de texto 1,3) sin cortar textos.
 - [ ] Estados vacíos, de carga y de error escritos en palabras simples ("Todavía no hay animales. Agrega el primero.").
