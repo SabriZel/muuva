@@ -29,7 +29,7 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
 
 ### Ciclo 1 · Cimientos (semanas 3 y 4)
 
-- [ ] **Parte 1 · App base**
+- [x] **Parte 1 · App base** · 20 dic 2026
   > Lee CLAUDE.md. Crea la app Flutter dentro de `app/` (org `bo.muuva`, nombre `muuva`, plataformas android, ios, web y windows) sin borrar las carpetas que ya existen en `lib/`. Agrega los paquetes de la lista de Tecnología, `flutter_lints` estricto y `build_runner`. Arma `main.dart` con Riverpod y `go_router` con rutas vacías para: entrar, bienvenida, inicio, animales, ficha/:id, agregar, importar, anotar, resumen, ajustes. Lee `SUPABASE_URL` y `SUPABASE_ANON_KEY` con `--dart-define-from-file=.env` y deja un `app/.env.ejemplo`. Agrega `datos_privados/` y `app/.env` al `.gitignore`. Terminado: `flutter analyze` limpio, `flutter test` con una prueba de humo y `flutter run -d chrome` abre una pantalla con "Muuva".
 
 - [ ] **Parte 2 · Marca y componentes**
@@ -91,4 +91,4 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
 
 | Parte | Fecha | Qué quedó |
 |---|---|---|
-| — | — | — |
+| 1 · App base | 20 dic 2026 | App Flutter en `app/` (android, ios, web, windows) con Riverpod, go_router y las 10 rutas vacías; claves de Supabase por `.env`; lints estrictos; 2 pruebas de humo. `flutter_launcher_icons` va como herramienta global por choque de versiones con `flutter_svg`. |
