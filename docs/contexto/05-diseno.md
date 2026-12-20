@@ -57,7 +57,7 @@ Contraste mínimo 4,5:1 para texto. Nunca se transmite algo **solo** con color: 
 | `cuerpo` | 16 / 500 | Texto normal. **Nunca menos de 16 en lo que hay que leer** |
 | `etiqueta` | 15 / 700 | Etiquetas de campo, chips |
 | `detalle` | 14 / 600 | Detalles bajo un título, píldoras (800) |
-| `minimo` | 13 / 700 | Solo fechas y textos de barra de abajo |
+| `minimo` | 13 / 700 | Solo fechas y textos de barra de abajo. Subtítulos de opciones: 14 como mínimo |
 
 **Letra grande** (Ajustes): multiplica todo por 1,3. Además se respeta el tamaño de letra del teléfono. Las pantallas deben aguantar ambos sin cortar textos (usar `Wrap`, `Flexible`, filas que crecen).
 
@@ -72,7 +72,7 @@ Contraste mínimo 4,5:1 para texto. Nunca se transmite algo **solo** con color: 
 
 - `BotonPrincipal` (verde, 56 px, texto 18/700 blanco, ancho completo en celular), `BotonSecundario` (blanco con borde), `BotonTexto`.
 - `OpcionGrande` (fila de 60 px con ícono en cuadro de color, título y subtítulo; elegida = `seleccionFondo` + borde verde 2 px). Es la de la Bienvenida.
-- `Chip` (44 px, radio 22; activo = verde lleno con texto blanco).
+- `ChipMuuva` (44 px, radio 22; activo = verde lleno con texto blanco).
 - `Pildora` de estado (fondo + tinta de la tabla de estados).
 - `CuadroMarca` (sigla + número, como "EZ 157"), presente en filas y fichas.
 - `Campo` (50 px, etiqueta arriba 15/700, `*` si es obligatorio, ayuda abajo en `textoSecundario`).
@@ -80,7 +80,7 @@ Contraste mínimo 4,5:1 para texto. Nunca se transmite algo **solo** con color: 
 - `TarjetaAviso` de Inicio (ícono, título, detalle, flecha).
 - `EstadoGuardado` ("Todo guardado", "3 por subir", "Sin señal").
 - `Vacio` (símbolo de Muuva en gris claro + frase + botón).
-- `BarraAbajo` (4 botones, el del medio "Anotar" destacado) y `BarraLateral` (220 px, fondo blanco translúcido, logo arriba).
+- `BarraAbajo` (4 botones iguales; el activo en verde) y `BarraLateral` (220 px, fondo blanco translúcido, logo arriba).
 
 Íconos: trazo redondeado de 2,2 a 2,8 px, estilo Lucide (`lucide_icons_flutter`). Los del boceto ya son de ese estilo.
 

@@ -4,7 +4,7 @@ Referencia visual: las capturas en `docs/boceto/capturas/` (por ejemplo `Animale
 
 ## Navegación
 
-- **Celular:** barra de abajo fija con 4 botones: **Inicio**, **Animales**, **Anotar** (botón central destacado, verde) y **Resumen**. En la fase 1, Resumen muestra solo contadores simples; el resumen completo es de la fase 2.
+- **Celular:** barra de abajo fija con 4 botones: **Inicio**, **Animales**, **Anotar** (mismo estilo que los demás, como en la captura; el activo va en verde) y **Resumen**. En la fase 1, Resumen muestra solo contadores simples; el resumen completo es de la fase 2.
 - **Computadora (≥ 900 px):** barra lateral izquierda con el logo Muuva arriba, el nombre de la finca debajo ("Estancia [FINCA] ▾", toca para cambiar de finca), y el menú: Inicio, Mis animales, Anotar, Sanidad, Insumos, Potreros, Reproducción, Plata, Resumen. En la fase 1 los módulos que no existen se muestran con la etiqueta "Pronto" y no se pueden tocar.
 - **Estado de guardado**, siempre visible (arriba en celular, abajo de la barra lateral en computadora): "Todo guardado · sincronizado" en verde, "3 por subir · se suben cuando haya señal" en ámbar, "Sin señal: se guarda en el celular" en gris.
 - Cada pantalla interior tiene **botón de volver** arriba a la izquierda con el nombre de la pantalla anterior ("‹ Mis animales").
