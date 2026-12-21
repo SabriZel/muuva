@@ -1,0 +1,17 @@
+/// Reglas del negocio de Muuva: modelos, eventos y cálculos en Dart puro.
+library;
+
+export 'calculos/animal_calculado.dart';
+export 'calculos/avisos.dart';
+export 'calculos/categoria.dart';
+export 'calculos/edad.dart';
+export 'calculos/estado.dart';
+export 'calculos/indicadores.dart';
+export 'calculos/pesos.dart';
+export 'calculos/reproductivo.dart';
+export 'calculos/vigentes.dart';
+export 'eventos/evento.dart';
+export 'modelos/animal.dart';
+export 'modelos/fecha.dart';
+export 'modelos/finca.dart';
+export 'modelos/marca_lote.dart';
