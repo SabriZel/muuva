@@ -24,14 +24,19 @@ Pantalla ──guardar──▶ Repositorio ──▶ Drift (SQLite) ──▶ c
 ## Subir
 
 - Corre al abrir la app, al volver la señal (`connectivity_plus`), cada 2 minutos con la app abierta, y al tocar "Subir ahora" en el estado de guardado.
-- Manda la cola **en orden de creación** con `upsert` por `id` (si un envío se corta y se repite, no se duplica).
+- Manda la cola **en orden de creación** con `upsert` por `id` (si un envío se corta y se repite, no se duplica):
+  - `eventos`, `eventos_plata` y `cambios`: upsert **ignorando duplicados** (`ON CONFLICT DO NOTHING`; en supabase-dart `upsert(..., ignoreDuplicates: true)`). El servidor no da permiso de `update` en esas tablas, así que un upsert que actualiza fallaría.
+  - Cosas editables (`fincas`, `marcas`, `lotes`, `animales`): upsert que actualiza, siempre con `actualizado_en` (ver Conflictos).
+  - No hace falta mandar `seq`: lo pone el servidor. `creado_por` tiene que ser el usuario conectado o el servidor rechaza la fila.
 - Orden de tablas en cada tanda: `fincas` → `marcas` → `lotes` → `animales` → `eventos` → `eventos_plata` → `cambios`, para no romper llaves foráneas.
 - Si el servidor rechaza una fila por permisos o datos inválidos: se marca con `ultimo_error`, **no bloquea** al resto, y se muestra en Ajustes → "Cosas que no se pudieron subir" con palabras simples.
 - Si falla la red: reintentar con espera creciente (5 s, 30 s, 2 min, 10 min).
 
 ## Bajar
 
-- Por cada tabla: `select * where finca_id = actual and seq > ultimo_seq order by seq limit 500`, repetir hasta que no venga nada.
+- Por cada tabla: `select * where finca_id = actual and seq > ultimo_seq order by seq limit 500`, repetir hasta que no venga nada (en `fincas`, `id = actual`).
+- `seq` sale de una sola secuencia del servidor y cambia también cuando se edita una fila, así que las ediciones bajan solas.
+- Una transacción lenta en el servidor puede confirmar un `seq` menor después de que el celular ya bajó uno mayor. Para no perder esa fila, cada vez se pide desde un poco antes del último visto (por ejemplo, `ultimo_seq − 1000`): lo repetido se pisa sin daño con `insertOnConflictUpdate`.
 - Guardar con `insertOnConflictUpdate` y actualizar `sync_estado.ultimo_seq`.
 - RLS ya filtra lo que el rol no puede ver: el celular del capataz nunca recibe `eventos_plata`.
 - La primera vez en un teléfono nuevo baja todo de su finca, con una pantalla de "Trayendo tus animales… 120 de 225".
@@ -39,7 +44,7 @@ Pantalla ──guardar──▶ Repositorio ──▶ Drift (SQLite) ──▶ c
 ## Conflictos
 
 - **Eventos:** no hay conflictos, solo se agregan. Si dos personas pesan el mismo animal, quedan los dos pesajes.
-- **Cosas editables** (nombre, arete, lote inicial, raza, seña): gana el cambio con `creado_en` más nuevo. El perdedor queda en `cambios`, así se ve "Mario cambió el nombre a Pinta".
+- **Cosas editables** (nombre, arete, lote inicial, raza, seña): gana el cambio con `actualizado_en` más nuevo. El celular pone `actualizado_en` al editar (`creado_en` no cambia nunca). Lo hace cumplir el servidor: si llega un cambio con `actualizado_en` más viejo que el guardado (un celular que estuvo sin señal), lo ignora sin error, y al bajar el celular recibe la versión ganadora. Al bajar, el celular aplica la misma regla contra su copia local. Cada cambio, gane o pierda, queda en `cambios`, así se ve "Mario cambió el nombre a Pinta".
 - **Marca + número repetidos** creados sin señal en dos teléfonos: el segundo falla por `unique`. Se muestra "Ya había un animal EZ 157 cargado por Juan. Revisa si es el mismo." con opciones **Es el mismo** (se unen: los eventos del duplicado pasan al original con un evento de corrección) y **Es otro** (cambiar el número).
 
 ## Estado de guardado (lo que ve la persona)

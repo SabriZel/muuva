@@ -7,11 +7,13 @@ Pocas tablas de "cosas" (fincas, marcas, lotes, animales) y **una tabla grande d
 - Todas las tablas tienen `id uuid` creado **en el teléfono** (UUID v4), así se puede crear sin señal.
 - Todo lo que pertenece a una finca tiene `finca_id`.
 - Columnas de control en todas las tablas sincronizadas:
-  - `creado_en timestamptz` — cuándo se creó en el teléfono.
-  - `creado_por uuid` — usuario autor.
-  - `seq bigint` — **solo lo pone el servidor** (identidad o secuencia global). El celular baja "todo lo que tenga `seq` mayor al último que vi". Evita problemas con relojes de celulares mal puestos.
-- **Eventos:** solo se insertan. Nunca `update` ni `delete` (lo prohíben las políticas).
-- **Cosas** (animales, lotes, marcas, fincas): se pueden editar; gana el último cambio y cada cambio deja una fila en `cambios`.
+  - `creado_en timestamptz` — cuándo se creó en el teléfono. No cambia al editar.
+  - `creado_por uuid` — usuario autor. El servidor rechaza un `creado_por` distinto del usuario conectado, y no cambia al editar. (`usuarios_finca` no lo tiene.)
+  - `seq bigint` — **solo lo pone el servidor**, con una sola secuencia global (`muuva_seq`) para todas las tablas, al crear **y al editar** una fila. El celular baja "todo lo que tenga `seq` mayor al último que vi". Evita problemas con relojes de celulares mal puestos.
+  - `actualizado_en timestamptz` — solo en las cosas editables (`fincas`, `marcas`, `lotes`, `animales`): cuándo se hizo el último cambio en el teléfono. Decide qué cambio gana.
+- **Eventos:** solo se insertan. Nunca `update` ni `delete` (no hay permiso, no hay política y además un trigger lo impide, incluso para el administrador). Lo mismo para `eventos_plata` y `cambios`.
+- **Cosas** (animales, lotes, marcas, fincas): se pueden editar; gana el cambio con `actualizado_en` más nuevo (el servidor ignora uno más viejo) y cada cambio deja una fila en `cambios`.
+- Las llaves foráneas son compuestas con `finca_id` (por ejemplo `(animal_id, finca_id)`): un evento no puede apuntar a un animal de otra finca.
 
 ## Tablas (fase 1)
 
@@ -30,15 +32,16 @@ fincas (
   tamano_aprox text,                 -- 'hasta_100' | '100_200' | 'mas_200'
   edad_destete_meses int not null default 8,
   edad_adulto_meses int not null default 24,   -- vaquilla→revisar, torete→decidir toro o novillo
-  creado_en timestamptz, creado_por uuid, seq bigint
+  creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint
 )
 
 usuarios_finca (
   finca_id uuid references fincas,
   usuario_id uuid references auth.users,
   rol text not null,                 -- 'dueno' | 'capataz' | 'peon' | 'veterinario'
-  puede_sanidad boolean default false, -- el dueño lo activa para el capataz
+  puede_sanidad boolean default false, -- fase 2: el dueño lo activa para el capataz (módulo Sanidad). En la fase 1 no se usa.
   activo boolean default true,
+  creado_en timestamptz, seq bigint,
   primary key (finca_id, usuario_id)
 )
 
@@ -48,7 +51,9 @@ invitaciones (
   correo text not null,
   rol text not null,
   creado_por uuid,
-  aceptada_en timestamptz
+  creado_en timestamptz,
+  aceptada_en timestamptz,
+  seq bigint
 )
 
 marcas (
@@ -58,6 +63,7 @@ marcas (
   dueno_nombre text not null,        -- 'Ernesto'
   dueno_usuario_id uuid null,        -- si el dueño usa la app
   foto_path text null,               -- foto del registro de marca
+  creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint,
   unique (finca_id, sigla)
 )
 
@@ -65,7 +71,8 @@ lotes (
   id uuid primary key,
   finca_id uuid references fincas,
   nombre text not null,              -- 'Lote 2', 'Vacas de cría'
-  activo boolean default true
+  activo boolean default true,
+  creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint
 )
 
 animales (
@@ -88,6 +95,7 @@ animales (
   tiene_sena boolean null,
   foto_path text null,
   origen text not null,              -- 'nacido' | 'comprado' | 'cargado'
+  creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint,
   unique (finca_id, marca_id, numero)
 )
 
@@ -113,7 +121,8 @@ eventos_plata (
   finca_id uuid references fincas,
   monto_centavos bigint not null,    -- Bs 1.250,00 → 125000
   moneda text default 'BOB',
-  detalle text null
+  detalle text null,
+  creado_por uuid, creado_en timestamptz, seq bigint
 )
 
 -- Historial de ediciones de "cosas"
@@ -160,22 +169,33 @@ Funciones de ayuda en Postgres (`security definer`, `stable`):
 ```sql
 es_miembro(f uuid) returns boolean   -- existe fila activa en usuarios_finca para auth.uid()
 rol_en(f uuid) returns text          -- 'dueno' | 'capataz' | 'peon' | 'veterinario' | null
+tipo_de_evento(e uuid) returns text  -- para saber qué anula una anulación
+aceptar_invitaciones() returns setof uuid  -- la llama la app al entrar: acepta las invitaciones del correo de la sesión
 ```
 
 | Tabla | Ver (select) | Crear (insert) | Editar (update) | Borrar |
 |---|---|---|---|---|
-| `fincas` | miembros | cualquier usuario con sesión (queda como dueño por trigger) | dueño | nadie |
+| `perfiles` | el propio y los de la gente de mis fincas | el propio (lo crea un trigger) | el propio | nadie |
+| `fincas` | miembros (y quien la creó) | cualquier usuario con sesión (queda como dueño por trigger) | dueño | nadie |
 | `usuarios_finca` | miembros | dueño | dueño | nadie (se desactiva) |
+| `invitaciones` | dueño; el invitado ve las de su correo | dueño | dueño | nadie |
 | `marcas`, `lotes` | miembros | dueño, capataz | dueño, capataz | nadie |
 | `animales` | miembros | dueño, capataz, peón | dueño, capataz | nadie |
-| `eventos` | miembros; veterinario solo tipos de sanidad y reproducción | miembros, según el tipo y el rol (peón no puede `venta` ni `compra`; veterinario solo sanidad y reproducción) | **nadie** | **nadie** |
-| `eventos_plata` | **solo dueño** | solo dueño | nadie | nadie |
+| `eventos` | miembros; el veterinario solo `vacuna`, `tratamiento`, `servicio`, `prenez` y `parto` (y sus anulaciones) | dueño y capataz: todos. Peón: todos menos `compra`, `venta` y `movimiento` (no mueve lotes). Veterinario: `vacuna`, `tratamiento`, `servicio` y `prenez`. Una anulación sigue la regla del evento que anula | **nadie** | **nadie** |
+| `eventos_plata` | **solo dueño** | solo dueño, y solo para eventos `compra` o `venta` | nadie | nadie |
 | `cambios` | miembros | miembros | nadie | nadie |
+
+Grants (el proyecto tiene apagado "Grant API access to new tables automatically", así que cada tabla nueva necesita los suyos en su migración):
+- `anon`: nada. Solo usa Auth para entrar.
+- `authenticated`: `select` e `insert` en todas; `update` solo en `perfiles`, `fincas`, `usuarios_finca`, `invitaciones`, `marcas`, `lotes` y `animales`; `delete` en ninguna.
 
 Además:
 - Un trigger al crear `fincas` inserta al creador en `usuarios_finca` como `dueno`.
-- Un trigger en `eventos` y `cambios` pone `seq` y rechaza `creado_por` distinto de `auth.uid()`.
-- Prueba obligatoria de cada migración: con un usuario capataz, `select * from eventos_plata` devuelve **0 filas**.
+- Un trigger al crear un usuario en `auth.users` crea su fila en `perfiles`.
+- Triggers en todas las tablas sincronizadas: ponen `seq` y rechazan `creado_por` distinto de `auth.uid()`.
+- Triggers en `eventos`, `eventos_plata` y `cambios` rechazan `update` y `delete`; en las cosas editables ignoran un cambio con `actualizado_en` más viejo que el guardado.
+- `puede_sanidad` queda para la fase 2 (módulo Sanidad); en la fase 1 el capataz anota vacunas y tratamientos sin necesitarlo.
+- Prueba obligatoria de cada migración: con un usuario capataz, `select * from eventos_plata` devuelve **0 filas** (`supabase/tests/permisos_test.sql`).
 
 ## En el celular (Drift)
 
