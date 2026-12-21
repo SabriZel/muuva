@@ -22,6 +22,9 @@ class Campo extends StatelessWidget {
     this.icono,
     this.alFinal,
     this.autofocus = false,
+    this.autocompletar,
+    this.accionTeclado,
+    this.alEnviar,
     super.key,
   });
 
@@ -39,7 +42,10 @@ class Campo extends StatelessWidget {
        teclado = TextInputType.text,
        formateadores = null,
        icono = LucideIcons.search,
-       autofocus = false;
+       autofocus = false,
+       autocompletar = null,
+       accionTeclado = TextInputAction.search,
+       alEnviar = null;
 
   final String? etiqueta;
   final bool obligatorio;
@@ -58,6 +64,15 @@ class Campo extends StatelessWidget {
   final Widget? alFinal;
   final bool autofocus;
 
+  /// Pistas para que el teléfono ofrezca el dato (`AutofillHints.email`).
+  final Iterable<String>? autocompletar;
+
+  /// El botón de "listo" del teclado.
+  final TextInputAction? accionTeclado;
+
+  /// Al tocar "listo" en el teclado.
+  final ValueChanged<String>? alEnviar;
+
   @override
   Widget build(BuildContext context) {
     final campo = TextField(
@@ -66,6 +81,9 @@ class Campo extends StatelessWidget {
       keyboardType: teclado,
       inputFormatters: formateadores,
       autofocus: autofocus,
+      autofillHints: autocompletar,
+      textInputAction: accionTeclado,
+      onSubmitted: alEnviar,
       style: MuuvaTexto.cuerpo.copyWith(
         fontSize: 17,
         fontWeight: FontWeight.w600,

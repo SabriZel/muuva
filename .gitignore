@@ -11,5 +11,7 @@ __pycache__/
 datos_privados/*
 !datos_privados/.gitkeep
 app/.env
+app/.env.*
+!app/.env.ejemplo
 *.jks
 key.properties

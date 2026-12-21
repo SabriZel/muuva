@@ -1,12 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../data/proveedores.dart';
+import '../../data/repositorios/entrada_repositorio.dart';
+import '../../features/bienvenida/bienvenida_pantalla.dart';
+import '../../features/entrar/entrar_pantalla.dart';
 import '../catalogo/catalogo.dart';
+import '../marca/muuva_colores.dart';
 import '../textos.dart';
 import 'pantalla_pendiente.dart';
 
 /// Direcciones de las pantallas. Usar siempre estas constantes.
 abstract final class Rutas {
+  /// Arranque: se queda aquí lo que tarda en leerse la base.
+  static const String arranque = '/';
   static const String entrar = '/entrar';
   static const String bienvenida = '/bienvenida';
   static const String inicio = '/inicio';
@@ -25,14 +33,56 @@ abstract final class Rutas {
   static String fichaDe(String id) => '/ficha/${Uri.encodeComponent(id)}';
 }
 
-/// Rutas de la app. Por ahora cada una muestra una pantalla pendiente;
-/// cada parte del plan reemplaza la suya.
+/// A dónde tiene que ir alguien en [estado] que pidió [ruta] (`null`: se
+/// queda). Afuera solo se ve Entrar; sin finca, solo la Bienvenida; adentro,
+/// todo menos esas dos.
+String? redirigir(EstadoEntrada? estado, String ruta) {
+  if (ruta == Rutas.catalogo) return null;
+  return switch (estado) {
+    null => null,
+    EstadoEntrada.afuera => ruta == Rutas.entrar ? null : Rutas.entrar,
+    EstadoEntrada.sinFinca =>
+      ruta == Rutas.bienvenida ? null : Rutas.bienvenida,
+    EstadoEntrada.adentro =>
+      ruta == Rutas.entrar || ruta == Rutas.bienvenida || ruta == Rutas.arranque
+          ? Rutas.inicio
+          : null,
+  };
+}
+
+/// Rutas de la app. Las que todavía no existen muestran una pantalla
+/// pendiente; cada parte del plan reemplaza la suya.
 final routerProvider = Provider<GoRouter>((ref) {
+  // Avisa al router cada vez que cambia el estado de entrada.
+  final cambio = ValueNotifier<EstadoEntrada?>(null);
+  ref
+    ..listen(
+      estadoEntradaProvider,
+      (_, siguiente) => cambio.value = siguiente.value,
+      fireImmediately: true,
+    )
+    // Registra la sesión que vuelve de Google.
+    ..listen(vigilarSesionProvider, (_, _) {});
+
   final router = GoRouter(
-    initialLocation: Rutas.inicio,
+    initialLocation: Rutas.arranque,
+    refreshListenable: cambio,
+    redirect: (context, state) =>
+        redirigir(cambio.value, state.matchedLocation),
     routes: [
-      _pendiente(Rutas.entrar, Textos.entrar),
-      _pendiente(Rutas.bienvenida, Textos.bienvenida),
+      GoRoute(
+        path: Rutas.arranque,
+        builder: (context, state) =>
+            const ColoredBox(color: MuuvaColores.fondo),
+      ),
+      GoRoute(
+        path: Rutas.entrar,
+        builder: (context, state) => const EntrarPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.bienvenida,
+        builder: (context, state) => const BienvenidaPantalla(),
+      ),
       _pendiente(Rutas.inicio, Textos.inicio),
       _pendiente(Rutas.animales, Textos.misAnimales),
       GoRoute(
@@ -62,7 +112,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       mostrarIrAInicio: true,
     ),
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    cambio.dispose();
+  });
   return router;
 });
 

@@ -21,6 +21,27 @@ supabase stop                        # apaga los contenedores
 - Usuarios de la finca de ejemplo, contraseña `muuva-local` (**solo existen en el Supabase local**):
   `ernesto@`, `carmen@`, `luis@` (dueños), `mario@` (capataz), `juan@` (peón), `rojas@` (veterinario), todos `@muuva.test`.
 
+## Probar Entrar con el Supabase local
+
+El correo con el código **no sale a internet**: cae en la bandeja local (Mailpit). La plantilla es `templates/codigo.html` y usa `{{ .Token }}`.
+
+1. Arma las claves locales para la app (son las de prueba que trae la CLI, pero igual no se suben):
+   ```bash
+   supabase status -o env | grep -E "^(API_URL|PUBLISHABLE_KEY)=" \
+     | sed -e 's/^API_URL=/SUPABASE_URL=/' -e 's/^PUBLISHABLE_KEY=/SUPABASE_ANON_KEY=/' -e 's/"//g' > app/.env.local
+   ```
+2. Corre la app en el puerto 3000 (el que está autorizado en `config.jsonc`):
+   ```bash
+   cd app && flutter run -d chrome --web-port 3000 --dart-define-from-file=.env.local
+   ```
+3. Escribe cualquier correo (por ejemplo `nueva@muuva.test`) y toca **Mandar código**.
+4. Abre http://127.0.0.1:54324, abre el correo "Tu código para entrar a Muuva" y escribe los 6 números en la app.
+5. Para entrar a la finca de ejemplo, usa `ernesto@muuva.test` (u otro de la lista de arriba): entra directo, sin Bienvenida.
+
+Con servidor configurado, la app **no** carga la finca de ejemplo del celular: se entra de verdad.
+
+Google en local es opcional; los pasos están en `docs/guia-google.md`.
+
 ## Subir las migraciones a `muuva-prueba`
 
 Se hace desde la raíz del repositorio, en tu terminal (la contraseña de la base se escribe ahí, nunca en el repo ni en el chat):

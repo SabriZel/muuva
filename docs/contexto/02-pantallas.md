@@ -24,6 +24,12 @@ En la fase 1 viene elegida **Desde un Excel** (la finca ya tiene sus datos en Ex
 
 Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 
+Al tocar **Empezar** (Parte 6):
+- Se crea la finca en el celular con una **marca a nombre de quien entró**. La sigla son sus iniciales: "Ernesto Zelada" → `EZ`; con una sola palabra, sus dos primeras letras. El nombre sale de Google o del correo.
+- También se crea un lote **"Lote 1"**. Marca y lote se cambian en Ajustes.
+- "¿Cuántos animales?" no viene elegida: es opcional. Tocar la elegida la quita.
+- "Desde un Excel" va a Cargar desde Excel; "Uno por uno" va a Agregar animal.
+
 ### Entrar (no está en el boceto; diseñarla con el mismo estilo)
 
 - Logotipo, una línea: "Entra con tu correo. Te mandamos un código."
@@ -31,6 +37,11 @@ Botón **Empezar** (56 px, verde). Antes de esta pantalla va **Entrar** (abajo).
 - Botón alterno **Entrar con Google**.
 - Si la persona fue invitada a una finca, entra directo a esa finca y **no** ve la Bienvenida.
 - La sesión queda abierta en el teléfono; no se pide volver a entrar salvo que cierre sesión.
+- Cómo quedó (Parte 6):
+  - Paso del código: título "Revisa tu correo", 6 casillas (se puede pegar el código entero) y entra solo al completar el sexto número. "Mandar otro código" se habilita a los 30 segundos; "Usar otro correo" vuelve atrás.
+  - Errores en palabras simples: código mal escrito o vencido, sin señal ("para entrar la primera vez necesitas internet"), muchos códigos seguidos.
+  - En computadora va en una columna de 440 px al centro, igual que la Bienvenida.
+  - Si después de entrar no hay señal para bajar las fincas, sigue a la Bienvenida.
 
 ## 2 · Inicio (`Main.dc.html`, computadora `Escritorio-Panel.dc.html`)
 
