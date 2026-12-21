@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Fechas y horas como texto ISO 8601 (UTC), igual que en el servidor.
+          store_date_time_values_as_text: true
+          # Nombres de tablas y columnas en snake_case, como en Postgres.
+          case_from_dart_to_sql: snake_case
