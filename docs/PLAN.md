@@ -16,6 +16,7 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
   - cómo identifican a los animales (marca, número, arete, nombre) y cuántas marcas/dueños hay;
   - nombres que usan para cada categoría (¿torete o torillo? ¿vaquilla o vaquillona?);
   - a qué edad destetan, cuándo es la temporada de servicio, si hacen IATF;
+  - ¿a qué edad entran a servicio las vaquillas? (Muuva usa 24 meses hasta confirmarlo);
   - qué vacunas ponen y cuándo (aftosa, rabia, carbunco, brucelosis…);
   - qué anotan hoy en el cuaderno y qué les cuesta más.
 - [ ] **0.D Revisar el Excel.** Ponerlo en `datos_privados/` (esa carpeta está en `.gitignore`: **los datos reales no se suben a GitHub**). Pedir a Claude Code: *"Lee el Excel de datos_privados/, dime qué columnas tiene, cómo se emparejan con docs/contexto/07-importar-excel.md y qué hay que limpiar. No lo subas al repo."*

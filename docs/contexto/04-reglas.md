@@ -105,6 +105,7 @@ Fases siguientes suman: sal que alcanza para menos de 7 días, lote que lleva m�
 ## 8 · Indicadores de cría (pantalla en la fase 4; las funciones se dejan hechas en la parte 3)
 
 Por temporada de servicio ⚙ (por ejemplo, nov a feb):
+- **Vacas en servicio** = hembras en la finca al empezar la temporada que ya son vacas, o vaquillas que cumplieron la **edad mínima para entrar a servicio ⚙ (24 meses)**, o cualquier hembra con un `servicio` anotado en la temporada.
 - **Preñez %** = vacas preñadas / vacas en servicio. Meta ⚙ 85 %.
 - **Destete %** = terneros destetados / vacas en servicio. Meta ⚙ 75 %.
 - **Kilos destetados por vaca** = suma de pesos al destete / vacas en servicio. **El número clave.** Meta ⚙ 140 kg.
