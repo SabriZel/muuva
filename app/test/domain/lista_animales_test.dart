@@ -308,11 +308,13 @@ void main() {
         arete: '',
         raza: 'Nelore',
         tieneSena: true,
+        fierroPuesto: true,
       );
       expect(e.nombre, 'Pintita');
       expect(e.arete, isNull);
       expect(e.raza, 'Nelore');
       expect(e.tieneSena, isTrue);
+      expect(e.fierroPuesto, isTrue);
       expect(e.numero, '157');
       expect(
         pinta
@@ -322,6 +324,7 @@ void main() {
               arete: null,
               raza: null,
               tieneSena: null,
+              fierroPuesto: null,
             )
             .numero,
         isNull,

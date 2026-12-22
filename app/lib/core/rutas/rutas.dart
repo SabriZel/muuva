@@ -9,6 +9,7 @@ import '../../features/animales/animales_pantalla.dart';
 import '../../features/animales/ficha_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
 import '../../features/entrar/entrar_pantalla.dart';
+import '../../features/importar/importar_pantalla.dart';
 import '../catalogo/catalogo.dart';
 import '../marca/muuva_colores.dart';
 import '../textos.dart';
@@ -105,7 +106,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Rutas.agregar,
         builder: (context, state) => const AgregarPantalla(),
       ),
-      _pendiente(Rutas.importar, Textos.cargarDesdeExcel, Destino.animales),
+      GoRoute(
+        path: Rutas.importar,
+        builder: (context, state) => const ImportarPantalla(),
+      ),
       _pendiente(Rutas.anotar, Textos.anotar, Destino.anotar),
       _pendiente(Rutas.resumen, Textos.resumen, Destino.resumen),
       _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),

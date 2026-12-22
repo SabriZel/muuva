@@ -125,6 +125,15 @@ Al tocar **Empezar** (Parte 6):
 
 Ver `07-importar-excel.md`. Pasos: elegir archivo → emparejar columnas → vista previa con problemas marcados → **Cargar N animales**.
 
+Cómo quedó (Parte 9; no hay boceto, sigue el estilo de Agregar animal):
+- **¿Qué tienes?** dos opciones grandes: "Una planilla de Excel" (.xlsx o .csv) y "Una copia de Toborochi" (.zip). Abajo, "Bajar plantilla". Nada se guarda hasta tocar Cargar.
+- **Planilla:** si hay varias hojas, chips para elegir. "¿Qué es cada columna?": cada título de la planilla con un ejemplo → el dato de Muuva (o "No cargar"); se cambia tocando la fila.
+- **Vista previa de planilla:** tres cifras (Entran · Quedan afuera · Para revisar), aviso de fechas día/mes, "Dueños y siglas" (la sigla se toca para cambiarla), filtros "Para revisar" / "Todas" y una tarjeta por fila con sus problemas (🔴 "No entra", 🟠 "Revisar") y sus celdas: tocar una celda abre un cuadro para corregirla y la revisión se rehace al instante.
+- **Vista previa de Toborochi:** "Lo que se va a cargar" en cifras (animales, pesajes, partos, tactos, servicios, vacunas, tratamientos, malparió, ventas, bajas, notas, fotos), el cambio de edad de destete, "Dueños y siglas" con interruptor "Tiene fierro", "Para revisar" agrupado por tipo (se abre y se cierra; la identificación rara tiene "Corregir") y "No se carga". En computadora, dueños a la izquierda y revisar a la derecha.
+- **Cargando:** barra con "Preparando las fotos · 120 de 245" y después "Guardando todo junto…".
+- **Listo:** "Se cargaron N animales, N eventos, N fotos." Para Toborochi, el cuadro **Muuva y Toborochi** (Toborochi · Muuva · ✓ o ⓘ, con la explicación de cada diferencia). Botones "Ver mis animales", "Bajar los que quedaron afuera" (planilla) y "Cargar otro archivo".
+- Pendiente: arrastrar y soltar el archivo en computadora.
+
 ## 7 · Anotar rápido (`Anotar.dc.html`, computadora `Escritorio-Anotar.dc.html`)
 
 Arriba "¿Qué pasó?" con una cuadrícula de mosaicos grandes (86 px de alto), cada uno con su color:

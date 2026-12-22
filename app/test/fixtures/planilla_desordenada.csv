@@ -1,0 +1,9 @@
+﻿INVENTARIO DE GANADO;;;;;;;;;
+Revisado en noviembre;;;;;;;;;
+Nro ; Dueño ; Qué es ; Sexo ; Nac. ; Edad ; Grupo ; Seña ; Kg ; Mamá
+ 301 ; ab ; vaca ; h ; 03/04/2019 ; ; Hato ; si ; 402,5 ; 
+302;ab;Vaquillona;H;2023-05-10;;Hato;x;"300";
+303;cd;novillo;M;;3a;Engorde;n;450;
+;ab;becerro;m;20/11/26;;Terneros;0;40;AB 301
+304;cd;torillo;M;;24 meses;Engorde;;350;
+

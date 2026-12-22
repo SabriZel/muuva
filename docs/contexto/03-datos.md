@@ -63,6 +63,7 @@ marcas (
   dueno_nombre text not null,        -- 'Ernesto'
   dueno_usuario_id uuid null,        -- si el dueño usa la app
   foto_path text null,               -- foto del registro de marca
+  con_fierro boolean default true,   -- false: dueño sin fierro propio (la sigla solo se muestra)
   creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint,
   unique (finca_id, sigla)
 )
@@ -93,7 +94,8 @@ animales (
   padre_texto text null,             -- 'Toro Bravo' o 'pajuela Angus' si no está en la finca
   lote_inicial_id uuid null references lotes,
   tiene_sena boolean null,
-  foto_path text null,
+  fierro_puesto boolean null,        -- ya lleva el fierro de su dueño (null = no se sabe; terneros: false)
+  foto_path text null,               -- la foto más nueva de fotos_animal
   origen text not null,              -- 'nacido' | 'comprado' | 'cargado'
   creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint,
   unique (finca_id, marca_id, numero)
@@ -125,6 +127,16 @@ eventos_plata (
   creado_por uuid, creado_en timestamptz, seq bigint
 )
 
+-- Todas las fotos de un animal (solo agregar); la más nueva queda en animales.foto_path
+fotos_animal (
+  id uuid primary key,
+  finca_id uuid references fincas,
+  animal_id uuid,                    -- (animal_id, finca_id) references animales
+  ruta text not null,                -- finca_id/animal_id/uuid.jpg en el bucket fotos
+  fecha date not null,               -- el día en que se sacó
+  creado_por uuid, creado_en timestamptz, seq bigint
+)
+
 -- Historial de ediciones de "cosas"
 cambios (
   id uuid primary key,
@@ -146,8 +158,8 @@ Uno por animal. Cuando se anota a un lote entero, se crea un evento por animal c
 | `destete` | el ternero | `{ "peso": 182 }` | Ternero → torete / ternera → vaquilla. Suma a kilos destetados. |
 | `servicio` | la vaca | `{ "forma": "monta"/"iatf", "toro_id": uuid?, "pajuela": "texto"? }` | Fecha base para el parto si después se confirma preñez (fase 2, pero el tipo existe). |
 | `prenez` | la vaca | `{ "resultado": "prenada"/"vacia", "meses": 4?, "reviso": "Dr. Rojas"? }` | Estado reproductivo y fecha probable de parto. |
-| `vacuna` | el animal | `{ "producto": "Aftosa", "dosis": "2 ml"?, "proxima": "2027-05-10"? }` | Historial sanitario; `proxima` alimenta los avisos. |
-| `tratamiento` | el animal | `{ "problema": "Bichera", "producto": "Ivermectina", "dosis": "5 ml"? }` | Historial sanitario. |
+| `vacuna` | el animal | `{ "producto": "Aftosa", "dosis": "2 ml"?, "proxima": "2027-05-10"?, "dias_retiro": 35? }` | Historial sanitario; `proxima` alimenta los avisos. |
+| `tratamiento` | el animal | `{ "problema": "Bichera", "producto": "Ivermectina", "dosis": "5 ml"?, "dias_retiro": 35? }` | Historial sanitario. |
 | `pesaje` | el animal | `{ "kg": 420 }` | Último peso, ganancia diaria. |
 | `movimiento` | el animal | `{ "lote_nuevo_id": uuid }` | Lote actual = el del último movimiento, o `lote_inicial_id`. |
 | `castracion` | el torete | `{}` | Pasa a novillo. |
@@ -156,6 +168,8 @@ Uno por animal. Cuando se anota a un lote entero, se crea un evento por animal c
 | `venta` | el animal | `{ "comprador": "texto"?, "kg": 192? }` + fila en `eventos_plata` | Sale del stock. |
 | `baja` | el animal | `{ "causa": "enfermedad"/"parto"/"no_aparece"/"accidente"/"robo"/"otra", "nota": "texto"?, "foto_path": "..."?, "lat": -17.8?, "lng": -63.1? }` | Sale del stock. `no_aparece` se puede revertir con un evento `aparecio`. |
 | `aparecio` | el animal | `{}` | Vuelve al stock después de un `no_aparece`. |
+| `aborto` | la vaca | `{ "nota": "texto"? }` | "Malparió": la preñez se perdió; queda Vacía hasta el próximo servicio o tacto. El veterinario lo ve. |
+| `nota` | el animal | `{ "texto": "..." }` | Solo se muestra en la historia ("Nota"). Guarda lo que otra app tenía y Muuva no (observaciones, color del arete, destino, número anterior). El veterinario no la ve. |
 | `anulacion` | igual que el anulado | `{ "motivo": "texto"? }` y `anula_id` | El evento anulado deja de contar (se muestra tachado en la historia). |
 
 Fases siguientes agregan: `racion`, `mezcla`, `conteo`, `lluvia`, `aguada`, `jornal`, `gasto`, `aporte`, `traslado` (entre fincas), `iatf`.

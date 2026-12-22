@@ -92,6 +92,7 @@ class Animal {
     this.padreTexto,
     this.loteInicialId,
     this.tieneSena,
+    this.fierroPuesto,
     this.fotoPath,
   });
 
@@ -122,6 +123,10 @@ class Animal {
   final String? padreTexto;
   final String? loteInicialId;
   final bool? tieneSena;
+
+  /// Si ya tiene puesto el fierro de su dueño (`null` = no se sabe). Los
+  /// terneros no se marcan: entran con `false`.
+  final bool? fierroPuesto;
   final String? fotoPath;
   final OrigenAnimal origen;
 
@@ -132,6 +137,7 @@ class Animal {
     required String? arete,
     required String? raza,
     required bool? tieneSena,
+    required bool? fierroPuesto,
   }) {
     String? limpio(String? t) =>
         t == null || t.trim().isEmpty ? null : t.trim();
@@ -154,6 +160,7 @@ class Animal {
       padreTexto: padreTexto,
       loteInicialId: loteInicialId,
       tieneSena: tieneSena,
+      fierroPuesto: fierroPuesto,
       fotoPath: fotoPath,
       origen: origen,
     );
@@ -178,6 +185,7 @@ class Animal {
     padreTexto: padreTexto,
     loteInicialId: loteInicialId,
     tieneSena: tieneSena,
+    fierroPuesto: fierroPuesto,
     fotoPath: fotoPath ?? this.fotoPath,
     origen: origen,
   );

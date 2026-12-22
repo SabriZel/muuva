@@ -7,6 +7,7 @@ class Marca {
     required this.duenoNombre,
     this.duenoUsuarioId,
     this.fotoPath,
+    this.conFierro = true,
   });
 
   final String id;
@@ -23,6 +24,10 @@ class Marca {
 
   /// Foto del registro de marca.
   final String? fotoPath;
+
+  /// `false` si es un dueño sin fierro propio: la sigla solo sirve para
+  /// mostrar (ver `08-finca.md`).
+  final bool conFierro;
 }
 
 /// Un lote de animales ('Lote 2', 'Vacas de cría').

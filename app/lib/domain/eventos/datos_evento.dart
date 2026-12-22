@@ -18,6 +18,12 @@ enum TipoEvento {
   venta,
   baja,
   aparecio,
+
+  /// Malparió: la preñez se perdió.
+  aborto,
+
+  /// Una nota en la historia del animal.
+  nota,
   anulacion,
   otro;
 
@@ -112,11 +118,13 @@ sealed class DatosEvento {
         producto: l.requerido(l.texto, 'producto'),
         dosis: l.texto('dosis'),
         proxima: l.dia('proxima'),
+        diasRetiro: l.numero('dias_retiro')?.round(),
       ),
       TipoEvento.tratamiento => DatosTratamiento(
         problema: l.texto('problema'),
         producto: l.texto('producto'),
         dosis: l.texto('dosis'),
+        diasRetiro: l.numero('dias_retiro')?.round(),
       ),
       TipoEvento.pesaje => DatosPesaje(kg: l.requerido(l.numero, 'kg')),
       TipoEvento.movimiento => DatosMovimiento(
@@ -140,6 +148,8 @@ sealed class DatosEvento {
         lng: l.numero('lng'),
       ),
       TipoEvento.aparecio => const DatosAparecio(),
+      TipoEvento.aborto => DatosAborto(nota: l.texto('nota')),
+      TipoEvento.nota => DatosNota(texto: l.requerido(l.texto, 'texto')),
       TipoEvento.anulacion => DatosAnulacion(motivo: l.texto('motivo')),
       TipoEvento.otro => DatosOtro(codigo, Map.unmodifiable(j)),
     };
@@ -224,11 +234,19 @@ final class DatosPrenez extends DatosEvento {
 
 /// Vacuna. [proxima] alimenta los avisos.
 final class DatosVacuna extends DatosEvento {
-  const DatosVacuna({required this.producto, this.dosis, this.proxima});
+  const DatosVacuna({
+    required this.producto,
+    this.dosis,
+    this.proxima,
+    this.diasRetiro,
+  });
 
   final String producto;
   final String? dosis;
   final DateTime? proxima;
+
+  /// Días sin vender ni ordeñar después de aplicarla.
+  final int? diasRetiro;
 
   @override
   TipoEvento get tipo => TipoEvento.vacuna;
@@ -238,23 +256,36 @@ final class DatosVacuna extends DatosEvento {
     'producto': producto,
     'dosis': dosis,
     'proxima': proxima == null ? null : escribirDia(proxima!),
+    'dias_retiro': diasRetiro,
   });
 }
 
 /// Tratamiento de un problema de salud.
 final class DatosTratamiento extends DatosEvento {
-  const DatosTratamiento({this.problema, this.producto, this.dosis});
+  const DatosTratamiento({
+    this.problema,
+    this.producto,
+    this.dosis,
+    this.diasRetiro,
+  });
 
   final String? problema;
   final String? producto;
   final String? dosis;
 
+  /// Días sin vender ni ordeñar después del tratamiento.
+  final int? diasRetiro;
+
   @override
   TipoEvento get tipo => TipoEvento.tratamiento;
 
   @override
-  Map<String, Object?> aJson() =>
-      _sinVacios({'problema': problema, 'producto': producto, 'dosis': dosis});
+  Map<String, Object?> aJson() => _sinVacios({
+    'problema': problema,
+    'producto': producto,
+    'dosis': dosis,
+    'dias_retiro': diasRetiro,
+  });
 }
 
 /// Pesaje.
@@ -372,6 +403,32 @@ final class DatosAparecio extends DatosEvento {
 
   @override
   Map<String, Object?> aJson() => const {};
+}
+
+/// Malparió: termina la preñez sin cría.
+final class DatosAborto extends DatosEvento {
+  const DatosAborto({this.nota});
+
+  final String? nota;
+
+  @override
+  TipoEvento get tipo => TipoEvento.aborto;
+
+  @override
+  Map<String, Object?> aJson() => _sinVacios({'nota': nota});
+}
+
+/// Una nota escrita en la historia del animal.
+final class DatosNota extends DatosEvento {
+  const DatosNota({required this.texto});
+
+  final String texto;
+
+  @override
+  TipoEvento get tipo => TipoEvento.nota;
+
+  @override
+  Map<String, Object?> aJson() => {'texto': texto};
 }
 
 /// Anula otro evento (el que dice `anula_id`).

@@ -1,0 +1,7 @@
+Identificacion,Sigla,Categoria,Sexo,Nacimiento,Madre,Sena
+401,AB,Vaca,H,10/02/2018,,si
+,AB,Vaca,H,,,si
+402,AB,Burro,M,,,si
+401,AB,Vaca,H,,,no
+403,AB,Ternera,H,31/02/2026,AB 999,quizas
+404,AB,Toro,H,,,si

@@ -57,14 +57,15 @@ Los contadores de Inicio y Mis animales cuentan solo los animales **En la finca*
 
 ## 4 · Estado reproductivo (vacas y vaquillas)
 
-Se mira el último `parto`, el último `servicio` y el último `prenez`.
+Se mira el último `parto` (o `aborto`), el último `servicio` y el último `prenez`. Solo cuenta lo que pasó **después del último parto o aborto**.
 
 | Estado | Regla | Píldora |
 |---|---|---|
 | Preñada | Último `prenez` = preñada, posterior al último parto | verde "Preñada" |
 | Por parir | Preñada y la fecha probable de parto cae en los próximos 30 días | ámbar "Por parir" |
+| Servida | Tiene un `servicio` de hace menos de 283 días y todavía **no tiene tacto (`prenez`) posterior** a ese servicio. Manda sobre las demás: una vaca servida no se muestra como vacía ni como recién parida. | gris "Servida" ("Servida hace 4 días") |
 | Recién parida | Parto hace menos de 60 días | gris "Con cría al pie" |
-| Vacía | Último `prenez` = vacía, **o** es vaca con último parto hace más de 4 meses ⚙ y sin preñez confirmada después | rojo "Vacía" |
+| Vacía | Último `prenez` = vacía, **o** malparió (`aborto`) y no tiene servicio ni tacto después, **o** es vaca con último parto hace más de 4 meses ⚙ y sin preñez confirmada después | rojo "Vacía" |
 | Sin datos | Ninguna de las anteriores | sin píldora |
 
 **Fecha probable de parto**
@@ -73,11 +74,15 @@ Se mira el último `parto`, el último `servicio` y el último `prenez`.
 - Si solo hay `prenez` preñada sin meses: no se calcula; se muestra "Preñada (fecha sin calcular)".
 - Se muestra como "pare aprox. 12 ene".
 
+El orden con que se decide: Servida → tacto (Preñada / Por parir / Vacía) → malparió (Vacía) → Recién parida → Vacía por parto viejo → Sin datos. Muuva no tiene un estado "Malparida": el `aborto` ("Malparió" en la historia) deja a la vaca Vacía hasta el próximo servicio o tacto.
+
 **Vacas para revisar** (fase 2, la regla ya se deja hecha): vaca con más de 14 meses ⚙ sin parir.
 
 ## 5 · Dueño
 
 - El dueño de un animal es el de su `marca`. No hay campo `dueno` en `animales`.
+- Una marca puede ser **sin fierro** (`marcas.con_fierro = false`): el dueño tiene animales pero no un fierro propio; la sigla solo sirve para mostrar (ver `08-finca.md`).
+- **Fierro puesto** (`animales.fierro_puesto`: sí / no / no se sabe) dice si el animal ya lleva el fierro de su dueño. Los terneros **no se marcan**: entran con "No" y sin identificación de fierro (su número va al arete). La identificación y "Fierro puesto: Sí" se ponen en Editar datos cuando lo marcan, más grande.
 - La cría de un `parto` recibe la `marca_id` de su madre.
 - Si se cambia el dueño de una marca, cambia para todos sus animales.
 
@@ -98,6 +103,7 @@ Se calculan cada vez que se abre Inicio, con la fecha de hoy. Orden: lo atrasado
 | N vacas vacías | Estado Vacía | Mis animales → Vacías |
 | N terneros para destetar | Terneros/as sin destete que cumplieron la edad de destete | Anotar destete con esos terneros |
 | N toretes para decidir | Toretes que cumplieron la edad adulta | Lista de toretes con "Toro" / "Novillo" |
+| N animales destetados sin fierro | Animales en la finca con "Fierro puesto: No", ya destetados (tienen `destete` o cumplieron la edad de destete ⚙), de una marca **con fierro** | Lista de esos animales (para marcarlos y ponerles la identificación) |
 | N animales no aparecen | Baja `no_aparece` sin `aparecio` | Lista con "Apareció" |
 
 Fases siguientes suman: sal que alcanza para menos de 7 días, lote que lleva más días de lo planificado en un potrero, papel que vence, conteo con animales de menos, tarea atrasada.

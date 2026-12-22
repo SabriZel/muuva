@@ -70,6 +70,7 @@ Marca marcaDesdeFila(MarcaGuardada m) => Marca(
   duenoNombre: m.duenoNombre,
   duenoUsuarioId: m.duenoUsuarioId,
   fotoPath: m.fotoPath,
+  conFierro: m.conFierro,
 );
 
 MarcasCompanion filaDeMarca(Marca m, Control c) => MarcasCompanion.insert(
@@ -79,6 +80,7 @@ MarcasCompanion filaDeMarca(Marca m, Control c) => MarcasCompanion.insert(
   duenoNombre: m.duenoNombre,
   duenoUsuarioId: Value(m.duenoUsuarioId),
   fotoPath: Value(m.fotoPath),
+  conFierro: Value(m.conFierro),
   creadoEn: c.creadoEn,
   creadoPor: c.creadoPor,
   actualizadoEn: c.actualizadoEn,
@@ -91,6 +93,7 @@ Map<String, Object?> marcaParaServidor(Marca m, Control c) => {
   'dueno_nombre': m.duenoNombre,
   'dueno_usuario_id': m.duenoUsuarioId,
   'foto_path': m.fotoPath,
+  'con_fierro': m.conFierro,
   'creado_en': _momento(c.creadoEn),
   'creado_por': c.creadoPor,
   'actualizado_en': _momento(c.actualizadoEn),
@@ -139,6 +142,7 @@ Animal animalDesdeFila(AnimalGuardado a) => Animal(
   padreTexto: a.padreTexto,
   loteInicialId: a.loteInicialId,
   tieneSena: a.tieneSena,
+  fierroPuesto: a.fierroPuesto,
   fotoPath: a.fotoPath,
   origen: OrigenAnimal.desdeCodigo(a.origen),
 );
@@ -161,6 +165,7 @@ AnimalesCompanion filaDeAnimal(Animal a, Control c) => AnimalesCompanion.insert(
   padreTexto: Value(a.padreTexto),
   loteInicialId: Value(a.loteInicialId),
   tieneSena: Value(a.tieneSena),
+  fierroPuesto: Value(a.fierroPuesto),
   fotoPath: Value(a.fotoPath),
   origen: a.origen.codigo,
   creadoEn: c.creadoEn,
@@ -186,6 +191,7 @@ Map<String, Object?> animalParaServidor(Animal a, Control c) => {
   'padre_texto': a.padreTexto,
   'lote_inicial_id': a.loteInicialId,
   'tiene_sena': a.tieneSena,
+  'fierro_puesto': a.fierroPuesto,
   'foto_path': a.fotoPath,
   'origen': a.origen.codigo,
   'creado_en': _momento(c.creadoEn),
@@ -206,6 +212,7 @@ Map<String, Object?> camposEditables(Animal a) => {
   'padre_texto': a.padreTexto,
   'lote_inicial_id': a.loteInicialId,
   'tiene_sena': a.tieneSena,
+  'fierro_puesto': a.fierroPuesto,
   'foto_path': a.fotoPath,
   'marca_id': a.marcaId,
 };
@@ -266,6 +273,42 @@ Map<String, Object?> plataParaServidor(EventoPlata p, Control c) => {
   'monto_centavos': p.montoCentavos,
   'moneda': p.moneda,
   'detalle': p.detalle,
+  'creado_por': c.creadoPor,
+  'creado_en': _momento(c.creadoEn),
+};
+
+// --- Fotos de un animal -------------------------------------------------------
+
+FotosAnimalCompanion filaDeFotoAnimal({
+  required String id,
+  required String fincaId,
+  required String animalId,
+  required String ruta,
+  required DateTime fecha,
+  required Control c,
+}) => FotosAnimalCompanion.insert(
+  id: id,
+  fincaId: fincaId,
+  animalId: animalId,
+  ruta: ruta,
+  fecha: escribirDia(fecha),
+  creadoPor: c.creadoPor,
+  creadoEn: c.creadoEn,
+);
+
+Map<String, Object?> fotoAnimalParaServidor({
+  required String id,
+  required String fincaId,
+  required String animalId,
+  required String ruta,
+  required DateTime fecha,
+  required Control c,
+}) => {
+  'id': id,
+  'finca_id': fincaId,
+  'animal_id': animalId,
+  'ruta': ruta,
+  'fecha': escribirDia(fecha),
   'creado_por': c.creadoPor,
   'creado_en': _momento(c.creadoEn),
 };

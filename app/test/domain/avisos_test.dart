@@ -168,4 +168,53 @@ void main() {
       expect(avisos.map((a) => a.producto), ['Aftosa', 'Rabia']);
     },
   );
+
+  test('destetados sin fierro: con "No", destetados y de un dueño con '
+      'fierro', () {
+    final rebano = calcularRebano(
+      [
+        // Ternera de 3 meses: todavía no.
+        animal(
+          id: 'chica',
+          registro: Categoria.ternera,
+          nace: dia(2026, 9, 20),
+          fierro: false,
+        ),
+        // Ternera de 10 meses sin fierro: sí.
+        animal(
+          id: 'grande',
+          registro: Categoria.ternera,
+          nace: dia(2026, 2, 1),
+          fierro: false,
+        ),
+        // Igual, pero de un dueño sin fierro: no.
+        animal(
+          id: 'doctor',
+          registro: Categoria.ternera,
+          nace: dia(2026, 2, 1),
+          fierro: false,
+          marca: 'sin',
+        ),
+        // Con "no sé": no.
+        animal(id: 'nose', registro: Categoria.ternera, nace: dia(2026, 2, 1)),
+        // Ya marcada: no.
+        animal(
+          id: 'marcada',
+          registro: Categoria.ternera,
+          nace: dia(2026, 2, 1),
+          fierro: true,
+        ),
+      ],
+      const [],
+      hoy: hoy,
+      reglas: reglas,
+    );
+    final aviso = avisosDeHoy(
+      rebano,
+      hoy,
+      reglas,
+      marcasSinFierro: {'sin'},
+    ).where((a) => a.tipo == TipoAviso.sinFierro).single;
+    expect(aviso.animalIds, ['grande']);
+  });
 }
