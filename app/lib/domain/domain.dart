@@ -12,6 +12,7 @@ export 'calculos/reproductivo.dart';
 export 'calculos/vigentes.dart';
 export 'eventos/evento.dart';
 export 'modelos/animal.dart';
+export 'modelos/entrada.dart';
 export 'modelos/fecha.dart';
 export 'modelos/finca.dart';
 export 'modelos/marca_lote.dart';

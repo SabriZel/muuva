@@ -1,15 +1,19 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/config.dart';
 import '../local/base_local.dart';
 import '../local/mapeo.dart';
 import 'finca_ejemplo.dart';
 
-/// En modo debug, la app arranca con la finca de ejemplo si la base está
-/// vacía. Para probar la Bienvenida de alguien nuevo:
+/// En modo debug y sin servidor, la app arranca con la finca de ejemplo si
+/// la base está vacía (entra como Ernesto, sin pasar por Entrar). Con
+/// servidor no se carga: se entra de verdad. Para apagarla igual:
 /// `--dart-define=SIN_EJEMPLO=true`.
-const cargarEjemploAlIniciar =
-    kDebugMode && !bool.fromEnvironment('SIN_EJEMPLO');
+bool get cargarEjemploAlIniciar =>
+    kDebugMode &&
+    !Config.tieneServidor &&
+    !const bool.fromEnvironment('SIN_EJEMPLO');
 
 /// Carga la finca de ejemplo si el celular no tiene ninguna finca. Entra como
 /// Ernesto (dueño). No encola nada: es para probar sin servidor.
