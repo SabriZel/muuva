@@ -62,3 +62,36 @@ String escribirDia(DateTime fecha) {
   return '${fecha.year.toString().padLeft(4, '0')}-'
       '${dos(fecha.month)}-${dos(fecha.day)}';
 }
+
+const _meses = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/// Un día corto, como en el boceto: "02 dic". Si se pasa [hoy] y el año es
+/// otro, se agrega: "10 jun 2025".
+String fechaCorta(DateTime fecha, {DateTime? hoy}) {
+  final texto =
+      '${fecha.day.toString().padLeft(2, '0')} ${_meses[fecha.month - 1]}';
+  if (hoy != null && hoy.year != fecha.year) return '$texto ${fecha.year}';
+  return texto;
+}
+
+/// Kilos sin decimales de más: "420 kg", "182,5 kg".
+String textoKilos(double kg) {
+  final redondo = (kg * 10).round() / 10;
+  final texto = redondo == redondo.roundToDouble()
+      ? redondo.toStringAsFixed(0)
+      : redondo.toStringAsFixed(1).replaceAll('.', ',');
+  return '$texto kg';
+}

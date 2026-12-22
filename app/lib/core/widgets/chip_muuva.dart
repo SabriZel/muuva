@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../marca/muuva_colores.dart';
@@ -13,6 +14,7 @@ class ChipMuuva extends StatelessWidget {
     required this.texto,
     required this.activo,
     required this.onTap,
+    this.desplegable = false,
     super.key,
   });
 
@@ -20,8 +22,12 @@ class ChipMuuva extends StatelessWidget {
   final bool activo;
   final VoidCallback? onTap;
 
+  /// Abre una lista ("Más ▾"): lleva la flechita al final.
+  final bool desplegable;
+
   @override
   Widget build(BuildContext context) {
+    final tinta = activo ? MuuvaColores.superficie : MuuvaColores.etiqueta;
     return Presionable(
       onTap: onTap,
       seleccionado: activo,
@@ -39,13 +45,24 @@ class ChipMuuva extends StatelessWidget {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: Text(
-            texto,
-            style: MuuvaTexto.etiqueta.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: activo ? MuuvaColores.superficie : MuuvaColores.etiqueta,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  texto,
+                  style: MuuvaTexto.etiqueta.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: tinta,
+                  ),
+                ),
+              ),
+              if (desplegable) ...[
+                const SizedBox(width: 4),
+                Icon(LucideIcons.chevronDown, size: 18, color: tinta),
+              ],
+            ],
           ),
         ),
       ),

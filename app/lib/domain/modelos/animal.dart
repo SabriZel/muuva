@@ -124,4 +124,36 @@ class Animal {
   final bool? tieneSena;
   final String? fotoPath;
   final OrigenAnimal origen;
+
+  /// Una copia con los datos de "Editar datos" (vacío o `null` = se borra).
+  Animal conDatos({
+    required String? nombre,
+    required String? arete,
+    required String? raza,
+    required bool? tieneSena,
+  }) {
+    String? limpio(String? t) =>
+        t == null || t.trim().isEmpty ? null : t.trim();
+    return Animal(
+      id: id,
+      fincaId: fincaId,
+      marcaId: marcaId,
+      numero: numero,
+      arete: limpio(arete),
+      nombre: limpio(nombre),
+      sexo: sexo,
+      raza: limpio(raza),
+      fechaNacimiento: fechaNacimiento,
+      nacimientoAproximado: nacimientoAproximado,
+      categoriaAlRegistrar: categoriaAlRegistrar,
+      fechaRegistro: fechaRegistro,
+      madreId: madreId,
+      padreId: padreId,
+      padreTexto: padreTexto,
+      loteInicialId: loteInicialId,
+      tieneSena: tieneSena,
+      fotoPath: fotoPath,
+      origen: origen,
+    );
+  }
 }

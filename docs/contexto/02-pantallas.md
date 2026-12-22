@@ -68,6 +68,15 @@ Al tocar **Empezar** (Parte 6):
 - Filtro **Lote** (Todos o cada lote).
 - **Mover varios de lote:** en computadora, casillas para elegir filas y botón **Mover a otro lote**; en celular, mantener apretada una fila para empezar a elegir. Crea un evento `movimiento` por animal con el mismo `grupo_id`.
 
+- Cómo quedó (Parte 7):
+  - Orden de la lista: por número (75 antes que 157); las crías sin número al final, por el número de la madre. Al buscar, primero lo que coincide exacto ("157" trae a la 157 antes que a la 1157). El buscador entiende "EZ 157", el arete y el nombre, sin importar tildes ni mayúsculas.
+  - "Preñadas" incluye las "Por parir". "Más ▾" tiene Vaquillas, Toretes, Por parir, Vacías y Ya no están. El lote es un chip "Lote ▾" en el celular y una fila de chips en la computadora.
+  - Píldoras como en `04-reglas.md`; además: toretes "Destetado", novillos "Novillo", y los que ya no están "Vendida/o", "Murió", "Perdida/o" (gris) o "No aparece" (ámbar). Vacas y vaquillas sin datos, sin píldora.
+  - Dueño: la marca con más animales va primero.
+  - Celular: al elegir varios, la píldora baja debajo del detalle y aparece "Mover a otro lote" flotando sobre la barra. "Elegir todos" elige los que se ven.
+  - Computadora: la columna Dueño se ve solo si la tabla es ancha (≥ 980 px); si no, alcanza la sigla junto al número. Un toque abre el panel, doble toque abre la ficha. "Descargar Excel" baja exactamente lo que se ve (con los filtros), con fecha y lote.
+  - "Ya estaban todos en ese lote" si nadie cambia; los que ya están en el lote elegido no reciben movimiento.
+
 ## 4 · Ficha del animal (`Ficha.dc.html`, computadora `Escritorio-Ficha.dc.html`)
 
 - Encabezado: nombre (o "Marca 157"), marca, arete, raza, edad, "Con seña" o "Sin seña", dueño con su sigla.
@@ -76,6 +85,14 @@ Al tocar **Empezar** (Parte 6):
 - **Su historia:** lista de eventos del más nuevo al más viejo, con punto de color por tipo, título, detalle y fecha. Eventos anulados se ven tachados.
 - Botones **+ Anotar algo** (abre Anotar con este animal ya elegido), **Cambiar de lote** (elige el lote nuevo; crea un evento `movimiento`, así queda en su historia "Pasó al Lote 3 · 19 dic") y **Editar datos** (nombre, arete, raza, seña; cada cambio queda en el historial).
 - "Lo que costó" se muestra solo al rol Dueño y en la fase 1 dice "Pronto".
+
+- Cómo quedó (Parte 7):
+  - Sin foto todavía: el cuadro grande muestra el número y la sigla con el color del tipo.
+  - Tarjetas: Partos (solo vacas y vaquillas), Peso, Madre (toca para abrir su ficha) y Lote; en computadora, también la fecha del peso y el padre.
+  - En el celular se ven las 5 líneas más nuevas de "Su historia" y "Ver toda la historia (N)". Al final va cómo llegó: "Nació · Hijo de la 157" o "Se cargó en Muuva".
+  - Computadora: "Sus crías" en una tabla (toca para abrir). "Peso en el año" del boceto queda para la parte de pesajes.
+  - "Anotar algo" abre `/anotar?animal=<id>` (la Parte 10 lo usa). "Lo que costó" solo para el Dueño, con "Pronto".
+  - "Editar datos": nombre, arete, raza y seña (Sí / No / No sé); los campos vacíos se borran y cada cambio queda en `cambios`.
 
 ## 5 · Agregar animal (`AgregarAnimal.dc.html`, computadora `Escritorio-AgregarAnimal.dc.html`)
 

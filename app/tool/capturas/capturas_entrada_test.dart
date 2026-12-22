@@ -84,7 +84,6 @@ void main() {
     await _cargarLetras();
   });
 
-
   const tamanos = {
     'celular': Size(390, 844),
     'celular360': Size(360, 740),

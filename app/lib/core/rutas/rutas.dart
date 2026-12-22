@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/proveedores.dart';
 import '../../data/repositorios/entrada_repositorio.dart';
+import '../../features/animales/animales_pantalla.dart';
+import '../../features/animales/ficha_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
 import '../../features/entrar/entrar_pantalla.dart';
 import '../catalogo/catalogo.dart';
@@ -31,6 +33,10 @@ abstract final class Rutas {
 
   /// Dirección de la ficha de un animal.
   static String fichaDe(String id) => '/ficha/${Uri.encodeComponent(id)}';
+
+  /// Anotar con [animalId] ya elegido (desde la ficha).
+  static String anotarA(String animalId) =>
+      Uri(path: anotar, queryParameters: {'animal': animalId}).toString();
 }
 
 /// A dónde tiene que ir alguien en [estado] que pidió [ruta] (`null`: se
@@ -84,13 +90,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const BienvenidaPantalla(),
       ),
       _pendiente(Rutas.inicio, Textos.inicio),
-      _pendiente(Rutas.animales, Textos.misAnimales),
+      GoRoute(
+        path: Rutas.animales,
+        builder: (context, state) => const AnimalesPantalla(),
+      ),
       GoRoute(
         path: Rutas.ficha,
-        builder: (context, state) => PantallaPendiente(
-          titulo: Textos.ficha,
-          detalle: state.pathParameters['id'],
-        ),
+        builder: (context, state) =>
+            FichaPantalla(id: state.pathParameters['id']!),
       ),
       _pendiente(Rutas.agregar, Textos.agregarAnimal),
       _pendiente(Rutas.importar, Textos.cargarDesdeExcel),
