@@ -100,15 +100,21 @@ El orden con que se decide: Servida → tacto (Preñada / Por parir / Vacía) �
 
 Se calculan cada vez que se abre Inicio, con la fecha de hoy. Orden: lo atrasado primero, después lo de hoy, después lo de la semana.
 
-| Aviso | Regla | Toca y abre |
+Cada tarjeta tiene un botón: **Anotar** abre Anotar con los animales (y el producto) ya elegidos; **Ver** abre la lista. No hay "Marcar hecho": el aviso se va solo cuando se anota lo que corresponde.
+
+| Aviso | Regla | Botón y destino |
 |---|---|---|
-| N vacas por parir | Preñadas con fecha probable en los próximos 7 días (y atrasadas hasta 15 días) | Mis animales → Por parir |
-| Vacuna de X | Algún `vacuna` con `proxima` en los próximos 7 días o vencida | Anotar vacuna con el producto y los animales ya elegidos |
-| N vacas vacías | Estado Vacía | Mis animales → Vacías |
-| N terneros para destetar | Terneros/as sin destete que cumplieron la edad de destete | Anotar destete con esos terneros |
-| N toretes para decidir | Toretes que cumplieron la edad adulta | Lista de toretes con "Toro" / "Novillo" |
-| N animales destetados sin fierro | Animales en la finca con "Fierro puesto: No", ya destetados (tienen `destete` o cumplieron la edad de destete ⚙), de una marca **con fierro** | Lista de esos animales (para marcarlos y ponerles la identificación) |
-| N animales no aparecen | Baja `no_aparece` sin `aparecio` | Lista con "Apareció" |
+| N vacas por parir | Preñadas con fecha probable en los próximos 7 días (y atrasadas hasta 15 días) | Ver → Mis animales → Por parir |
+| Vacuna de X | Algún `vacuna` con `proxima` en los próximos 7 días o vencida (la última dosis de cada producto) | Anotar → Anotar vacuna con el producto y los animales ya elegidos |
+| N animales en retiro | Animales en la finca con una `vacuna` o un `tratamiento` cuyos `dias_retiro` todavía no pasaron (el día que se cumplen ya se pueden vender). Dice hasta cuándo: el último día de retiro del grupo. Al anotar una venta de uno de ellos, Anotar lo avisa | Ver → lista de esos animales |
+| N vacas vacías | Estado Vacía | Ver → Mis animales → Vacías |
+| N vacas servidas sin tacto | Estado Servida con el servicio hace 45 días o más ⚙ (ya se puede saber si quedó preñada) | Ver → lista de esas vacas |
+| N terneros para destetar | Nacieron como ternero/a, sin `destete`, y cumplieron la edad de destete **de la finca** ⚙ (en la finca de ejemplo 8 meses; cada finca pone la suya, por ejemplo 6) | Anotar → Anotar destete con esos terneros |
+| N toretes para decidir | Toretes que cumplieron la edad adulta | Ver → lista de esos toretes |
+| N animales destetados sin fierro | Animales en la finca con "Fierro puesto: No", ya destetados (tienen `destete` o cumplieron la edad de destete ⚙), de una marca **con fierro** | Ver → lista de esos animales (para marcarlos y ponerles la identificación) |
+| N animales no aparecen | Baja `no_aparece` sin `aparecio` (todavía dentro de los días de "no aparece") | Ver → lista de esos animales; en su ficha, el botón **Apareció** anota `aparecio` |
+
+A igual urgencia se muestran en el orden de la tabla.
 
 Fases siguientes suman: sal que alcanza para menos de 7 días, lote que lleva más días de lo planificado en un potrero, papel que vence, conteo con animales de menos, tarea atrasada.
 

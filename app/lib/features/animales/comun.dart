@@ -43,6 +43,8 @@ abstract final class TextosAnimales {
   static const sinLotes = 'La finca todavía no tiene lotes.';
 
   static String enTotal(int n) => n == 1 ? '1 en total' : '$n en total';
+  static const verTodos = 'Ver todos';
+  static String delAviso(String aviso) => 'Del aviso: $aviso';
   static String animales(int n) => n == 1 ? '1 animal' : '$n animales';
   static String elegidos(int n) => n == 1 ? '1 elegido' : '$n elegidos';
   static String pasaron(int n, String lote) =>

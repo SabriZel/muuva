@@ -130,9 +130,25 @@ const _ordenComputadora = [
 /// Anotar rápido (sección 7 de `02-pantallas.md`). Con [animalId] (desde la
 /// ficha) abre con ese animal elegido y al guardar vuelve a la ficha.
 class AnotarPantalla extends ConsumerStatefulWidget {
-  const AnotarPantalla({this.animalId, super.key});
+  const AnotarPantalla({
+    this.animalId,
+    this.que,
+    this.animalIds = const [],
+    this.producto,
+    super.key,
+  });
 
+  /// Desde la ficha: ese animal ya elegido.
   final String? animalId;
+
+  /// Desde un aviso de Inicio: qué anotar, a quiénes y con qué producto
+  /// ("Vacuna de Aftosa" a 25 animales).
+  final QueAnotar? que;
+  final List<String> animalIds;
+  final String? producto;
+
+  /// Abierta desde otra pantalla: al guardar o cancelar vuelve allí.
+  bool get vuelve => animalId != null || que != null;
 
   @override
   ConsumerState<AnotarPantalla> createState() => _AnotarPantallaState();
@@ -204,6 +220,17 @@ class _AnotarPantallaState extends ConsumerState<AnotarPantalla> {
   void _empezar(List<FilaAnimalLista> filas) {
     if (_empezado) return;
     _empezado = true;
+    if (widget.que case final que?) {
+      final porId = {for (final f in filas) f.id: f};
+      _que = que;
+      _elegidos = [
+        for (final id in widget.animalIds)
+          if (porId[id] case final f? when sePuedeElegir(que, f.calculado)) id,
+      ];
+      if (!que.varios && _elegidos.length > 1) _elegidos = [_elegidos.first];
+      if (widget.producto case final p?) _producto.text = p;
+      return;
+    }
     final id = widget.animalId;
     if (id == null) return;
     final fila = filas.where((f) => f.id == id).firstOrNull;
@@ -457,13 +484,13 @@ class _AnotarPantallaState extends ConsumerState<AnotarPantalla> {
       ),
     );
     if (!mounted) return;
-    final animalId = widget.animalId;
-    if (animalId != null) {
-      // Vuelve a donde estaba: la ficha.
+    if (widget.vuelve) {
+      // Vuelve a donde estaba: la ficha o Inicio.
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go(Rutas.fichaDe(animalId));
+        final animalId = widget.animalId;
+        context.go(animalId == null ? Rutas.inicio : Rutas.fichaDe(animalId));
       }
       return;
     }
@@ -492,7 +519,7 @@ class _AnotarPantallaState extends ConsumerState<AnotarPantalla> {
   }
 
   void _cancelar() {
-    if (widget.animalId != null && context.canPop()) {
+    if (widget.vuelve && context.canPop()) {
       context.pop();
       return;
     }
@@ -849,7 +876,12 @@ class _Formulario extends StatelessWidget {
         fontWeight: FontWeight.w600,
       ),
     );
-    final avisoBaja = que == QueAnotar.baja && e._causa == CausaBaja.noAparece;
+    final conRecuadro =
+        (que == QueAnotar.baja && e._causa == CausaBaja.noAparece) ||
+        enRetiroAlVender(datos.borrador, [
+              for (final f in datos.filas) f.calculado,
+            ]) !=
+            null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -867,7 +899,7 @@ class _Formulario extends StatelessWidget {
           _TextoError(error),
         ],
         const SizedBox(height: 14),
-        if (avisoBaja)
+        if (conRecuadro)
           _Recuadro(texto: datos.linea, estado: Estado.atencion)
         else if (!datos.computadora)
           linea,
@@ -897,7 +929,7 @@ class _Formulario extends StatelessWidget {
             cargando: e._guardando,
             onPressed: e._guardar,
           ),
-        if (datos.computadora && !avisoBaja) ...[
+        if (datos.computadora && !conRecuadro) ...[
           const SizedBox(height: 14),
           linea,
         ],

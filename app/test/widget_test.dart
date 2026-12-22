@@ -143,6 +143,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await abrir(tester);
     expect(find.text('Inicio'), findsWidgets);
+    // Finca nueva: Inicio invita a agregar el primer animal.
+    expect(find.text('Agregar animal'), findsOneWidget);
     expect(find.text(TextosEntrar.titulo), findsNothing);
   });
 
@@ -215,7 +217,7 @@ void main() {
     }
 
     // Las pantallas que faltan muestran el menú para ir a otra.
-    router.go(Rutas.inicio);
+    router.go(Rutas.ajustes);
     await tester.pumpAndSettle();
     expect(find.text('Esta pantalla está en camino.'), findsOneWidget);
     await tester.tap(find.text('Animales'));

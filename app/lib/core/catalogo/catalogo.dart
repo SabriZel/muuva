@@ -518,7 +518,7 @@ class _CatalogoState extends ConsumerState<Catalogo> {
           estado: Estado.atencion,
           icono: LucideIcons.loader,
           titulo: '3 vacas por parir',
-          detalle: 'Esta semana · tocar para ver',
+          detalle: 'Esta semana · la primera el 22 dic',
           onTap: () => _avisar('Por parir'),
         ),
         const SizedBox(height: 10),

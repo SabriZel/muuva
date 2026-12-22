@@ -47,11 +47,7 @@ void main() {
       expect(sePuedeElegir(QueAnotar.destete, destetado), isFalse);
       // Nació el 1 de marzo: el 20 de diciembre tiene 9 meses (destete 8).
       final chico = _calc(
-        animal(
-          id: 'ch',
-          registro: Categoria.ternera,
-          nace: dia(2026, 9, 1),
-        ),
+        animal(id: 'ch', registro: Categoria.ternera, nace: dia(2026, 9, 1)),
       );
       expect(cumplieronDestete([ternero, chico, vaca], reglas), [ternero]);
     });
@@ -371,5 +367,34 @@ void main() {
       // Cargado sin evento de compra: nada que deshacer.
       expect(entradasDeshechas([comprado], const []), isEmpty);
     });
+  });
+
+  test('vender un animal en retiro avisa hasta cuándo', () {
+    final rebano = calcularRebano(
+      [animal(id: 'tratada'), animal(id: 'libre')],
+      [
+        ev(
+          const DatosTratamiento(problema: 'Parásitos', diasRetiro: 35),
+          sumarDias(hoy, -5),
+          animal: 'tratada',
+        ),
+      ],
+      hoy: hoy,
+      reglas: reglas,
+    );
+    BorradorAnotacion venta(List<String> ids) =>
+        BorradorAnotacion(que: QueAnotar.venta, fecha: hoy, animalIds: ids);
+    expect(enRetiroAlVender(venta(['libre']), rebano), isNull);
+    expect(enRetiroAlVender(venta(['tratada', 'libre']), rebano), (
+      n: 1,
+      hasta: sumarDias(hoy, 30),
+    ));
+    expect(
+      queVaAPasar(venta(['tratada']), reglas: reglas, rebano: rebano),
+      startsWith(
+        'Está en retiro hasta el 19 ene 2027: todavía no conviene '
+        'venderlo. Sale del stock.',
+      ),
+    );
   });
 }

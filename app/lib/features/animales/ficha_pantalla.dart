@@ -35,6 +35,9 @@ abstract final class TextosFicha {
   static const hembra = 'Hembra';
   static const sinMarca = 'Sin identificación';
   static const enLaFinca = 'En la finca';
+  static const aparecio = 'Apareció';
+  static const volvio = 'Volvió a la finca.';
+  static const deshacer = 'Deshacer';
 
   static String verToda(int n) => 'Ver toda la historia ($n)';
   static String dueno(String nombre) => 'Dueño: $nombre';
@@ -117,6 +120,32 @@ class FichaPantalla extends ConsumerWidget {
     }
   }
 
+  /// Anota que [a] apareció: vuelve al stock. Se puede deshacer.
+  Future<void> _aparecio(
+    BuildContext context,
+    WidgetRef ref,
+    AnimalCalculado a,
+  ) async {
+    final repositorio = ref.read(eventosRepositorioProvider);
+    final avisos = ScaffoldMessenger.of(context);
+    final guardados = await repositorio.anotarEventos(
+      fincaId: a.animal.fincaId,
+      fecha: ref.read(hoyProvider),
+      eventos: [EventoAnotado(a.id, const DatosAparecio())],
+    );
+    avisos.showSnackBar(
+      SnackBar(
+        content: const Text(TextosFicha.volvio),
+        duration: const Duration(seconds: 5),
+        persist: false,
+        action: SnackBarAction(
+          label: TextosFicha.deshacer,
+          onPressed: () => repositorio.anularTodos(guardados),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final finca = ref.watch(fincaActivaProvider).value;
@@ -164,6 +193,11 @@ class FichaPantalla extends ConsumerWidget {
           ),
           alEditar: () => editarDatos(context, a.animal),
           alAbrir: (otro) => context.push(Rutas.fichaDe(otro)),
+          alAparecio:
+              a.enFinca.estado == EstadoEnFinca.noAparece ||
+                  a.enFinca.estado == EstadoEnFinca.perdido
+              ? () => _aparecio(context, ref, a)
+              : null,
         );
         cuerpo = computadora
             ? _Computadora(datos: datos, acciones: acciones)
@@ -203,8 +237,11 @@ class _Acciones {
     required this.alCambiarLote,
     required this.alEditar,
     required this.alAbrir,
+    this.alAparecio,
   });
 
+  /// Solo si no aparece: lo devuelve al stock (en lugar de Anotar algo).
+  final VoidCallback? alAparecio;
   final VoidCallback alAnotar;
   final VoidCallback alCambiarLote;
   final VoidCallback alEditar;
@@ -300,8 +337,10 @@ class _Celular extends StatelessWidget {
             ],
             Expanded(
               child: BotonPrincipal(
-                texto: TextosFicha.anotarAlgo,
-                onPressed: acciones.alAnotar,
+                texto: acciones.alAparecio == null
+                    ? TextosFicha.anotarAlgo
+                    : TextosFicha.aparecio,
+                onPressed: acciones.alAparecio ?? acciones.alAnotar,
               ),
             ),
           ],
@@ -777,10 +816,12 @@ class _Computadora extends StatelessWidget {
                       onPressed: acciones.alCambiarLote,
                     ),
                     BotonPrincipal(
-                      texto: TextosFicha.anotarAlgo,
+                      texto: acciones.alAparecio == null
+                          ? TextosFicha.anotarAlgo
+                          : TextosFicha.aparecio,
                       tamano: TamanoBoton.compacto,
                       expandido: false,
-                      onPressed: acciones.alAnotar,
+                      onPressed: acciones.alAparecio ?? acciones.alAnotar,
                     ),
                   ],
                 ),

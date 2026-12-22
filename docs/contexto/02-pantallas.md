@@ -56,6 +56,13 @@ Al tocar **Empezar** (Parte 6):
 - Botón grande **Anotar algo**.
 - Computadora: además, tabla "Por parir pronto" (marca, nombre, lote, fecha probable, falta) y gráfico "Nacimientos por mes" del año.
 
+Cómo quedó (Parte 11):
+- Cada aviso lleva su botón **Anotar** o **Ver** (ver `04-reglas.md` §7); no hay "Marcar hecho". Además de los de arriba: *N animales en retiro*, *N vacas servidas sin tacto*, *N toretes para decidir*, *N animales destetados sin fierro* y *N animales no aparecen*.
+- "Ver" de un aviso sin filtro propio abre Mis animales solo con esos animales ("Del aviso: …" y "Ver todos" para quitarlo).
+- Una finca sin animales muestra "Todavía no hay animales. Agrega el primero." con **Agregar animal**, en lugar de "Todo al día".
+- Computadora: los tres contadores a la izquierda, "Hoy tienes que hacer" en la columna izquierda y, a la derecha, "Nacimientos por mes" (una barra por mes, con el número arriba; al tocar dice el mes) y "Por parir pronto" con las 5 primeras de los próximos 30 días y "Ver todas". Todavía no van el buscador, "Tareas del equipo" ni los cuadros de preñez y plata del boceto (fase 2).
+- **Resumen** (fase 1): "En la finca: N animales", un contador por categoría, "Bajas de [año]" (vendidos, murieron, no aparecen, con "Ver quiénes") y "Nacimientos por mes". El resumen completo del boceto (preñez, plata, WhatsApp) es de la fase 2.
+
 ## 3 · Mis animales (`Animales.dc.html`, computadora `Escritorio-Animales.dc.html`)
 
 - Título, total ("225 en total") y botón **+ Agregar**.
