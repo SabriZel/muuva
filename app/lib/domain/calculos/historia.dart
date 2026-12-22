@@ -42,35 +42,55 @@ class NombresHistoria {
 }
 
 /// Texto corto de un animal para nombrarlo en la historia de otro: "Bravo
-/// (marca 004)", "marca 157" o "sin marcar".
+/// (identificación 004)", "identificación 157" o "sin marcar".
 String nombreCorto(Animal a) {
   final nombre = a.nombre;
   final numero = a.numero;
   if (nombre != null && nombre.isNotEmpty) {
-    return numero == null ? nombre : '$nombre (marca $numero)';
+    return numero == null ? nombre : '$nombre (identificación $numero)';
   }
-  return numero == null ? 'sin marcar' : 'marca $numero';
+  return numero == null ? 'sin marcar' : 'identificación $numero';
 }
 
 /// La historia de [animal], del más nuevo al más viejo. [eventos] son los
-/// suyos sin las anulaciones; [anulados] los ids de los anulados. Al final
-/// va cómo llegó: "Nació" o "Se cargó en Muuva".
+/// suyos sin las anulaciones; [anulados] los ids de los anulados. Las
+/// [crias] que no salen de un parto anotado (se agregaron a mano) van como
+/// "Su cría". Al final va cómo llegó: "Nació" o "Se cargó en Muuva".
 List<LineaHistoria> historiaDe(
   Animal animal,
   List<Evento> eventos, {
   required Set<String> anulados,
   NombresHistoria nombres = const NombresHistoria(),
   Animal? madre,
+  List<Animal> crias = const [],
 }) {
+  final deParto = {
+    for (final e in eventos)
+      if (e.datos case DatosParto(:final criaId?) when !anulados.contains(e.id))
+        criaId,
+  };
   final lineas = [
     for (final e in eventos)
       if (e.tipo != TipoEvento.anulacion)
         _linea(e, nombres, anulado: anulados.contains(e.id)),
+    for (final c in crias)
+      if (!deParto.contains(c.id)) _deCria(c),
   ]..sort((a, b) => b.fecha.compareTo(a.fecha));
   final llegada = _llegada(animal, madre);
   if (llegada != null) lineas.add(llegada);
   return lineas;
 }
+
+LineaHistoria _deCria(Animal c) => LineaHistoria(
+  tipo: TipoEvento.parto,
+  titulo: 'Su cría',
+  detalle: [
+    if (c.sexo == Sexo.hembra) 'Ternera' else 'Ternero',
+    if (c.numero case final n?) 'identificación $n' else 'sin marcar',
+    if (c.nacimientoAproximado || c.fechaNacimiento == null) 'fecha aprox.',
+  ].join(' · '),
+  fecha: c.fechaNacimiento ?? c.fechaRegistro,
+);
 
 LineaHistoria? _llegada(Animal a, Animal? madre) {
   switch (a.origen) {

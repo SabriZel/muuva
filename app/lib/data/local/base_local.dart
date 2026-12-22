@@ -26,6 +26,7 @@ part 'base_local.g.dart';
     Cambios,
     ColaPorSubir,
     FotosPorSubir,
+    FotosLocales,
     SyncEstado,
     Yo,
   ],
@@ -48,7 +49,16 @@ class BaseLocal extends _$BaseLocal {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, desde, hasta) async {
+      // 2: las fotos se guardan dentro de la base (Parte 8).
+      if (desde < 2) await m.createTable(fotosLocales);
+    },
+  );
 
   /// La fila de `yo`; la crea (con un id de dispositivo nuevo) si no existe.
   Future<YoGuardado> leerYo() async {

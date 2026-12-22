@@ -156,7 +156,7 @@ void main() {
       final libro = Excel.decodeBytes(bytes);
       final hoja = libro['Animales'];
       expect(hoja.maxRows, visibles.length + 1);
-      expect(hoja.rows.first.first?.value.toString(), 'Marca');
+      expect(hoja.rows.first.first?.value.toString(), 'Identificación');
       expect(
         nombreArchivoAnimales('Estancia: de ejemplo', dia(2026, 12, 19)),
         'Animales Estancia de ejemplo 2026-12-19.xlsx',

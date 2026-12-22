@@ -470,14 +470,14 @@ class _CatalogoState extends ConsumerState<Catalogo> {
         ),
         const SizedBox(height: 14),
         const Campo(
-          etiqueta: 'Marca de fierro',
+          etiqueta: 'Identificación de fierro',
           obligatorio: true,
           pista: '157',
-          error: 'Ya hay un animal con la marca EZ 157. ¿Es el mismo?',
+          error: 'Ya hay un animal con la identificación EZ 157. ¿Es el mismo?',
         ),
         const SizedBox(height: 14),
         Campo.buscador(
-          pista: 'Buscar por marca o arete',
+          pista: 'Buscar por identificación o arete',
           alFinal: IconButton(
             tooltip: 'Leer arete con la cámara',
             onPressed: () => _avisar('Cámara'),

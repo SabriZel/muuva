@@ -41,12 +41,14 @@ class PanelAnimal extends ConsumerWidget {
                 if (h.anulado) h.evento.id,
             },
             nombres: nombresDe(filas, lotes),
+            crias: criasDe(filas, fila.id),
             madre: fila.madre,
           );
 
     final titulo = tituloFicha(animal, madre: fila.madre);
     final datos = [
-      if (titulo != 'Marca ${animal.numero}') 'Marca ${fila.numeroTexto}',
+      if (titulo != 'Identificación ${animal.numero}')
+        'Identificación ${fila.numeroTexto}',
       if (animal.arete case final arete? when arete.isNotEmpty) 'Arete $arete',
       if (fila.sena.isNotEmpty) 'Seña: ${fila.sena}',
       if (fila.marca case final m?) 'Dueño: ${m.duenoNombre}',

@@ -59,11 +59,11 @@ Al tocar **Empezar** (Parte 6):
 ## 3 · Mis animales (`Animales.dc.html`, computadora `Escritorio-Animales.dc.html`)
 
 - Título, total ("225 en total") y botón **+ Agregar**.
-- Buscador: por marca, arete o nombre, con resultado mientras se escribe.
+- Buscador: por identificación, arete o nombre, con resultado mientras se escribe.
 - Filtros en chips: **Todas · Vacas · Terneros · Toros · Preñadas** (más Vaquillas, Toretes, Por parir y Vacías en un "Más ▾").
-- Filtro **Dueño**: Todos o cada marca ("EZ · Ernesto · 205"). Solo aparece si la finca tiene más de una marca.
-- **Celular:** lista. Cada fila: cuadro con la marca (`EZ`) y el número, nombre o "Sin nombre", detalle ("Vaca · Arete 0457") y una píldora de estado: Preñada (verde), Por parir (ámbar), Vacía (rojo), Al pie / Activo / Destetado (gris).
-- **Computadora:** tabla con columnas Marca, Dueño, Arete, Nombre, Tipo, Edad, Peso, Lote, Seña, Estado. Al tocar una fila se abre un panel a la derecha con el resumen y "Su historia"; botón **Ver ficha completa**. Botón **Descargar Excel**.
+- Filtro **Dueño**: Todos o cada sigla ("Identificación EZ · Ernesto · 205"). Solo aparece si la finca tiene más de una marca.
+- **Celular:** lista. Cada fila: cuadro con la identificación (`EZ`) y el número, nombre o "Sin nombre", detalle ("Vaca · Arete 0457") y una píldora de estado: Preñada (verde), Por parir (ámbar), Vacía (rojo), Al pie / Activo / Destetado (gris).
+- **Computadora:** tabla con columnas Identificación, Dueño, Arete, Nombre, Tipo, Edad, Peso, Lote, Seña, Estado. Al tocar una fila se abre un panel a la derecha con el resumen y "Su historia"; botón **Ver ficha completa**. Botón **Descargar Excel**.
 - Los animales dados de baja o vendidos **no** aparecen salvo con el filtro "Ya no están".
 - Filtro **Lote** (Todos o cada lote).
 - **Mover varios de lote:** en computadora, casillas para elegir filas y botón **Mover a otro lote**; en celular, mantener apretada una fila para empezar a elegir. Crea un evento `movimiento` por animal con el mismo `grupo_id`.
@@ -79,11 +79,11 @@ Al tocar **Empezar** (Parte 6):
 
 ## 4 · Ficha del animal (`Ficha.dc.html`, computadora `Escritorio-Ficha.dc.html`)
 
-- Encabezado: nombre (o "Marca 157"), marca, arete, raza, edad, "Con seña" o "Sin seña", dueño con su sigla.
+- Encabezado: nombre (o "Identificación 157"), identificación, arete, raza, edad, "Con seña" o "Sin seña", dueño con su sigla.
 - Estado grande: "Preñada · pare aprox. 12 ene", "Vacía hace 5 meses", "Al pie de la 157", etc.
-- Datos clave en tarjetas: partos (vacas), último peso con fecha, madre (marca, toca para abrir su ficha), padre si se sabe.
+- Datos clave en tarjetas: partos (vacas), último peso con fecha, madre (identificación, toca para abrir su ficha), padre si se sabe.
 - **Su historia:** lista de eventos del más nuevo al más viejo, con punto de color por tipo, título, detalle y fecha. Eventos anulados se ven tachados.
-- Botones **+ Anotar algo** (abre Anotar con este animal ya elegido), **Cambiar de lote** (elige el lote nuevo; crea un evento `movimiento`, así queda en su historia "Pasó al Lote 3 · 19 dic") y **Editar datos** (nombre, arete, raza, seña; cada cambio queda en el historial).
+- Botones **+ Anotar algo** (abre Anotar con este animal ya elegido), **Cambiar de lote** (elige el lote nuevo; crea un evento `movimiento`, así queda en su historia "Pasó al Lote 3 · 19 dic") y **Editar datos** (número de la identificación, nombre, arete, raza, seña; cada cambio queda en el historial).
 - "Lo que costó" se muestra solo al rol Dueño y en la fase 1 dice "Pronto".
 
 - Cómo quedó (Parte 7):
@@ -93,20 +93,33 @@ Al tocar **Empezar** (Parte 6):
   - Computadora: "Sus crías" en una tabla (toca para abrir). "Peso en el año" del boceto queda para la parte de pesajes.
   - "Anotar algo" abre `/anotar?animal=<id>` (la Parte 10 lo usa). "Lo que costó" solo para el Dueño, con "Pronto".
   - "Editar datos": nombre, arete, raza y seña (Sí / No / No sé); los campos vacíos se borran y cada cambio queda en `cambios`.
+  - Después (Parte 8): también el **número de la identificación**, para ponérselo a un ternero cuando lo marcan. Avisa si está repetido y no deja dejar sin número a un animal que no se registró como cría.
 
 ## 5 · Agregar animal (`AgregarAnimal.dc.html`, computadora `Escritorio-AgregarAnimal.dc.html`)
 
 - **Sacar foto** (opcional).
-- **Marca de fierro \*** (número; **opcional solo para Ternero/Ternera**, ver abajo) y la **sigla del dueño** en botones (EZ, CZ, LZ…). Si la finca tiene una sola marca, va elegida y no se muestra.
+- **Identificación de fierro \*** (número; **opcional solo para Ternero/Ternera**, ver abajo) y la **sigla del dueño** en botones (EZ, CZ, LZ…). Si la finca tiene una sola marca, va elegida y no se muestra.
 - **¿Qué es? \*** Vaca · Vaquilla · Ternero (con "macho o hembra") · Toro · Torete. Cada uno con su punto de color.
-- **Arete** (si tiene), **Su madre** (marca; busca entre las vacas de la finca), **¿Tiene seña?** Sí / No.
+- **Nombre** (si quiere, como "Pinta"), **Arete** (si tiene), **Su madre** (identificación; busca entre las vacas de la finca), **¿Tiene seña?** Sí / No.
 - **+ Raza, edad, peso y lote** (abre campos opcionales): raza, fecha de nacimiento **o** edad aproximada ("unos 3 años"), peso, lote.
 - Si es Ternero y se elige madre, el dueño se completa solo: "Igual que su madre · Ernesto".
 - Texto de ayuda: "Solo lo que tiene * es obligatorio. Lo demás lo puedes completar después."
 - Botones: **Guardar animal** (celular); **Guardar** y **Guardar y agregar otro** (computadora).
-- **Terneros sin número:** muchos terneros se marcan recién al destete. Si es Ternero o Ternera, el número puede quedar vacío: en las listas se muestra "—" en el cuadro de marca (como en la captura de Animales) y se nombra "Ternero de la 157" (el número de la madre). Cuando lo marcan, se le pone el número con **Editar datos**. Al destetar, la app pregunta "¿Ya tiene número?" y avisa en Inicio si hay terneros destetados sin número.
-- Valida: marca + número repetidos en la finca → "Ya hay un animal con la marca EZ 157. ¿Es el mismo?".
+- **Terneros sin número:** muchos terneros se marcan recién al destete. Si es Ternero o Ternera, el número puede quedar vacío: en las listas se muestra "—" en el cuadro de identificación (como en la captura de Animales) y se nombra "Ternero de la 157" (el número de la madre). Cuando lo marcan, se le pone el número con **Editar datos**. Al destetar, la app pregunta "¿Ya tiene número?" y avisa en Inicio si hay terneros destetados sin número.
+- Valida: identificación repetida en la finca (sigla + número) → "Ya hay un animal con la identificación EZ 157. ¿Es el mismo?".
 - Computadora: a la derecha, cuadro "¿Tienes muchos animales? Arrastra tu Excel aquí".
+
+- Cómo quedó (Parte 8):
+  - La identificación repetida se avisa mientras se escribe, con "Ver su ficha"; no deja guardar.
+  - El número es obligatorio salvo para Ternero; al elegir Ternero dice "Si todavía no tiene número, déjalo vacío." y pregunta macho o hembra.
+  - "Su madre" busca entre las vacas y vaquillas de la finca (número, arete o nombre). Si es Ternero, el dueño se completa con el de la madre ("Igual que su madre · Ernesto") y se puede cambiar. También toma el lote y la raza de la madre si no se eligen otros.
+  - Si el ternero tiene madre y fecha de nacimiento exacta, se anota además el parto en la madre: así queda "Parió" en su historia y su estado se pone al día. Sin fecha, la madre lo muestra como "Su cría".
+  - Sin parto doble: si la madre ya tiene un parto anotado a 15 días o menos de esa fecha, no se anota otro; la cría se une a ese parto (como los eventos no se editan, ese parto se anula con el motivo "Se le unió la cría agregada" y se anota igual con la cría). Si ese parto ya tiene su cría (mellizos) o la cría nació muerta, no se toca y la nueva sale como "Su cría".
+  - Nombre (opcional) debajo de la identificación, en celular y computadora.
+  - La foto se achica en el celular (1200 px y una miniatura de 300 px) y se guarda en la base local, para que también ande en la web; queda en `fotos_por_subir` para la sincronización.
+  - Edad aproximada en años o meses (se toca "años" para cambiar). El peso deja un pesaje con la fecha de hoy. Opcionales también: lote y padre (busca toros; si no está, texto libre).
+  - Celular: también "Guardar y agregar otro" (debajo de "Guardar animal"). Guardar lleva a la ficha nueva; "Guardar y agregar otro" deja la sigla y el tipo y avisa "Se guardó EZ 245.".
+  - Computadora: los 5 tipos (con Torete) y "Edad aproximada" en la grilla de opcionales; "Varios desde Excel", el cuadro de Excel y "Descargar planilla de ejemplo" llevan a Cargar desde Excel (Parte 9). Arrastrar el archivo llega en la Parte 9.
 
 ## 6 · Cargar desde Excel
 
@@ -130,7 +143,7 @@ Arriba "¿Qué pasó?" con una cuadrícula de mosaicos grandes (86 px de alto), 
 
 Reglas comunes:
 - **¿Cuándo?** viene con **Hoy** elegido; también Ayer y "Otro día" (calendario). Nunca permite fechas futuras salvo para programar una vacuna.
-- Elegir animal: buscador por marca, arete o nombre; muestra los últimos usados.
+- Elegir animal: buscador por identificación, arete o nombre; muestra los últimos usados.
 - Debajo del formulario, una línea dice qué va a pasar: "Se crea su ficha solita, unida a la madre." / "Sale del stock." / "Suma a los kilos destetados por vaca."
 - **Guardar** cierra, muestra un aviso abajo "Parto guardado · Deshacer" durante 5 segundos (deshacer = evento de anulación) y vuelve a donde estaba.
 - Sin señal, el aviso dice "Guardado en el celular. Se sube cuando haya señal."

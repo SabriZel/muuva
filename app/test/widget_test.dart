@@ -187,7 +187,7 @@ void main() {
     await tester.ensureVisible(find.text(TextosBienvenida.empezar));
     await tester.tap(find.text(TextosBienvenida.empezar));
     await tester.pumpAndSettle();
-    expect(find.text('Agregar animal'), findsOneWidget);
+    expect(find.text('Nuevo animal'), findsOneWidget);
   });
 
   testWidgets('adentro, cada ruta abre su pantalla y la ficha recibe el id', (
@@ -201,7 +201,7 @@ void main() {
 
     const esperadas = {
       Rutas.animales: 'Mis animales',
-      Rutas.agregar: 'Agregar animal',
+      Rutas.agregar: 'Nuevo animal',
       Rutas.importar: 'Cargar desde Excel',
       Rutas.anotar: 'Anotar',
       Rutas.resumen: 'Resumen',
@@ -210,8 +210,17 @@ void main() {
     for (final MapEntry(key: ruta, value: titulo) in esperadas.entries) {
       router.go(ruta);
       await tester.pumpAndSettle();
-      expect(find.text(titulo), findsOneWidget, reason: ruta);
+      // El título puede estar también en el menú.
+      expect(find.text(titulo), findsWidgets, reason: ruta);
     }
+
+    // Las pantallas que faltan muestran el menú para ir a otra.
+    router.go(Rutas.inicio);
+    await tester.pumpAndSettle();
+    expect(find.text('Esta pantalla está en camino.'), findsOneWidget);
+    await tester.tap(find.text('Animales'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Rutas.animales);
 
     // Adentro, Entrar lleva a Inicio.
     router.go(Rutas.entrar);

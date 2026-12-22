@@ -22,7 +22,9 @@ class CuadroMarca extends StatelessWidget {
   Widget build(BuildContext context) {
     final sinNumero = numero == null || numero!.trim().isEmpty;
     return Semantics(
-      label: sinNumero ? 'Sin número, marca $sigla' : 'Marca $sigla $numero',
+      label: sinNumero
+          ? 'Sin número, identificación $sigla'
+          : 'Identificación $sigla $numero',
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minWidth: 52, minHeight: 52),

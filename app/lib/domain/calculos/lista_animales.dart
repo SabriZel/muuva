@@ -215,7 +215,7 @@ String tituloFicha(Animal a, {Animal? madre}) {
   final nombre = a.nombre;
   if (nombre != null && nombre.isNotEmpty) return nombre;
   final numero = a.numero;
-  if (numero != null) return 'Marca $numero';
+  if (numero != null) return 'Identificación $numero';
   final n = madre?.numero;
   if (n != null) return '${palabraCria(a.sexo)} de la $n';
   return '${palabraCria(a.sexo)} sin marcar';
@@ -446,7 +446,7 @@ List<String> paraMover(
 /// el orden en que se ven.
 List<List<Object>> planillaAnimales(List<FilaAnimalLista> filas) => [
   const [
-    'Marca',
+    'Identificación',
     'Número',
     'Dueño',
     'Arete',

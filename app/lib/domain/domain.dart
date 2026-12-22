@@ -9,6 +9,7 @@ export 'calculos/estado.dart';
 export 'calculos/historia.dart';
 export 'calculos/indicadores.dart';
 export 'calculos/lista_animales.dart';
+export 'calculos/nuevo_animal.dart';
 export 'calculos/pesos.dart';
 export 'calculos/reproductivo.dart';
 export 'calculos/vigentes.dart';

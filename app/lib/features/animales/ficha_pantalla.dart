@@ -22,7 +22,7 @@ abstract final class TextosFicha {
   static const partos = 'Partos';
   static const peso = 'Peso';
   static const ultimoPeso = 'Último peso';
-  static const marcaMadre = 'Marca madre';
+  static const marcaMadre = 'Identificación madre';
   static const madre = 'Madre';
   static const padre = 'Padre';
   static const lote = 'Lote';
@@ -33,7 +33,7 @@ abstract final class TextosFicha {
   static const conSenaLarga = 'Con seña en la oreja';
   static const macho = 'Macho';
   static const hembra = 'Hembra';
-  static const sinMarca = 'Sin marca';
+  static const sinMarca = 'Sin identificación';
   static const enLaFinca = 'En la finca';
 
   static String verToda(int n) => 'Ver toda la historia ($n)';
@@ -97,7 +97,7 @@ class _Datos {
 
   /// "Marca 157 · Arete 0457".
   String get identificacion => [
-    if (animal.numero case final n?) 'Marca $n',
+    if (animal.numero case final n?) 'Identificación $n',
     if (animal.arete case final a? when a.isNotEmpty) 'Arete $a',
   ].join(' · ');
 }
@@ -149,6 +149,7 @@ class FichaPantalla extends ConsumerWidget {
                       if (h.anulado) h.evento.id,
                   },
                   nombres: nombresDe(filas, lotes),
+                  crias: criasDe(filas, id),
                   madre: fila?.madre,
                 ),
         );
@@ -891,7 +892,7 @@ class _Crias extends StatelessWidget {
       child: Column(
         children: [
           fila(const [
-            Text('Marca', style: encabezado),
+            Text('Identificación', style: encabezado),
             Text('Sexo', style: encabezado),
             Text('Nació', style: encabezado),
             Text('Estado', style: encabezado),
