@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/marca/muuva_colores.dart';
 import '../../core/marca/muuva_medidas.dart';
@@ -12,6 +13,7 @@ import '../../core/rutas/rutas.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/fotos/comprimir_foto.dart';
 import '../../data/proveedores.dart';
+import '../../data/repositorios/eventos_repositorio.dart';
 import '../../data/repositorios/repositorio.dart';
 import '../../domain/domain.dart';
 import '../animales/comun.dart';
@@ -84,6 +86,21 @@ abstract final class TextosAgregar {
   static const arrastra = 'Arrastra tu Excel aquí';
   static const haceClic = 'o haz clic para buscarlo';
   static const planillaEjemplo = 'Descargar planilla de ejemplo';
+  static const tituloCompra = 'Animales comprados';
+  static String compraA(String? vendedor, String fecha) => vendedor == null
+      ? 'Compra del $fecha. Carga uno por uno los que llegaron.'
+      : 'Compra a $vendedor, el $fecha. Carga uno por uno los que llegaron.';
+  static const precioAnimal = 'Precio de este animal (Bs, opcional)';
+  static const pistaPrecio = 'Ej. 4.500';
+  static const precioRaro = 'Escribe el precio con números, como 4.500.';
+}
+
+/// La compra anotada en Anotar: los animales que se agregan entran
+/// comprados ese día, con su vendedor.
+class DatosCompraAgregar {
+  const DatosCompraAgregar({required this.fecha, this.vendedor});
+  final DateTime fecha;
+  final String? vendedor;
 }
 
 /// Color del punto de cada tipo (boceto `AgregarAnimal`).
@@ -97,7 +114,10 @@ Color colorDeTipoNuevo(TipoNuevo t) => switch (t) {
 
 /// Agregar animal (sección 5 de `02-pantallas.md`).
 class AgregarPantalla extends ConsumerStatefulWidget {
-  const AgregarPantalla({super.key});
+  const AgregarPantalla({this.compra, super.key});
+
+  /// Con compra, cada animal entra comprado (Anotar → Compra).
+  final DatosCompraAgregar? compra;
 
   @override
   ConsumerState<AgregarPantalla> createState() => _AgregarPantallaState();
@@ -113,7 +133,12 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   final _fecha = TextEditingController();
   final _edad = TextEditingController();
   final _peso = TextEditingController();
+  final _precio = TextEditingController();
   final _scroll = ScrollController();
+
+  /// Los animales de una misma compra van con el mismo `grupo_id`.
+  final _grupoCompra = const Uuid().v4();
+  String? _errorPrecio;
 
   String? _marcaId;
   TipoNuevo? _tipo;
@@ -123,7 +148,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   bool? _sena;
   UnidadEdad _unidad = UnidadEdad.anios;
   String? _loteId;
-  bool _opcionales = false;
+  late bool _opcionales = widget.compra != null;
   FotoComprimida? _foto;
   bool _guardando = false;
   Map<CampoNuevo, String> _errores = const {};
@@ -141,6 +166,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
       _fecha,
       _edad,
       _peso,
+      _precio,
     ]) {
       c.dispose();
     }
@@ -286,14 +312,29 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
     final marcas = ref.read(marcasProvider).value;
     final animales = ref.read(animalesProvider).value;
     if (finca == null || marcas == null || animales == null) return;
+    final compra = widget.compra;
     final revision = revisarNuevo(
       _borrador(),
       fincaId: finca.id,
       hoy: ref.read(hoyProvider),
       marcas: marcas,
       existentes: [for (final a in animales) a.animal],
+      compradoEl: compra?.fecha,
     );
     final avisos = ScaffoldMessenger.of(context);
+    int? precio;
+    if (compra != null && ref.read(miRolProvider).value == 'dueno') {
+      try {
+        precio = leerMonto(_precio.text);
+        _errorPrecio = null;
+      } on FormatException {
+        setState(() => _errorPrecio = TextosAgregar.precioRaro);
+        avisos.showSnackBar(
+          const SnackBar(content: Text(TextosAgregar.revisa)),
+        );
+        return;
+      }
+    }
     if (!revision.vale) {
       setState(() {
         _errores = revision.errores;
@@ -320,6 +361,13 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
             pesoKg: revision.pesoKg,
             conParto: revision.conParto,
             foto: _foto,
+            compra: compra == null
+                ? null
+                : CompraDeAnimal(
+                    vendedor: compra.vendedor,
+                    montoCentavos: precio,
+                    grupoId: _grupoCompra,
+                  ),
           );
       if (!mounted) return;
       final marca = marcas.firstWhere((m) => m.id == nuevo.marcaId);
@@ -362,6 +410,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
       _fecha,
       _edad,
       _peso,
+      _precio,
     ]) {
       c.clear();
     }
@@ -400,6 +449,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
       marcas: marcas,
       lotes: lotes,
       filas: filas,
+      dueno: ref.watch(miRolProvider).value == 'dueno',
     );
     return ArmazonMuuva(
       actual: Destino.animales,
@@ -421,9 +471,15 @@ class _Datos {
     required this.marcas,
     required this.lotes,
     required this.filas,
+    required this.dueno,
   });
 
   final _AgregarPantallaState estado;
+
+  /// Solo el dueño pone el precio de la compra.
+  final bool dueno;
+
+  DatosCompraAgregar? get compra => estado.widget.compra;
   final List<Marca> marcas;
   final List<Lote> lotes;
   final List<FilaAnimalLista> filas;
@@ -501,8 +557,17 @@ class _Celular extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(TextosAgregar.tituloCelular, style: MuuvaTexto.titulo),
+          Text(
+            datos.compra == null
+                ? TextosAgregar.tituloCelular
+                : TextosAgregar.tituloCompra,
+            style: MuuvaTexto.titulo,
+          ),
           const SizedBox(height: 16),
+          if (datos.compra != null) ...[
+            _CajaCompra(datos: datos),
+            const SizedBox(height: 16),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -679,24 +744,35 @@ class _Computadora extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(TextosAgregar.tituloComputadora, style: MuuvaTexto.titulo),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Pestana(
-                texto: TextosAgregar.unoPorUno,
-                activa: true,
-                onTap: () {},
-              ),
-              _Pestana(
-                texto: TextosAgregar.variosExcel,
-                activa: false,
-                onTap: () => context.go(Rutas.importar),
-              ),
-            ],
+          Text(
+            datos.compra == null
+                ? TextosAgregar.tituloComputadora
+                : TextosAgregar.tituloCompra,
+            style: MuuvaTexto.titulo,
           ),
+          const SizedBox(height: 18),
+          if (datos.compra != null)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: _CajaCompra(datos: datos),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _Pestana(
+                  texto: TextosAgregar.unoPorUno,
+                  activa: true,
+                  onTap: () {},
+                ),
+                _Pestana(
+                  texto: TextosAgregar.variosExcel,
+                  activa: false,
+                  onTap: () => context.go(Rutas.importar),
+                ),
+              ],
+            ),
           const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, c) {
@@ -871,6 +947,67 @@ class _FormularioAncho extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// En una compra: de quién y cuándo, y el precio de cada animal (dueño).
+class _CajaCompra extends StatelessWidget {
+  const _CajaCompra({required this.datos});
+
+  final _Datos datos;
+
+  @override
+  Widget build(BuildContext context) {
+    final compra = datos.compra!;
+    final e = datos.estado;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: TipoEventoVisual.compra.fondo,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                TipoEventoVisual.compra.icono,
+                color: TipoEventoVisual.compra.tinta,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  TextosAgregar.compraA(
+                    compra.vendedor,
+                    fechaCorta(compra.fecha),
+                  ),
+                  style: MuuvaTexto.cuerpo.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: TipoEventoVisual.compra.tinta,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (datos.dueno) ...[
+            const SizedBox(height: 12),
+            Campo(
+              etiqueta: TextosAgregar.precioAnimal,
+              pista: TextosAgregar.pistaPrecio,
+              controller: e._precio,
+              teclado: const TextInputType.numberWithOptions(decimal: true),
+              formateadores: [
+                FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+                LengthLimitingTextInputFormatter(14),
+              ],
+              error: e._errorPrecio,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

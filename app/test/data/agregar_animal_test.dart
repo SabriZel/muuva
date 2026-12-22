@@ -209,7 +209,7 @@ void main() {
     });
 
     test('si ese parto ya tiene su cría, no se toca ni se duplica', () async {
-      final (:parto, cria: _) = await eventos.anotarParto(
+      final (:parto, cria: _, nota: _) = await eventos.anotarParto(
         madreId: pinta.id,
         fecha: dia(2026, 12, 1),
         sexo: Sexo.macho,

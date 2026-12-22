@@ -166,7 +166,7 @@ void main() {
         final madre = await animales.agregar(vaca(finca, marca, lote));
         await db.delete(db.colaPorSubir).go();
 
-        final (:parto, :cria) = await eventos.anotarParto(
+        final (:parto, :cria, nota: _) = await eventos.anotarParto(
           madreId: madre.id,
           fecha: dia(2026, 12, 18),
           sexo: Sexo.macho,
@@ -196,7 +196,7 @@ void main() {
       final (:finca, :marca, :lote) = await unaFinca();
       final madre = await animales.agregar(vaca(finca, marca, lote));
       await db.delete(db.colaPorSubir).go();
-      final (parto: _, :cria) = await eventos.anotarParto(
+      final (parto: _, :cria, nota: _) = await eventos.anotarParto(
         madreId: madre.id,
         fecha: dia(2026, 12, 18),
         sexo: Sexo.hembra,

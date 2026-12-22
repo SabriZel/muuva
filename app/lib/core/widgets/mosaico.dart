@@ -12,10 +12,14 @@ class Mosaico extends StatelessWidget {
     required this.tipo,
     required this.onTap,
     this.elegido = false,
+    this.palabra,
     super.key,
   });
 
   final TipoEventoVisual tipo;
+
+  /// Otra palabra en lugar de la del tipo ("Murió / se perdió").
+  final String? palabra;
   final VoidCallback? onTap;
   final bool elegido;
 
@@ -53,7 +57,7 @@ class Mosaico extends StatelessWidget {
             ),
             const SizedBox(height: MuuvaMedidas.e4),
             Text(
-              tipo.palabra,
+              palabra ?? tipo.palabra,
               textAlign: TextAlign.center,
               style: MuuvaTexto.etiqueta.copyWith(
                 fontWeight: FontWeight.w800,

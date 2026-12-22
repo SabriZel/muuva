@@ -5,6 +5,7 @@ library;
 import '../eventos/evento.dart';
 import '../modelos/animal.dart';
 import '../modelos/finca.dart';
+import 'anotar.dart';
 import 'categoria.dart';
 import 'edad.dart';
 import 'estado.dart';
@@ -106,9 +107,13 @@ List<AnimalCalculado> calcularRebano(
   required DateTime hoy,
   required ReglasFinca reglas,
 }) {
-  final grupos = eventosPorAnimal(eventos);
+  final todos = eventos.toList();
+  final grupos = eventosPorAnimal(todos);
+  // Lo que entró por un parto o una compra que se deshizo ya no cuenta.
+  final deshechos = entradasDeshechas(animales, todos);
   return [
     for (final a in animales)
-      calcularAnimal(a, grupos[a.id] ?? const [], hoy: hoy, reglas: reglas),
+      if (!deshechos.contains(a.id))
+        calcularAnimal(a, grupos[a.id] ?? const [], hoy: hoy, reglas: reglas),
   ];
 }

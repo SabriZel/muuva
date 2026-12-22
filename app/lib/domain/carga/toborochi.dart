@@ -2,6 +2,7 @@
 /// están en `docs/contexto/07-importar-excel.md` ("Cargar desde Toborochi").
 library;
 
+import '../calculos/anotar.dart' show repartir;
 import '../calculos/nuevo_animal.dart' show diasPartoCercano;
 import '../eventos/evento.dart';
 import '../modelos/animal.dart';
@@ -1225,10 +1226,5 @@ String? _despuesDe(String? texto, String marca) {
 
 /// Reparte [total] según [partes] (que suman 1) en enteros que suman
 /// exactamente el total redondeado.
-List<int>? _repartir(double? total, List<double> partes) {
-  if (total == null) return null;
-  final entero = total.round();
-  final res = [for (final p in partes) (entero * p).round()];
-  res[res.length - 1] += entero - res.fold(0, (a, b) => a + b);
-  return res;
-}
+List<int>? _repartir(double? total, List<double> partes) =>
+    total == null ? null : repartir(total.round(), partes);

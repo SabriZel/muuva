@@ -7,6 +7,15 @@ import '../local/mapeo.dart';
 import 'animales_repositorio.dart';
 import 'repositorio.dart';
 
+/// Los datos de la compra al cargar un animal comprado (Anotar → Compra).
+/// Los animales de una misma compra llevan el mismo [grupoId].
+class CompraDeAnimal {
+  const CompraDeAnimal({this.vendedor, this.montoCentavos, this.grupoId});
+  final String? vendedor;
+  final int? montoCentavos;
+  final String? grupoId;
+}
+
 /// Un evento de la historia de un animal, con la marca de si fue anulado
 /// (se muestra tachado).
 class EventoEnHistoria {
@@ -134,6 +143,7 @@ class EventosRepositorio extends Repositorio {
     double? pesoKg,
     bool conParto = false,
     FotoComprimida? foto,
+    CompraDeAnimal? compra,
   }) async {
     final (:usuarioId, :dispositivoId) = await quien();
     final momento = ahora();
@@ -142,31 +152,28 @@ class EventosRepositorio extends Repositorio {
     final nuevo = animal.conId(id, fotoPath: ruta ?? animal.fotoPath);
     await db.transaction(() async {
       if (foto != null && ruta != null) {
-        await db
-            .into(db.fotosLocales)
-            .insert(
-              FotosLocalesCompanion.insert(
-                ruta: ruta,
-                bytes: foto.grande,
-                miniatura: foto.miniatura,
-                creadoEn: momento,
-              ),
-            );
-        await db
-            .into(db.fotosPorSubir)
-            .insert(
-              FotosPorSubirCompanion.insert(
-                rutaLocal: ruta,
-                rutaServidor: ruta,
-                creadoEn: momento,
-              ),
-            );
+        await _guardarFoto(ruta, foto, momento);
       }
       await _animales.guardarNuevo(
         nuevo,
         Control(creadoPor: usuarioId, creadoEn: momento),
       );
-      if (pesoKg != null) {
+      if (compra != null) {
+        // El peso de la compra es su último peso: no hace falta un pesaje.
+        final evento = await _guardarEvento(
+          fincaId: nuevo.fincaId,
+          animalId: nuevo.id,
+          fecha: nuevo.fechaRegistro,
+          datos: DatosCompra(vendedor: compra.vendedor, kg: pesoKg),
+          grupoId: compra.grupoId,
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+        if (compra.montoCentavos case final monto?) {
+          await _guardarPlata(evento, monto, usuarioId, momento);
+        }
+      } else if (pesoKg != null) {
         await _guardarEvento(
           fincaId: nuevo.fincaId,
           animalId: nuevo.id,
@@ -245,7 +252,7 @@ class EventosRepositorio extends Repositorio {
   /// Parto de [madreId]: si la cría nació viva, la crea (con la marca y el
   /// lote de la madre, origen "nacido") y anota el parto con su `cria_id`.
   /// Todo en una transacción: la cría y el parto quedan en la cola.
-  Future<({Evento parto, Animal? cria})> anotarParto({
+  Future<({Evento parto, Animal? cria, Evento? nota})> anotarParto({
     required String madreId,
     required DateTime fecha,
     required Sexo sexo,
@@ -254,11 +261,15 @@ class EventosRepositorio extends Repositorio {
     String? numeroCria,
     String? nombreCria,
     String? areteCria,
+    String? nota,
   }) async {
     final (:usuarioId, :dispositivoId) = await quien();
     final momento = ahora();
     late Evento parto;
+    Evento? conNota;
     Animal? cria;
+    // El parto y su nota se anotan juntos.
+    final grupo = nota == null ? null : nuevoId();
     await db.transaction(() async {
       final filaMadre = await (db.select(
         db.animales,
@@ -305,12 +316,123 @@ class EventosRepositorio extends Repositorio {
           pesoNacer: pesoNacer,
           nacioVivo: nacioVivo,
         ),
+        grupoId: grupo,
         usuarioId: usuarioId,
         dispositivoId: dispositivoId,
         momento: momento,
       );
+      if (nota != null) {
+        conNota = await _guardarEvento(
+          fincaId: madre.fincaId,
+          animalId: madre.id,
+          fecha: fecha,
+          datos: DatosNota(texto: nota),
+          grupoId: grupo,
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+      }
     });
-    return (parto: parto, cria: cria);
+    return (parto: parto, cria: cria, nota: conNota);
+  }
+
+  /// Guarda lo anotado en Anotar, todo en una transacción: un evento por
+  /// animal (si son varios, con el mismo `grupo_id`), su monto si lleva
+  /// (solo el dueño) y, en una baja, la [foto].
+  Future<List<Evento>> anotarEventos({
+    required String fincaId,
+    required DateTime fecha,
+    required List<EventoAnotado> eventos,
+    String? loteId,
+    FotoComprimida? foto,
+  }) async {
+    if (eventos.isEmpty) return const [];
+    final (:usuarioId, :dispositivoId) = await quien();
+    final momento = ahora();
+    final grupo = eventos.length > 1 ? nuevoId() : null;
+    final guardados = <Evento>[];
+    await db.transaction(() async {
+      for (final e in eventos) {
+        var datos = e.datos;
+        if (foto != null && datos is DatosBaja) {
+          final ruta = '$fincaId/${e.animalId}/${nuevoId()}.jpg';
+          await _guardarFoto(ruta, foto, momento);
+          datos = DatosBaja(
+            causa: datos.causa,
+            nota: datos.nota,
+            fotoPath: ruta,
+            lat: datos.lat,
+            lng: datos.lng,
+          );
+        }
+        final evento = await _guardarEvento(
+          fincaId: fincaId,
+          animalId: e.animalId,
+          fecha: fecha,
+          datos: datos,
+          loteId: loteId,
+          grupoId: grupo,
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+        if (e.montoCentavos case final monto?) {
+          await _guardarPlata(evento, monto, usuarioId, momento);
+        }
+        guardados.add(evento);
+      }
+    });
+    return guardados;
+  }
+
+  /// Deshace lo recién anotado: anula [eventos] juntos, en una transacción.
+  Future<void> anularTodos(List<Evento> eventos, {String? motivo}) async {
+    if (eventos.isEmpty) return;
+    final (:usuarioId, :dispositivoId) = await quien();
+    final momento = ahora();
+    await db.transaction(() async {
+      for (final e in eventos) {
+        final animalId = e.animalId;
+        if (animalId == null) continue;
+        await _guardarEvento(
+          fincaId: e.fincaId,
+          animalId: animalId,
+          fecha: soloDia(momento),
+          datos: DatosAnulacion(motivo: motivo),
+          anulaId: e.id,
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+      }
+    });
+  }
+
+  Future<void> _guardarFoto(
+    String ruta,
+    FotoComprimida foto,
+    DateTime momento,
+  ) async {
+    await db
+        .into(db.fotosLocales)
+        .insert(
+          FotosLocalesCompanion.insert(
+            ruta: ruta,
+            bytes: foto.grande,
+            miniatura: foto.miniatura,
+            creadoEn: momento,
+          ),
+        );
+    await db
+        .into(db.fotosPorSubir)
+        .insert(
+          FotosPorSubirCompanion.insert(
+            rutaLocal: ruta,
+            rutaServidor: ruta,
+            creadoEn: momento,
+          ),
+        );
   }
 
   /// Anula [evento] (deja de contar y se muestra tachado). Es el "Deshacer".
