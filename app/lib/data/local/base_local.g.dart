@@ -7058,6 +7058,327 @@ class FotosPorSubirCompanion extends UpdateCompanion<FotoPorSubir> {
   }
 }
 
+class $FotosLocalesTable extends FotosLocales
+    with TableInfo<$FotosLocalesTable, FotoLocal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FotosLocalesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _rutaMeta = const VerificationMeta('ruta');
+  @override
+  late final GeneratedColumn<String> ruta = GeneratedColumn<String>(
+    'ruta',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _miniaturaMeta = const VerificationMeta(
+    'miniatura',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> miniatura = GeneratedColumn<Uint8List>(
+    'miniatura',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ruta, bytes, miniatura, creadoEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fotos_locales';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FotoLocal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('ruta')) {
+      context.handle(
+        _rutaMeta,
+        ruta.isAcceptableOrUnknown(data['ruta']!, _rutaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rutaMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('miniatura')) {
+      context.handle(
+        _miniaturaMeta,
+        miniatura.isAcceptableOrUnknown(data['miniatura']!, _miniaturaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_miniaturaMeta);
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ruta};
+  @override
+  FotoLocal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FotoLocal(
+      ruta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ruta'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      miniatura: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}miniatura'],
+      )!,
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $FotosLocalesTable createAlias(String alias) {
+    return $FotosLocalesTable(attachedDatabase, alias);
+  }
+}
+
+class FotoLocal extends DataClass implements Insertable<FotoLocal> {
+  /// `finca_id/animal_id/uuid.jpg`, la misma que en Storage.
+  final String ruta;
+
+  /// La foto de hasta 1.200 px.
+  final Uint8List bytes;
+
+  /// La miniatura de 300 px, para las listas.
+  final Uint8List miniatura;
+  final DateTime creadoEn;
+  const FotoLocal({
+    required this.ruta,
+    required this.bytes,
+    required this.miniatura,
+    required this.creadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['ruta'] = Variable<String>(ruta);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['miniatura'] = Variable<Uint8List>(miniatura);
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    return map;
+  }
+
+  FotosLocalesCompanion toCompanion(bool nullToAbsent) {
+    return FotosLocalesCompanion(
+      ruta: Value(ruta),
+      bytes: Value(bytes),
+      miniatura: Value(miniatura),
+      creadoEn: Value(creadoEn),
+    );
+  }
+
+  factory FotoLocal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FotoLocal(
+      ruta: serializer.fromJson<String>(json['ruta']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      miniatura: serializer.fromJson<Uint8List>(json['miniatura']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ruta': serializer.toJson<String>(ruta),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'miniatura': serializer.toJson<Uint8List>(miniatura),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+    };
+  }
+
+  FotoLocal copyWith({
+    String? ruta,
+    Uint8List? bytes,
+    Uint8List? miniatura,
+    DateTime? creadoEn,
+  }) => FotoLocal(
+    ruta: ruta ?? this.ruta,
+    bytes: bytes ?? this.bytes,
+    miniatura: miniatura ?? this.miniatura,
+    creadoEn: creadoEn ?? this.creadoEn,
+  );
+  FotoLocal copyWithCompanion(FotosLocalesCompanion data) {
+    return FotoLocal(
+      ruta: data.ruta.present ? data.ruta.value : this.ruta,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      miniatura: data.miniatura.present ? data.miniatura.value : this.miniatura,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotoLocal(')
+          ..write('ruta: $ruta, ')
+          ..write('bytes: $bytes, ')
+          ..write('miniatura: $miniatura, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ruta,
+    $driftBlobEquality.hash(bytes),
+    $driftBlobEquality.hash(miniatura),
+    creadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FotoLocal &&
+          other.ruta == this.ruta &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          $driftBlobEquality.equals(other.miniatura, this.miniatura) &&
+          other.creadoEn == this.creadoEn);
+}
+
+class FotosLocalesCompanion extends UpdateCompanion<FotoLocal> {
+  final Value<String> ruta;
+  final Value<Uint8List> bytes;
+  final Value<Uint8List> miniatura;
+  final Value<DateTime> creadoEn;
+  final Value<int> rowid;
+  const FotosLocalesCompanion({
+    this.ruta = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.miniatura = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FotosLocalesCompanion.insert({
+    required String ruta,
+    required Uint8List bytes,
+    required Uint8List miniatura,
+    required DateTime creadoEn,
+    this.rowid = const Value.absent(),
+  }) : ruta = Value(ruta),
+       bytes = Value(bytes),
+       miniatura = Value(miniatura),
+       creadoEn = Value(creadoEn);
+  static Insertable<FotoLocal> custom({
+    Expression<String>? ruta,
+    Expression<Uint8List>? bytes,
+    Expression<Uint8List>? miniatura,
+    Expression<DateTime>? creadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ruta != null) 'ruta': ruta,
+      if (bytes != null) 'bytes': bytes,
+      if (miniatura != null) 'miniatura': miniatura,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FotosLocalesCompanion copyWith({
+    Value<String>? ruta,
+    Value<Uint8List>? bytes,
+    Value<Uint8List>? miniatura,
+    Value<DateTime>? creadoEn,
+    Value<int>? rowid,
+  }) {
+    return FotosLocalesCompanion(
+      ruta: ruta ?? this.ruta,
+      bytes: bytes ?? this.bytes,
+      miniatura: miniatura ?? this.miniatura,
+      creadoEn: creadoEn ?? this.creadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ruta.present) {
+      map['ruta'] = Variable<String>(ruta.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (miniatura.present) {
+      map['miniatura'] = Variable<Uint8List>(miniatura.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotosLocalesCompanion(')
+          ..write('ruta: $ruta, ')
+          ..write('bytes: $bytes, ')
+          ..write('miniatura: $miniatura, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncEstadoTable extends SyncEstado
     with TableInfo<$SyncEstadoTable, EstadoSync> {
   @override
@@ -7716,6 +8037,7 @@ abstract class _$BaseLocal extends GeneratedDatabase {
   late final $CambiosTable cambios = $CambiosTable(this);
   late final $ColaPorSubirTable colaPorSubir = $ColaPorSubirTable(this);
   late final $FotosPorSubirTable fotosPorSubir = $FotosPorSubirTable(this);
+  late final $FotosLocalesTable fotosLocales = $FotosLocalesTable(this);
   late final $SyncEstadoTable syncEstado = $SyncEstadoTable(this);
   late final $YoTable yo = $YoTable(this);
   late final Index animalesFinca = Index(
@@ -7751,6 +8073,7 @@ abstract class _$BaseLocal extends GeneratedDatabase {
     cambios,
     colaPorSubir,
     fotosPorSubir,
+    fotosLocales,
     syncEstado,
     yo,
     animalesFinca,
@@ -11306,6 +11629,193 @@ typedef $$FotosPorSubirTableProcessedTableManager =
       FotoPorSubir,
       PrefetchHooks Function()
     >;
+typedef $$FotosLocalesTableCreateCompanionBuilder =
+    FotosLocalesCompanion Function({
+      required String ruta,
+      required Uint8List bytes,
+      required Uint8List miniatura,
+      required DateTime creadoEn,
+      Value<int> rowid,
+    });
+typedef $$FotosLocalesTableUpdateCompanionBuilder =
+    FotosLocalesCompanion Function({
+      Value<String> ruta,
+      Value<Uint8List> bytes,
+      Value<Uint8List> miniatura,
+      Value<DateTime> creadoEn,
+      Value<int> rowid,
+    });
+
+class $$FotosLocalesTableFilterComposer
+    extends Composer<_$BaseLocal, $FotosLocalesTable> {
+  $$FotosLocalesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get miniatura => $composableBuilder(
+    column: $table.miniatura,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FotosLocalesTableOrderingComposer
+    extends Composer<_$BaseLocal, $FotosLocalesTable> {
+  $$FotosLocalesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get miniatura => $composableBuilder(
+    column: $table.miniatura,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FotosLocalesTableAnnotationComposer
+    extends Composer<_$BaseLocal, $FotosLocalesTable> {
+  $$FotosLocalesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ruta =>
+      $composableBuilder(column: $table.ruta, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get miniatura =>
+      $composableBuilder(column: $table.miniatura, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+}
+
+class $$FotosLocalesTableTableManager
+    extends
+        RootTableManager<
+          _$BaseLocal,
+          $FotosLocalesTable,
+          FotoLocal,
+          $$FotosLocalesTableFilterComposer,
+          $$FotosLocalesTableOrderingComposer,
+          $$FotosLocalesTableAnnotationComposer,
+          $$FotosLocalesTableCreateCompanionBuilder,
+          $$FotosLocalesTableUpdateCompanionBuilder,
+          (
+            FotoLocal,
+            BaseReferences<_$BaseLocal, $FotosLocalesTable, FotoLocal>,
+          ),
+          FotoLocal,
+          PrefetchHooks Function()
+        > {
+  $$FotosLocalesTableTableManager(_$BaseLocal db, $FotosLocalesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FotosLocalesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FotosLocalesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FotosLocalesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ruta = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<Uint8List> miniatura = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FotosLocalesCompanion(
+                ruta: ruta,
+                bytes: bytes,
+                miniatura: miniatura,
+                creadoEn: creadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ruta,
+                required Uint8List bytes,
+                required Uint8List miniatura,
+                required DateTime creadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => FotosLocalesCompanion.insert(
+                ruta: ruta,
+                bytes: bytes,
+                miniatura: miniatura,
+                creadoEn: creadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FotosLocalesTable, FotoLocal>(table),
+                  BaseReferences<_$BaseLocal, $FotosLocalesTable, FotoLocal>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FotosLocalesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseLocal,
+      $FotosLocalesTable,
+      FotoLocal,
+      $$FotosLocalesTableFilterComposer,
+      $$FotosLocalesTableOrderingComposer,
+      $$FotosLocalesTableAnnotationComposer,
+      $$FotosLocalesTableCreateCompanionBuilder,
+      $$FotosLocalesTableUpdateCompanionBuilder,
+      (FotoLocal, BaseReferences<_$BaseLocal, $FotosLocalesTable, FotoLocal>),
+      FotoLocal,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncEstadoTableCreateCompanionBuilder = SyncEstadoCompanion Function({
   required String tabla,
   Value<int> ultimoSeq,
@@ -11700,6 +12210,8 @@ class $BaseLocalManager {
       $$ColaPorSubirTableTableManager(_db, _db.colaPorSubir);
   $$FotosPorSubirTableTableManager get fotosPorSubir =>
       $$FotosPorSubirTableTableManager(_db, _db.fotosPorSubir);
+  $$FotosLocalesTableTableManager get fotosLocales =>
+      $$FotosLocalesTableTableManager(_db, _db.fotosLocales);
   $$SyncEstadoTableTableManager get syncEstado =>
       $$SyncEstadoTableTableManager(_db, _db.syncEstado);
   $$YoTableTableManager get yo => $$YoTableTableManager(_db, _db.yo);

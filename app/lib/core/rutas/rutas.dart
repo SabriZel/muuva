@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/proveedores.dart';
 import '../../data/repositorios/entrada_repositorio.dart';
+import '../../features/agregar/agregar_pantalla.dart';
 import '../../features/animales/animales_pantalla.dart';
 import '../../features/animales/ficha_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
@@ -99,7 +100,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             FichaPantalla(id: state.pathParameters['id']!),
       ),
-      _pendiente(Rutas.agregar, Textos.agregarAnimal),
+      GoRoute(
+        path: Rutas.agregar,
+        builder: (context, state) => const AgregarPantalla(),
+      ),
       _pendiente(Rutas.importar, Textos.cargarDesdeExcel),
       _pendiente(Rutas.anotar, Textos.anotar),
       _pendiente(Rutas.resumen, Textos.resumen),

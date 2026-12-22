@@ -210,6 +210,24 @@ class ColaPorSubir extends Table {
   DateTimeColumn get creadoEn => dateTime()();
 }
 
+/// Las fotos guardadas en el celular (comprimidas), por su ruta del
+/// servidor: así funciona igual en la web, donde no hay archivos.
+@DataClassName('FotoLocal')
+class FotosLocales extends Table {
+  /// `finca_id/animal_id/uuid.jpg`, la misma que en Storage.
+  TextColumn get ruta => text()();
+
+  /// La foto de hasta 1.200 px.
+  BlobColumn get bytes => blob()();
+
+  /// La miniatura de 300 px, para las listas.
+  BlobColumn get miniatura => blob()();
+  DateTimeColumn get creadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {ruta};
+}
+
 @DataClassName('FotoPorSubir')
 class FotosPorSubir extends Table {
   IntColumn get id => integer().autoIncrement()();

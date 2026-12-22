@@ -17,7 +17,7 @@ class AnimalesRepositorio extends Repositorio {
     final (:usuarioId, dispositivoId: _) = await quien();
     final momento = ahora();
     final control = Control(creadoPor: usuarioId, creadoEn: momento);
-    final nuevo = animal.id.isEmpty ? _conId(animal, nuevoId()) : animal;
+    final nuevo = animal.id.isEmpty ? animal.conId(nuevoId()) : animal;
     await db.transaction(() => guardarNuevo(nuevo, control));
     return nuevo;
   }
@@ -196,25 +196,3 @@ class AnimalesRepositorio extends Repositorio {
     }
   }
 }
-
-Animal _conId(Animal a, String id) => Animal(
-  id: id,
-  fincaId: a.fincaId,
-  marcaId: a.marcaId,
-  numero: a.numero,
-  arete: a.arete,
-  nombre: a.nombre,
-  sexo: a.sexo,
-  raza: a.raza,
-  fechaNacimiento: a.fechaNacimiento,
-  nacimientoAproximado: a.nacimientoAproximado,
-  categoriaAlRegistrar: a.categoriaAlRegistrar,
-  fechaRegistro: a.fechaRegistro,
-  madreId: a.madreId,
-  padreId: a.padreId,
-  padreTexto: a.padreTexto,
-  loteInicialId: a.loteInicialId,
-  tieneSena: a.tieneSena,
-  fotoPath: a.fotoPath,
-  origen: a.origen,
-);

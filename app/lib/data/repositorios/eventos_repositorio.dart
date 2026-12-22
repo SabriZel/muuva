@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/domain.dart';
+import '../fotos/comprimir_foto.dart';
+import '../local/base_local.dart';
 import '../local/mapeo.dart';
 import 'animales_repositorio.dart';
 import 'repositorio.dart';
@@ -118,6 +120,81 @@ class EventosRepositorio extends Repositorio {
       fecha: fecha,
       datos: datos,
     );
+  }
+
+  /// Agrega [animal] (sin id: se le da uno) desde "Agregar animal", todo en
+  /// una transacción: la foto (si hay) queda en `fotos_locales` y en la
+  /// cola de fotos; con [pesoKg] se anota un pesaje del día de registro; con
+  /// [conParto] se anota el parto de la madre en la fecha de nacimiento.
+  Future<Animal> agregarAnimal(
+    Animal animal, {
+    double? pesoKg,
+    bool conParto = false,
+    FotoComprimida? foto,
+  }) async {
+    final (:usuarioId, :dispositivoId) = await quien();
+    final momento = ahora();
+    final id = nuevoId();
+    final ruta = foto == null ? null : '${animal.fincaId}/$id/${nuevoId()}.jpg';
+    final nuevo = animal.conId(id, fotoPath: ruta ?? animal.fotoPath);
+    await db.transaction(() async {
+      if (foto != null && ruta != null) {
+        await db
+            .into(db.fotosLocales)
+            .insert(
+              FotosLocalesCompanion.insert(
+                ruta: ruta,
+                bytes: foto.grande,
+                miniatura: foto.miniatura,
+                creadoEn: momento,
+              ),
+            );
+        await db
+            .into(db.fotosPorSubir)
+            .insert(
+              FotosPorSubirCompanion.insert(
+                rutaLocal: ruta,
+                rutaServidor: ruta,
+                creadoEn: momento,
+              ),
+            );
+      }
+      await _animales.guardarNuevo(
+        nuevo,
+        Control(creadoPor: usuarioId, creadoEn: momento),
+      );
+      if (pesoKg != null) {
+        await _guardarEvento(
+          fincaId: nuevo.fincaId,
+          animalId: nuevo.id,
+          fecha: nuevo.fechaRegistro,
+          datos: DatosPesaje(kg: pesoKg),
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+      }
+      final madreId = nuevo.madreId;
+      final nacio = nuevo.fechaNacimiento;
+      if (conParto && madreId != null && nacio != null) {
+        final madre = await (db.select(
+          db.animales,
+        )..where((a) => a.id.equals(madreId))).getSingle();
+        if (madre.sexo != Sexo.hembra.codigo) {
+          throw const NoSePuedeGuardar('La madre tiene que ser una hembra.');
+        }
+        await _guardarEvento(
+          fincaId: nuevo.fincaId,
+          animalId: madreId,
+          fecha: nacio,
+          datos: DatosParto(criaId: nuevo.id, sexo: nuevo.sexo),
+          usuarioId: usuarioId,
+          dispositivoId: dispositivoId,
+          momento: momento,
+        );
+      }
+    });
+    return nuevo;
   }
 
   /// Parto de [madreId]: si la cría nació viva, la crea (con la marca y el

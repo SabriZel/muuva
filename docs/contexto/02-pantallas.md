@@ -108,6 +108,16 @@ Al tocar **Empezar** (Parte 6):
 - Valida: marca + número repetidos en la finca → "Ya hay un animal con la marca EZ 157. ¿Es el mismo?".
 - Computadora: a la derecha, cuadro "¿Tienes muchos animales? Arrastra tu Excel aquí".
 
+- Cómo quedó (Parte 8):
+  - La marca repetida se avisa mientras se escribe, con "Ver su ficha"; no deja guardar.
+  - El número es obligatorio salvo para Ternero; al elegir Ternero dice "Si todavía no tiene marca, déjalo vacío." y pregunta macho o hembra.
+  - "Su madre" busca entre las vacas y vaquillas de la finca (número, arete o nombre). Si es Ternero, el dueño se completa con el de la madre ("Igual que su madre · Ernesto") y se puede cambiar. También toma el lote y la raza de la madre si no se eligen otros.
+  - Si el ternero tiene madre y fecha de nacimiento exacta, se anota además el parto en la madre: así queda "Parió" en su historia y su estado se pone al día. Sin fecha, la madre lo muestra como "Su cría".
+  - La foto se achica en el celular (1200 px y una miniatura de 300 px) y se guarda en la base local, para que también ande en la web; queda en `fotos_por_subir` para la sincronización.
+  - Edad aproximada en años o meses (se toca "años" para cambiar). El peso deja un pesaje con la fecha de hoy. Opcionales también: lote y padre (busca toros; si no está, texto libre).
+  - Celular: también "Guardar y agregar otro" (debajo de "Guardar animal"). Guardar lleva a la ficha nueva; "Guardar y agregar otro" deja la marca y el tipo y avisa "Se guardó EZ 245.".
+  - Computadora: los 5 tipos (con Torete) y "Edad aproximada" en la grilla de opcionales; "Varios desde Excel", el cuadro de Excel y "Descargar planilla de ejemplo" llevan a Cargar desde Excel (Parte 9). Arrastrar el archivo llega en la Parte 9.
+
 ## 6 · Cargar desde Excel
 
 Ver `07-importar-excel.md`. Pasos: elegir archivo → emparejar columnas → vista previa con problemas marcados → **Cargar N animales**.

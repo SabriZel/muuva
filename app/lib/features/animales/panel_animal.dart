@@ -41,6 +41,7 @@ class PanelAnimal extends ConsumerWidget {
                 if (h.anulado) h.evento.id,
             },
             nombres: nombresDe(filas, lotes),
+            crias: criasDe(filas, fila.id),
             madre: fila.madre,
           );
 

@@ -149,6 +149,7 @@ class FichaPantalla extends ConsumerWidget {
                       if (h.anulado) h.evento.id,
                   },
                   nombres: nombresDe(filas, lotes),
+                  crias: criasDe(filas, id),
                   madre: fila?.madre,
                 ),
         );

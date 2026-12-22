@@ -93,6 +93,12 @@ NombresHistoria nombresDe(List<FilaAnimalLista> filas, List<Lote> lotes) =>
       animales: {for (final f in filas) f.id: nombreCorto(f.animal)},
     );
 
+/// Las crías de [madreId] entre [filas].
+List<Animal> criasDe(List<FilaAnimalLista> filas, String madreId) => [
+  for (final f in filas)
+    if (f.animal.madreId == madreId) f.animal,
+];
+
 /// Una línea de "Su historia": punto de color, título (tachado si se anuló),
 /// detalle y fecha.
 class LineaDeHistoria extends StatelessWidget {

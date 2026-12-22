@@ -187,7 +187,7 @@ void main() {
     await tester.ensureVisible(find.text(TextosBienvenida.empezar));
     await tester.tap(find.text(TextosBienvenida.empezar));
     await tester.pumpAndSettle();
-    expect(find.text('Agregar animal'), findsOneWidget);
+    expect(find.text('Nuevo animal'), findsOneWidget);
   });
 
   testWidgets('adentro, cada ruta abre su pantalla y la ficha recibe el id', (
@@ -201,7 +201,7 @@ void main() {
 
     const esperadas = {
       Rutas.animales: 'Mis animales',
-      Rutas.agregar: 'Agregar animal',
+      Rutas.agregar: 'Nuevo animal',
       Rutas.importar: 'Cargar desde Excel',
       Rutas.anotar: 'Anotar',
       Rutas.resumen: 'Resumen',

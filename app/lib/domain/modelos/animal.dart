@@ -156,4 +156,27 @@ class Animal {
       origen: origen,
     );
   }
+
+  /// Una copia con otro [id] (y otra foto, si se pasa).
+  Animal conId(String id, {String? fotoPath}) => Animal(
+    id: id,
+    fincaId: fincaId,
+    marcaId: marcaId,
+    numero: numero,
+    arete: arete,
+    nombre: nombre,
+    sexo: sexo,
+    raza: raza,
+    fechaNacimiento: fechaNacimiento,
+    nacimientoAproximado: nacimientoAproximado,
+    categoriaAlRegistrar: categoriaAlRegistrar,
+    fechaRegistro: fechaRegistro,
+    madreId: madreId,
+    padreId: padreId,
+    padreTexto: padreTexto,
+    loteInicialId: loteInicialId,
+    tieneSena: tieneSena,
+    fotoPath: fotoPath ?? this.fotoPath,
+    origen: origen,
+  );
 }
