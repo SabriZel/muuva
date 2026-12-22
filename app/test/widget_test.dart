@@ -220,8 +220,8 @@ void main() {
 
     router.go(Rutas.fichaDe('abc-123'));
     await tester.pumpAndSettle();
-    expect(find.text('Ficha del animal'), findsOneWidget);
-    expect(find.text('abc-123'), findsOneWidget);
+    // La ficha recibe el id: este no existe.
+    expect(find.text('No encontramos este animal.'), findsOneWidget);
 
     router.go('/no-existe');
     await tester.pumpAndSettle();

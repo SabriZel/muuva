@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../marca/muuva_colores.dart';
@@ -22,6 +23,8 @@ class FilaAnimal extends StatelessWidget {
     this.tono = TonoMarca.azul,
     this.estado,
     this.colorEstado = Estado.neutro,
+    this.onLongPress,
+    this.elegida,
     super.key,
   });
 
@@ -38,27 +41,55 @@ class FilaAnimal extends StatelessWidget {
   final Estado colorEstado;
   final VoidCallback? onTap;
 
+  /// Mantener apretada la fila (empieza a elegir varias).
+  final VoidCallback? onLongPress;
+
+  /// `null` fuera del modo de elegir; si no, si está elegida.
+  final bool? elegida;
+
   /// A partir de esta escala de letra la píldora va abajo.
   static const double _escalaApilar = 1.15;
 
   @override
   Widget build(BuildContext context) {
-    final apilar = MediaQuery.textScalerOf(context).scale(1) >= _escalaApilar;
+    // Eligiendo, la casilla quita lugar: la píldora va abajo.
+    final apilar =
+        elegida != null ||
+        MediaQuery.textScalerOf(context).scale(1) >= _escalaApilar;
     final pildora = estado == null
         ? null
         : Pildora(texto: estado!, estado: colorEstado);
 
+    final marcada = elegida ?? false;
     return Presionable(
       onTap: onTap,
+      onLongPress: onLongPress,
+      seleccionado: elegida,
       child: Container(
         constraints: const BoxConstraints(minHeight: MuuvaMedidas.altoFila),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: MuuvaColores.superficie,
+          color: marcada
+              ? MuuvaColores.seleccionFondo
+              : MuuvaColores.superficie,
           borderRadius: BorderRadius.circular(MuuvaMedidas.radioTarjeta),
+          border: Border.all(
+            color: marcada ? MuuvaColores.primario : Colors.transparent,
+            width: MuuvaMedidas.borde,
+          ),
         ),
         child: Row(
           children: [
+            if (elegida != null) ...[
+              Icon(
+                marcada ? LucideIcons.circleCheck : LucideIcons.circle,
+                size: 26,
+                color: marcada
+                    ? MuuvaColores.primario
+                    : MuuvaColores.textoTerciario,
+              ),
+              const SizedBox(width: 12),
+            ],
             CuadroMarca(sigla: sigla, numero: numero, tono: tono),
             const SizedBox(width: 14),
             Expanded(

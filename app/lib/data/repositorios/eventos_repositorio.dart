@@ -92,6 +92,34 @@ class EventosRepositorio extends Repositorio {
     return eventos;
   }
 
+  /// Pasa [animalIds] al lote [loteNuevoId]: un `movimiento` por animal; si
+  /// son varios, todos con el mismo `grupo_id`. Devuelve los eventos.
+  Future<List<Evento>> moverALote({
+    required String fincaId,
+    required List<String> animalIds,
+    required String loteNuevoId,
+    required DateTime fecha,
+  }) async {
+    if (animalIds.isEmpty) return const [];
+    final datos = DatosMovimiento(loteNuevoId: loteNuevoId);
+    if (animalIds.length == 1) {
+      return [
+        await anotar(
+          fincaId: fincaId,
+          animalId: animalIds.single,
+          fecha: fecha,
+          datos: datos,
+        ),
+      ];
+    }
+    return anotarAVarios(
+      fincaId: fincaId,
+      animalIds: animalIds,
+      fecha: fecha,
+      datos: datos,
+    );
+  }
+
   /// Parto de [madreId]: si la cría nació viva, la crea (con la marca y el
   /// lote de la madre, origen "nacido") y anota el parto con su `cria_id`.
   /// Todo en una transacción: la cría y el parto quedan en la cola.

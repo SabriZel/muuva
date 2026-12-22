@@ -55,6 +55,55 @@ final animalesProvider = StreamProvider<List<AnimalCalculado>>((ref) {
       .verAnimales(finca.id, hoy: ref.watch(hoyProvider));
 });
 
+/// Las marcas de la finca activa, por sigla.
+final marcasProvider = StreamProvider<List<Marca>>((ref) {
+  final finca = ref.watch(fincaActivaProvider).value;
+  if (finca == null) return Stream.value(const []);
+  return ref.watch(fincasRepositorioProvider).verMarcas(finca.id);
+});
+
+/// Los lotes activos de la finca activa, por nombre.
+final lotesProvider = StreamProvider<List<Lote>>((ref) {
+  final finca = ref.watch(fincaActivaProvider).value;
+  if (finca == null) return Stream.value(const []);
+  return ref.watch(fincasRepositorioProvider).verLotes(finca.id);
+});
+
+/// El rol de quien usa el celular en la finca activa ('dueno', 'capataz'…).
+final miRolProvider = FutureProvider<String?>((ref) async {
+  final finca = ref.watch(fincaActivaProvider).value;
+  if (finca == null) return null;
+  return ref.watch(fincasRepositorioProvider).miRol(finca.id);
+});
+
+/// Las filas de Mis animales, armadas una vez por cada cambio de datos
+/// (también los que ya no están: la pantalla filtra).
+final filasAnimalesProvider = Provider<AsyncValue<List<FilaAnimalLista>>>((
+  ref,
+) {
+  final animales = ref.watch(animalesProvider);
+  final marcas = ref.watch(marcasProvider);
+  final lotes = ref.watch(lotesProvider);
+  if (animales.hasError) {
+    return AsyncValue.error(animales.error!, animales.stackTrace!);
+  }
+  final a = animales.value, m = marcas.value, l = lotes.value;
+  if (a == null || m == null || l == null) return const AsyncValue.loading();
+  return AsyncValue.data(armarFilas(a, marcas: m, lotes: l));
+});
+
+/// Un animal calculado en [hoyProvider], o `null` si no existe.
+final animalProvider = StreamProvider.family<AnimalCalculado?, String>(
+  (ref, id) => ref
+      .watch(animalesRepositorioProvider)
+      .verAnimal(id, hoy: ref.watch(hoyProvider)),
+);
+
+/// La historia de un animal, del más nuevo al más viejo.
+final historiaProvider = StreamProvider.family<List<EventoEnHistoria>, String>(
+  (ref, id) => ref.watch(eventosRepositorioProvider).verHistoria(id),
+);
+
 /// A dónde vuelve Google después de elegir la cuenta.
 String get volverDeGoogle =>
     kIsWeb ? '${Uri.base.origin}/' : 'bo.muuva.muuva://entrar';
