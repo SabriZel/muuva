@@ -127,6 +127,7 @@ class Animal {
 
   /// Una copia con los datos de "Editar datos" (vacío o `null` = se borra).
   Animal conDatos({
+    required String? numero,
     required String? nombre,
     required String? arete,
     required String? raza,
@@ -134,11 +135,12 @@ class Animal {
   }) {
     String? limpio(String? t) =>
         t == null || t.trim().isEmpty ? null : t.trim();
+    final n = numero?.replaceAll(RegExp(r'\s'), '').toUpperCase();
     return Animal(
       id: id,
       fincaId: fincaId,
       marcaId: marcaId,
-      numero: numero,
+      numero: n == null || n.isEmpty ? null : n,
       arete: limpio(arete),
       nombre: limpio(nombre),
       sexo: sexo,

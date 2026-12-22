@@ -17,6 +17,9 @@ class EventoEnHistoria {
 
 /// Anotar lo que pasa en el campo. Los eventos solo se agregan: para
 /// corregir se anula ([anular]) y se anota de nuevo.
+/// Motivo de la anulación al unir una cría agregada a un parto anotado.
+const motivoUnirCria = 'Se le unió la cría agregada';
+
 class EventosRepositorio extends Repositorio {
   EventosRepositorio(super.db, {super.ahora, super.nuevoId});
 
@@ -183,15 +186,57 @@ class EventosRepositorio extends Repositorio {
         if (madre.sexo != Sexo.hembra.codigo) {
           throw const NoSePuedeGuardar('La madre tiene que ser una hembra.');
         }
-        await _guardarEvento(
-          fincaId: nuevo.fincaId,
-          animalId: madreId,
-          fecha: nacio,
-          datos: DatosParto(criaId: nuevo.id, sexo: nuevo.sexo),
-          usuarioId: usuarioId,
-          dispositivoId: dispositivoId,
-          momento: momento,
+        final eventosMadre = await (db.select(
+          db.eventos,
+        )..where((e) => e.animalId.equals(madreId))).get();
+        final cercano = partoCercano(
+          eventosVigentes(eventosMadre.map(eventoDesdeFila)),
+          nacio,
         );
+        if (cercano == null) {
+          await _guardarEvento(
+            fincaId: nuevo.fincaId,
+            animalId: madreId,
+            fecha: nacio,
+            datos: DatosParto(criaId: nuevo.id, sexo: nuevo.sexo),
+            usuarioId: usuarioId,
+            dispositivoId: dispositivoId,
+            momento: momento,
+          );
+        } else if (cercano.datos case DatosParto(
+          criaId: null,
+          nacioVivo: true,
+          :final sexo,
+          :final pesoNacer,
+        )) {
+          // Ya tenía el parto anotado sin la cría: no se anota otro. Como
+          // los eventos no se editan, se anula y se anota igual con la cría.
+          await _guardarEvento(
+            fincaId: nuevo.fincaId,
+            animalId: madreId,
+            fecha: soloDia(momento),
+            datos: const DatosAnulacion(motivo: motivoUnirCria),
+            anulaId: cercano.id,
+            usuarioId: usuarioId,
+            dispositivoId: dispositivoId,
+            momento: momento,
+          );
+          await _guardarEvento(
+            fincaId: nuevo.fincaId,
+            animalId: madreId,
+            fecha: cercano.fecha,
+            datos: DatosParto(
+              criaId: nuevo.id,
+              sexo: sexo ?? nuevo.sexo,
+              pesoNacer: pesoNacer,
+            ),
+            usuarioId: usuarioId,
+            dispositivoId: dispositivoId,
+            momento: momento,
+          );
+        }
+        // Si ese parto ya tiene otra cría (mellizos) o nació muerta, no se
+        // toca: la cría sale en la historia de la madre como "Su cría".
       }
     });
     return nuevo;

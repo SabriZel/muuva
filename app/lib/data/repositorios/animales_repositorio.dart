@@ -192,7 +192,9 @@ class AnimalesRepositorio extends Repositorio {
         db.marcas,
       )..where((m) => m.id.equals(animal.marcaId))).getSingleOrNull();
       final nombre = marca == null ? numero : '${marca.sigla} $numero';
-      throw NoSePuedeGuardar('Ya hay un animal $nombre en la finca.');
+      throw NoSePuedeGuardar(
+        'Ya hay un animal con la identificación $nombre en la finca.',
+      );
     }
   }
 }

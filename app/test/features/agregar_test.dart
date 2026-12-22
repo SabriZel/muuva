@@ -112,10 +112,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('EZ'));
     await tester.pump();
-    await tester.enterText(campo('Marca de fierro'), '157');
+    await tester.enterText(campo('Identificación de fierro'), '157');
     await tester.pump();
     expect(
-      find.text('Ya hay un animal con la marca EZ 157. ¿Es el mismo?'),
+      find.text('Ya hay un animal con la identificación EZ 157. ¿Es el mismo?'),
       findsOneWidget,
     );
     expect(find.text('Ver su ficha'), findsOneWidget);
@@ -142,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(MensajesNuevo.faltaNumero), findsNothing);
     expect(
-      find.text('Si todavía no tiene marca, déjalo vacío.'),
+      find.text('Si todavía no tiene número, déjalo vacío.'),
       findsOneWidget,
     );
   });
@@ -158,18 +158,19 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('LZ'));
     await tester.pump();
-    await tester.enterText(campo('Marca de fierro'), '901');
+    await tester.enterText(campo('Identificación de fierro'), '901');
     await tester.enterText(campo('Arete'), '7777');
+    await tester.enterText(campo('Nombre'), 'Lucera');
     await tester.tap(find.text('Guardar y agregar otro'));
     await esperar(tester);
 
     expect(find.text('Se guardó LZ 901.'), findsOneWidget);
     expect(find.text('Agregar animales'), findsOneWidget);
-    final marca = tester.widget<TextField>(campo('Marca de fierro'));
+    final marca = tester.widget<TextField>(campo('Identificación de fierro'));
     expect(marca.controller!.text, isEmpty);
 
     // Sigue elegida la vaquilla de LZ: basta el número.
-    await tester.enterText(campo('Marca de fierro'), '902');
+    await tester.enterText(campo('Identificación de fierro'), '902');
     await tester.tap(find.text('Guardar'));
     await esperar(tester);
     final animales = await tester.runAsync(() => db.select(db.animales).get());
@@ -178,7 +179,9 @@ void main() {
     );
     expect(nuevos.map((a) => a.categoriaAlRegistrar).toSet(), {'vaquilla'});
     expect(nuevos.map((a) => a.marcaId).toSet().length, 1);
-    expect(find.text('Marca 902'), findsWidgets);
+    expect(nuevos.firstWhere((a) => a.numero == '901').nombre, 'Lucera');
+    expect(nuevos.firstWhere((a) => a.numero == '902').nombre, isNull);
+    expect(find.text('Identificación 902'), findsWidgets);
   });
 }
 

@@ -833,7 +833,7 @@ class _Computadora extends StatelessWidget {
 
 /// Las columnas de la tabla: título y ancho.
 const _columnas = <(String, int)>[
-  ('Marca', 11),
+  ('Identificación', 13),
   ('Dueño', 10),
   ('Arete', 7),
   ('Nombre', 12),
@@ -1049,7 +1049,7 @@ class _FilaTabla extends StatelessWidget {
         Text(t, style: estilo, maxLines: 1, overflow: TextOverflow.ellipsis);
 
     final celdas = <String, Widget>{
-      'Marca': Row(
+      'Identificación': Row(
         children: [
           Flexible(
             child: Text(

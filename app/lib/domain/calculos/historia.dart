@@ -42,14 +42,14 @@ class NombresHistoria {
 }
 
 /// Texto corto de un animal para nombrarlo en la historia de otro: "Bravo
-/// (marca 004)", "marca 157" o "sin marcar".
+/// (identificación 004)", "identificación 157" o "sin marcar".
 String nombreCorto(Animal a) {
   final nombre = a.nombre;
   final numero = a.numero;
   if (nombre != null && nombre.isNotEmpty) {
-    return numero == null ? nombre : '$nombre (marca $numero)';
+    return numero == null ? nombre : '$nombre (identificación $numero)';
   }
-  return numero == null ? 'sin marcar' : 'marca $numero';
+  return numero == null ? 'sin marcar' : 'identificación $numero';
 }
 
 /// La historia de [animal], del más nuevo al más viejo. [eventos] son los
@@ -86,7 +86,7 @@ LineaHistoria _deCria(Animal c) => LineaHistoria(
   titulo: 'Su cría',
   detalle: [
     if (c.sexo == Sexo.hembra) 'Ternera' else 'Ternero',
-    if (c.numero case final n?) 'marca $n' else 'sin marcar',
+    if (c.numero case final n?) 'identificación $n' else 'sin marcar',
     if (c.nacimientoAproximado || c.fechaNacimiento == null) 'fecha aprox.',
   ].join(' · '),
   fecha: c.fechaNacimiento ?? c.fechaRegistro,

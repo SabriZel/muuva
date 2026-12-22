@@ -2,6 +2,7 @@
 /// formulario, cómo se revisa y el `Animal` que sale.
 library;
 
+import '../eventos/evento.dart';
 import '../modelos/animal.dart';
 import '../modelos/fecha.dart';
 import '../modelos/marca_lote.dart';
@@ -137,7 +138,8 @@ class RevisionNuevo {
 
 abstract final class MensajesNuevo {
   static const faltaNumero =
-      'Escribe el número de la marca. Solo un ternero puede ir sin número.';
+      'Escribe el número de la identificación. Solo un ternero puede ir sin '
+      'número.';
   static const numeroRaro = 'Usa solo números y letras, por ejemplo 245.';
   static const faltaMarca = 'Elige de quién es.';
   static const faltaTipo = 'Elige qué es.';
@@ -148,7 +150,7 @@ abstract final class MensajesNuevo {
   static const pesoRaro = 'Escribe el peso en kilos, por ejemplo 180.';
 
   static String repetido(String sigla, String numero) =>
-      'Ya hay un animal con la marca $sigla $numero. ¿Es el mismo?';
+      'Ya hay un animal con la identificación $sigla $numero. ¿Es el mismo?';
 }
 
 /// El número de marca limpio: sin espacios y en mayúsculas ("157", "A12").
@@ -308,4 +310,24 @@ RevisionNuevo revisarNuevo(
           : OrigenAnimal.cargado,
     ),
   );
+}
+
+/// Días de diferencia para tomar un parto ya anotado como el de la cría.
+const diasPartoCercano = 15;
+
+/// El parto vigente de la madre a [diasPartoCercano] días o menos de
+/// [nacimiento] (el más cercano), para no anotar otro parto al agregar la
+/// cría: se le une a ese. [vigentes] son los eventos vigentes de la madre.
+Evento? partoCercano(Iterable<Evento> vigentes, DateTime nacimiento) {
+  Evento? mejor;
+  int? menor;
+  for (final e in vigentes) {
+    if (e.tipo != TipoEvento.parto) continue;
+    final d = soloDia(e.fecha).difference(soloDia(nacimiento)).inDays.abs();
+    if (d <= diasPartoCercano && (menor == null || d < menor)) {
+      mejor = e;
+      menor = d;
+    }
+  }
+  return mejor;
 }

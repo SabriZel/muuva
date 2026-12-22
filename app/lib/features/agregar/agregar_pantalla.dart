@@ -28,22 +28,25 @@ abstract final class TextosAgregar {
   static const deLaCamara = 'Sacar con la cámara';
   static const deLaGaleria = 'Elegir de la galería';
   static const fotoRara = 'No pudimos leer esa foto. Prueba con otra.';
-  static const marca = 'Marca de fierro';
+  static const marca = 'Identificación de fierro';
   static const pistaMarca = 'Ej. 245';
-  static const ayudaSinNumero = 'Si todavía no tiene marca, déjalo vacío.';
+  static const ayudaSinNumero = 'Si todavía no tiene número, déjalo vacío.';
   static const queEs = '¿Qué es?';
   static const machoOHembra = '¿Macho o hembra?';
   static const macho = 'Macho';
   static const hembra = 'Hembra';
+  static const nombre = 'Nombre';
+  static const siQuieres = '(si quieres)';
+  static const pistaNombre = 'Ej. Pinta';
   static const arete = 'Arete';
   static const siTiene = '(si tiene)';
   static const pistaArete = 'Ej. 0645';
   static const madre = 'Su madre';
   static const madreComputadora = 'Madre';
-  static const enMarca = '(marca)';
+  static const enMarca = '(identificación)';
   static const pistaMadre = 'Ej. 157';
   static const padre = 'Padre (toro)';
-  static const pistaPadre = 'Ej. Bravo, marca 004';
+  static const pistaPadre = 'Ej. Bravo o 004';
   static const deQuien = '¿De quién es?';
   static String igualQueSuMadre(String dueno) => 'Igual que su madre · $dueno';
   static const sena = '¿Tiene seña?';
@@ -102,6 +105,7 @@ class AgregarPantalla extends ConsumerStatefulWidget {
 
 class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   final _numero = TextEditingController();
+  final _nombre = TextEditingController();
   final _arete = TextEditingController();
   final _madre = TextEditingController();
   final _padre = TextEditingController();
@@ -129,6 +133,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   void dispose() {
     for (final c in [
       _numero,
+      _nombre,
       _arete,
       _madre,
       _padre,
@@ -260,6 +265,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
     tipo: _tipo,
     sexoCria: _sexoCria,
     arete: _arete.text,
+    nombre: _nombre.text,
     madre: _filaMadre?.animal,
     tieneSena: _sena,
     raza: _raza.text,
@@ -348,6 +354,7 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   void _limpiar() {
     for (final c in [
       _numero,
+      _nombre,
       _arete,
       _madre,
       _padre,
@@ -515,6 +522,8 @@ class _Celular extends StatelessWidget {
               id: repetido.id,
               mensaje: datos.errores[CampoNuevo.numero],
             ),
+          const SizedBox(height: 14),
+          _CampoNombre(datos: datos),
           const SizedBox(height: 18),
           _Tipos(datos: datos, columnas: 2),
           if (e._tipo == TipoNuevo.ternero) ...[
@@ -750,6 +759,8 @@ class _FormularioAncho extends StatelessWidget {
                       id: repetido.id,
                       mensaje: datos.errores[CampoNuevo.numero],
                     ),
+                  const SizedBox(height: 14),
+                  _CampoNombre(datos: datos),
                   const SizedBox(height: 14),
                   _Tipos(datos: datos, columnas: 5),
                   if (e._tipo == TipoNuevo.ternero) ...[
@@ -1019,6 +1030,25 @@ class _CampoNumero extends StatelessWidget {
         FilteringTextInputFormatter.allow(RegExp('[0-9A-Za-zÑñ ]')),
         LengthLimitingTextInputFormatter(10),
       ],
+      accionTeclado: TextInputAction.next,
+    );
+  }
+}
+
+/// Nombre (opcional), como "Pinta".
+class _CampoNombre extends StatelessWidget {
+  const _CampoNombre({required this.datos});
+
+  final _Datos datos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Campo(
+      etiqueta: '${TextosAgregar.nombre} ${TextosAgregar.siQuieres}',
+      pista: TextosAgregar.pistaNombre,
+      controller: datos.estado._nombre,
+      teclado: TextInputType.name,
+      formateadores: [LengthLimitingTextInputFormatter(40)],
       accionTeclado: TextInputAction.next,
     );
   }

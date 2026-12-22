@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,9 @@ import '../../domain/domain.dart';
 
 abstract final class TextosEditar {
   static const titulo = 'Editar datos';
+  static const numero = 'Número de la identificación';
+  static const pistaNumero = 'Ej. 245';
+  static const ayudaNumero = 'Ponle el número cuando lo marquen.';
   static const nombre = 'Nombre';
   static const pistaNombre = 'Ej. Pinta';
   static const arete = 'Arete';
@@ -83,23 +87,56 @@ class FormularioEditar extends ConsumerStatefulWidget {
 }
 
 class _FormularioEditarState extends ConsumerState<FormularioEditar> {
+  late final _numero = TextEditingController(text: widget.animal.numero);
   late final _nombre = TextEditingController(text: widget.animal.nombre);
   late final _arete = TextEditingController(text: widget.animal.arete);
   late final _raza = TextEditingController(text: widget.animal.raza);
   late bool? _sena = widget.animal.tieneSena;
   var _guardando = false;
   String? _error;
+  String? _errorNumero;
 
   @override
   void dispose() {
+    _numero.dispose();
     _nombre.dispose();
     _arete.dispose();
     _raza.dispose();
     super.dispose();
   }
 
+  /// El aviso del número: repetido en la finca, o vacío en un animal que
+  /// no es cría (solo un ternero puede ir sin número).
+  String? _revisarNumero() {
+    final a = widget.animal;
+    final numero = limpiarNumero(_numero.text);
+    if (numero.isEmpty) {
+      return a.numero != null && !a.categoriaAlRegistrar.esCria
+          ? MensajesNuevo.faltaNumero
+          : null;
+    }
+    final otros = [
+      for (final c
+          in ref.read(animalesProvider).value ?? const <AnimalCalculado>[])
+        if (c.id != a.id) c.animal,
+    ];
+    if (animalRepetido(numero, a.marcaId, otros) == null) return null;
+    final sigla =
+        (ref.read(marcasProvider).value ?? const <Marca>[])
+            .where((m) => m.id == a.marcaId)
+            .map((m) => m.sigla)
+            .firstOrNull ??
+        '';
+    return MensajesNuevo.repetido(sigla, numero);
+  }
+
   Future<void> _guardar() async {
     if (_guardando) return;
+    final errorNumero = _revisarNumero();
+    if (errorNumero != null) {
+      setState(() => _errorNumero = errorNumero);
+      return;
+    }
     setState(() {
       _guardando = true;
       _error = null;
@@ -110,6 +147,7 @@ class _FormularioEditarState extends ConsumerState<FormularioEditar> {
           .read(animalesRepositorioProvider)
           .editar(
             widget.animal.conDatos(
+              numero: _numero.text,
               nombre: _nombre.text,
               arete: _arete.text,
               raza: _raza.text,
@@ -143,6 +181,23 @@ class _FormularioEditarState extends ConsumerState<FormularioEditar> {
             ),
           ),
           const SizedBox(height: 16),
+          Campo(
+            etiqueta: TextosEditar.numero,
+            pista: TextosEditar.pistaNumero,
+            controller: _numero,
+            onChanged: (_) => setState(() => _errorNumero = _revisarNumero()),
+            error: _errorNumero,
+            ayuda: widget.animal.numero == null
+                ? TextosEditar.ayudaNumero
+                : null,
+            teclado: TextInputType.visiblePassword,
+            formateadores: [
+              FilteringTextInputFormatter.allow(RegExp('[0-9A-Za-zÑñ ]')),
+              LengthLimitingTextInputFormatter(10),
+            ],
+            accionTeclado: TextInputAction.next,
+          ),
+          const SizedBox(height: 14),
           Campo(
             etiqueta: TextosEditar.nombre,
             pista: TextosEditar.pistaNombre,

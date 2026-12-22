@@ -131,7 +131,7 @@ void main() {
     );
     await tester.tap(find.text('Editar datos'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Pintita');
+    await tester.enterText(campoDe('Nombre'), 'Pintita');
     await tester.tap(find.text('Guardar'));
     await esperar(tester);
     expect(find.text('Se guardaron los cambios.'), findsOneWidget);
@@ -141,6 +141,54 @@ void main() {
       cambios!.where((c) => c.campo == 'nombre' && c.despues == '"Pintita"'),
       hasLength(1),
     );
+  });
+
+  testWidgets('Editar datos: ponerle número a una cría, sin repetir', (
+    tester,
+  ) async {
+    final contenedor = await abrir(tester, Rutas.fichaDe);
+    final filas = await tester.runAsync(() => db.select(db.animales).get());
+    final pinta = filas!.firstWhere((a) => a.nombre == 'Pinta');
+    final cria = filas
+        .firstWhere(
+          (a) =>
+              a.numero == null &&
+              a.marcaId == pinta.marcaId &&
+              (a.categoriaAlRegistrar == 'ternero' ||
+                  a.categoriaAlRegistrar == 'ternera'),
+        )
+        .id;
+    contenedor.read(routerProvider).go(Rutas.fichaDe(cria));
+    await esperar(tester);
+    await tester.scrollUntilVisible(
+      find.text('Editar datos'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Editar datos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ponle el número cuando lo marquen.'), findsOneWidget);
+
+    await tester.enterText(campoDe('Número de la identificación'), '157');
+    await tester.pump();
+    expect(
+      find.text('Ya hay un animal con la identificación EZ 157. ¿Es el mismo?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Guardar'));
+    await esperar(tester);
+    expect(find.text('Se guardaron los cambios.'), findsNothing);
+
+    await tester.enterText(campoDe('Número de la identificación'), '9 99');
+    await tester.pump();
+    await tester.tap(find.text('Guardar'));
+    await esperar(tester);
+    expect(find.text('Se guardaron los cambios.'), findsOneWidget);
+    final despues = await tester.runAsync(
+      () =>
+          (db.select(db.animales)..where((a) => a.id.equals(cria))).getSingle(),
+    );
+    expect(despues!.numero, '999');
   });
 
   testWidgets('computadora: tabla con panel y Ver ficha completa', (
@@ -154,6 +202,14 @@ void main() {
     expect(find.text('Vacía'), findsNothing);
   });
 }
+
+/// El campo de texto con la etiqueta [etiqueta].
+Finder campoDe(String etiqueta) => find.descendant(
+  of: find
+      .ancestor(of: find.text(etiqueta), matching: find.byType(Column))
+      .first,
+  matching: find.byType(TextField),
+);
 
 /// Deja correr la base (fuera del reloj falso) y redibuja.
 Future<void> esperar(WidgetTester tester) async {

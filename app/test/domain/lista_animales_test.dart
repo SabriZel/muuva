@@ -189,7 +189,7 @@ void main() {
         const FiltrosLista(filtro: FiltroAnimales.prenadas),
       );
       final hoja = planillaAnimales(visibles);
-      expect(hoja.first.first, 'Marca');
+      expect(hoja.first.first, 'Identificación');
       expect(hoja, hasLength(2));
       expect(hoja[1].take(6), [
         'EZ',
@@ -206,7 +206,7 @@ void main() {
   group('Ficha', () {
     test('título: nombre, "Marca 157" o "Ternero de la 157"', () {
       expect(tituloFicha(pinta), 'Pinta');
-      expect(tituloFicha(vendida), 'Marca 050');
+      expect(tituloFicha(vendida), 'Identificación 050');
       expect(tituloFicha(cria, madre: pinta), 'Ternero de la 157');
       expect(tituloFicha(cria), 'Ternero sin marcar');
     });
@@ -303,6 +303,7 @@ void main() {
 
     test('editar datos limpia los vacíos', () {
       final e = pinta.conDatos(
+        numero: ' 157 ',
         nombre: ' Pintita ',
         arete: '',
         raza: 'Nelore',
@@ -313,6 +314,18 @@ void main() {
       expect(e.raza, 'Nelore');
       expect(e.tieneSena, isTrue);
       expect(e.numero, '157');
+      expect(
+        pinta
+            .conDatos(
+              numero: '',
+              nombre: null,
+              arete: null,
+              raza: null,
+              tieneSena: null,
+            )
+            .numero,
+        isNull,
+      );
     });
   });
 }

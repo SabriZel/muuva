@@ -92,7 +92,7 @@ void main() {
       expect(r.vale, isFalse);
       expect(
         r.errores[CampoNuevo.numero],
-        'Ya hay un animal con la marca CZ 157. ¿Es el mismo?',
+        'Ya hay un animal con la identificación CZ 157. ¿Es el mismo?',
       );
       expect(r.repetido?.id, 'pinta');
       // Con otra marca, el 157 está libre.

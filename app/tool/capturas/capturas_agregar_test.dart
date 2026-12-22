@@ -187,7 +187,7 @@ Future<void> _capturar(
     case _Pantalla.repetida:
       await tocar('Vaca');
       if (find.text('EZ').evaluate().isNotEmpty) await tocar('EZ');
-      await tester.enterText(campo('Marca de fierro'), '157');
+      await tester.enterText(campo('Identificación de fierro'), '157');
       await tester.pump();
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
       await tester.pumpAndSettle();

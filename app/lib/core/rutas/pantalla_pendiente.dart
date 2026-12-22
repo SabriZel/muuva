@@ -21,7 +21,9 @@ class PantallaPendiente extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
+    // Dentro del armazón no hace falta otro Scaffold con fondo propio.
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Center(
           child: Padding(

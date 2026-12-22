@@ -18,7 +18,7 @@ abstract final class TextosAnimales {
   static const titulo = 'Mis animales';
   static const agregar = '+ Agregar';
   static const agregarAnimal = 'Agregar animal';
-  static const buscar = 'Buscar por marca, arete o nombre';
+  static const buscar = 'Buscar por identificación, arete o nombre';
   static const mas = 'Más';
   static const todos = 'Todos';
   static const todosLosLotes = 'Todos los lotes';
@@ -50,7 +50,7 @@ abstract final class TextosAnimales {
   static String duenos(int animales, int duenos) =>
       '${TextosAnimales.animales(animales)} · $duenos dueños';
   static String deMarca(Marca m, int n) =>
-      'Marca ${m.sigla} · ${m.duenoNombre} · ${animales(n)}';
+      'Identificación ${m.sigla} · ${m.duenoNombre} · ${animales(n)}';
   static String excelListo(String archivo) => 'Se guardó "$archivo".';
   static const excelError = 'No se pudo guardar el Excel. Prueba de nuevo.';
 }

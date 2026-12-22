@@ -12,6 +12,7 @@ import '../../features/entrar/entrar_pantalla.dart';
 import '../catalogo/catalogo.dart';
 import '../marca/muuva_colores.dart';
 import '../textos.dart';
+import '../widgets/widgets.dart';
 import 'pantalla_pendiente.dart';
 
 /// Direcciones de las pantallas. Usar siempre estas constantes.
@@ -90,7 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Rutas.bienvenida,
         builder: (context, state) => const BienvenidaPantalla(),
       ),
-      _pendiente(Rutas.inicio, Textos.inicio),
+      _pendiente(Rutas.inicio, Textos.inicio, Destino.inicio),
       GoRoute(
         path: Rutas.animales,
         builder: (context, state) => const AnimalesPantalla(),
@@ -104,10 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Rutas.agregar,
         builder: (context, state) => const AgregarPantalla(),
       ),
-      _pendiente(Rutas.importar, Textos.cargarDesdeExcel),
-      _pendiente(Rutas.anotar, Textos.anotar),
-      _pendiente(Rutas.resumen, Textos.resumen),
-      _pendiente(Rutas.ajustes, Textos.ajustes),
+      _pendiente(Rutas.importar, Textos.cargarDesdeExcel, Destino.animales),
+      _pendiente(Rutas.anotar, Textos.anotar, Destino.anotar),
+      _pendiente(Rutas.resumen, Textos.resumen, Destino.resumen),
+      _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),
       if (mostrarCatalogo)
         GoRoute(
           path: Rutas.catalogo,
@@ -130,7 +131,27 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-GoRoute _pendiente(String path, String titulo) => GoRoute(
+/// Las pantallas que todavía no existen se ven dentro del armazón, con el
+/// menú, para poder ir a las demás.
+GoRoute _pendiente(String path, String titulo, Destino destino) => GoRoute(
   path: path,
-  builder: (context, state) => PantallaPendiente(titulo: titulo),
+  builder: (context, state) =>
+      _PendienteConMenu(titulo: titulo, destino: destino),
 );
+
+class _PendienteConMenu extends ConsumerWidget {
+  const _PendienteConMenu({required this.titulo, required this.destino});
+
+  final String titulo;
+  final Destino destino;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final finca = ref.watch(fincaActivaProvider).value;
+    return ArmazonMuuva(
+      actual: destino,
+      nombreFinca: finca?.nombre ?? 'Mi finca',
+      child: PantallaPendiente(titulo: titulo),
+    );
+  }
+}

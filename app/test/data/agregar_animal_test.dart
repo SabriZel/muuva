@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:muuva/data/fotos/comprimir_foto.dart';
 import 'package:muuva/data/local/base_local.dart';
+import 'package:muuva/data/local/mapeo.dart';
 import 'package:muuva/data/repositorios/animales_repositorio.dart';
 import 'package:muuva/data/repositorios/eventos_repositorio.dart';
 import 'package:muuva/data/repositorios/fincas_repositorio.dart';
@@ -150,5 +151,72 @@ void main() {
     expect(guardada.ruta, toro.fotoPath);
     final porSubir = await db.select(db.fotosPorSubir).getSingle();
     expect(porSubir.rutaServidor, toro.fotoPath);
+  });
+
+  group('si la madre ya tiene el parto anotado', () {
+    Future<Animal> agregarCria(String fecha) => eventos.agregarAnimal(
+      revisarNuevo(
+        BorradorAnimal(
+          tipo: TipoNuevo.ternero,
+          sexoCria: Sexo.hembra,
+          madre: pinta,
+          marcaId: pinta.marcaId,
+          fechaTexto: fecha,
+        ),
+        fincaId: finca.id,
+        hoy: hoy,
+        marcas: marcas,
+        existentes: [pinta],
+      ).animal!,
+      conParto: true,
+    );
+
+    Future<List<Evento>> partosVigentes() async {
+      final filas = await (db.select(
+        db.eventos,
+      )..where((e) => e.animalId.equals(pinta.id))).get();
+      return eventosVigentes(filas.map(eventoDesdeFila))
+          .where((e) => e.tipo == TipoEvento.parto)
+          .toList();
+    }
+
+    test('a 15 días o menos, la cría se une a ese parto', () async {
+      await eventos.anotar(
+        fincaId: finca.id,
+        animalId: pinta.id,
+        fecha: dia(2026, 11, 20),
+        datos: const DatosParto(sexo: Sexo.hembra, pesoNacer: 28),
+      );
+      final cria = await agregarCria('05/12/2026');
+
+      final partos = await partosVigentes();
+      expect(partos, hasLength(1));
+      final datos = partos.single.datos as DatosParto;
+      expect(datos.criaId, cria.id);
+      expect(datos.pesoNacer, 28);
+      expect(partos.single.fecha, dia(2026, 11, 20));
+    });
+
+    test('a más de 15 días, es otro parto', () async {
+      await eventos.anotar(
+        fincaId: finca.id,
+        animalId: pinta.id,
+        fecha: dia(2026, 11, 19),
+        datos: const DatosParto(sexo: Sexo.hembra),
+      );
+      await agregarCria('05/12/2026');
+      expect(await partosVigentes(), hasLength(2));
+    });
+
+    test('si ese parto ya tiene su cría, no se toca ni se duplica', () async {
+      final (:parto, cria: _) = await eventos.anotarParto(
+        madreId: pinta.id,
+        fecha: dia(2026, 12, 1),
+        sexo: Sexo.macho,
+      );
+      await agregarCria('03/12/2026');
+      final partos = await partosVigentes();
+      expect(partos.map((e) => e.id), [parto.id]);
+    });
   });
 }
