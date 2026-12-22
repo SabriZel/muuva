@@ -2,6 +2,7 @@
 library;
 
 export 'calculos/animal_calculado.dart';
+export 'calculos/anotar.dart';
 export 'calculos/avisos.dart';
 export 'calculos/categoria.dart';
 export 'calculos/edad.dart';

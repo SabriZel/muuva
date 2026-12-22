@@ -211,13 +211,15 @@ double? leerKilos(String texto) =>
     double.tryParse(texto.trim().replaceAll(',', '.'));
 
 /// Revisa [b] y arma el animal. [existentes] son los de la finca (para la
-/// marca repetida); si la finca tiene una sola marca, va esa.
+/// marca repetida); si la finca tiene una sola marca, va esa. Con
+/// [compradoEl], el animal entra comprado ese día (Anotar → Compra).
 RevisionNuevo revisarNuevo(
   BorradorAnimal b, {
   required String fincaId,
   required DateTime hoy,
   required List<Marca> marcas,
   required Iterable<Animal> existentes,
+  DateTime? compradoEl,
 }) {
   final errores = <CampoNuevo, String>{};
   final tipo = b.tipo;
@@ -299,7 +301,7 @@ RevisionNuevo revisarNuevo(
       fechaNacimiento: nacimiento,
       nacimientoAproximado: aproximado,
       categoriaAlRegistrar: categoria,
-      fechaRegistro: soloDia(hoy),
+      fechaRegistro: soloDia(compradoEl ?? hoy),
       madreId: madre?.id,
       padreId: b.padre?.id,
       padreTexto: b.padre == null ? texto(b.padreTexto) : null,
@@ -307,7 +309,9 @@ RevisionNuevo revisarNuevo(
       tieneSena: b.tieneSena,
       // A los terneros no se los marca con fierro: solo llevan arete.
       fierroPuesto: esCria ? false : null,
-      origen: esCria && madre != null
+      origen: compradoEl != null
+          ? OrigenAnimal.comprado
+          : esCria && madre != null
           ? OrigenAnimal.nacido
           : OrigenAnimal.cargado,
     ),

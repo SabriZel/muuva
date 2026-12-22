@@ -55,6 +55,10 @@ Por edad sola, la categoría cambia (ternero → torete) aunque nadie confirme; 
 
 Los contadores de Inicio y Mis animales cuentan solo los animales **En la finca**.
 
+**Lo que se deshizo ya no existe.** Un animal que entró por un evento que después se anuló (el "Deshacer" de Anotar) deja de contar en todas partes, porque los animales no se borran:
+- la **cría de un parto anulado**, si ningún parto vigente la nombra (si el parto se volvió a anotar con la cría, sigue contando);
+- el **animal comprado** cuya `compra` se anuló y no tiene otra vigente.
+
 ## 4 · Estado reproductivo (vacas y vaquillas)
 
 Se mira el último `parto` (o `aborto`), el último `servicio` y el último `prenez`. Solo cuenta lo que pasó **después del último parto o aborto**.

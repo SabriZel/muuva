@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/proveedores.dart';
 import '../../data/repositorios/entrada_repositorio.dart';
+import '../../domain/modelos/fecha.dart';
 import '../../features/agregar/agregar_pantalla.dart';
 import '../../features/animales/animales_pantalla.dart';
 import '../../features/animales/ficha_pantalla.dart';
+import '../../features/anotar/anotar_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
 import '../../features/entrar/entrar_pantalla.dart';
 import '../../features/importar/importar_pantalla.dart';
@@ -40,6 +42,13 @@ abstract final class Rutas {
   /// Anotar con [animalId] ya elegido (desde la ficha).
   static String anotarA(String animalId) =>
       Uri(path: anotar, queryParameters: {'animal': animalId}).toString();
+
+  /// Agregar los animales de una compra (Anotar → Compra).
+  static String agregarCompra({String? vendedor, required DateTime fecha}) =>
+      Uri(
+        path: agregar,
+        queryParameters: {'compra': escribirDia(fecha), 'vendedor': ?vendedor},
+      ).toString();
 }
 
 /// A dónde tiene que ir alguien en [estado] que pidió [ruta] (`null`: se
@@ -104,13 +113,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Rutas.agregar,
-        builder: (context, state) => const AgregarPantalla(),
+        builder: (context, state) {
+          final compra = state.uri.queryParameters['compra'];
+          return AgregarPantalla(
+            compra: compra == null
+                ? null
+                : DatosCompraAgregar(
+                    fecha: leerDia(compra),
+                    vendedor: state.uri.queryParameters['vendedor'],
+                  ),
+          );
+        },
       ),
       GoRoute(
         path: Rutas.importar,
         builder: (context, state) => const ImportarPantalla(),
       ),
-      _pendiente(Rutas.anotar, Textos.anotar, Destino.anotar),
+      GoRoute(
+        path: Rutas.anotar,
+        builder: (context, state) =>
+            AnotarPantalla(animalId: state.uri.queryParameters['animal']),
+      ),
       _pendiente(Rutas.resumen, Textos.resumen, Destino.resumen),
       _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),
       if (mostrarCatalogo)

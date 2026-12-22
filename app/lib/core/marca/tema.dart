@@ -104,6 +104,7 @@ ThemeData temaMuuva({String? familia}) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: MuuvaColores.texto,
       contentTextStyle: MuuvaTexto.cuerpo.copyWith(
+        fontFamily: familia ?? familiaDeLetra(),
         color: MuuvaColores.superficie,
         fontWeight: FontWeight.w700,
       ),

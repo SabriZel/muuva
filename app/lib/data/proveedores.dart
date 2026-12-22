@@ -2,6 +2,7 @@
 /// ni de Supabase directo.
 library;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -98,6 +99,44 @@ final animalProvider = StreamProvider.family<AnimalCalculado?, String>(
       .watch(animalesRepositorioProvider)
       .verAnimal(id, hoy: ref.watch(hoyProvider)),
 );
+
+/// Si el celular tiene red (wifi o datos). Sin red, lo anotado igual se
+/// guarda en el celular y se sube después. Si no se puede saber, se supone
+/// que sí.
+final haySenalProvider = StreamProvider<bool>((ref) async* {
+  bool conRed(List<ConnectivityResult> r) =>
+      r.any((c) => c != ConnectivityResult.none);
+  final conectividad = Connectivity();
+  try {
+    yield conRed(await conectividad.checkConnectivity());
+    await for (final r in conectividad.onConnectivityChanged) {
+      yield conRed(r);
+    }
+  } on Object {
+    yield true;
+  }
+});
+
+/// Los últimos animales elegidos al anotar (los más nuevos primero), para
+/// tenerlos a mano. Duran mientras la app está abierta.
+final ultimosUsadosProvider = NotifierProvider<UltimosUsados, List<String>>(
+  UltimosUsados.new,
+);
+
+class UltimosUsados extends Notifier<List<String>> {
+  static const cuantos = 6;
+
+  @override
+  List<String> build() => const [];
+
+  void usar(Iterable<String> ids) {
+    final nuevos = ids.toList();
+    state = [
+      ...nuevos,
+      ...state.where((id) => !nuevos.contains(id)),
+    ].take(cuantos).toList();
+  }
+}
 
 /// La historia de un animal, del más nuevo al más viejo.
 final historiaProvider = StreamProvider.family<List<EventoEnHistoria>, String>(

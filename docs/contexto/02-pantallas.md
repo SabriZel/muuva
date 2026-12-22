@@ -158,6 +158,16 @@ Reglas comunes:
 - Sin señal, el aviso dice "Guardado en el celular. Se sube cuando haya señal."
 - Computadora: los mosaicos a la izquierda y el formulario a la derecha; casilla "Anotar a todo un lote".
 
+Cómo quedó (Parte 10):
+- **Parió** viene elegido. Un parto son 3 toques después de escribir el número: la vaca, Macho/Hembra y Guardar. En celular, arete, peso al nacer y nota quedan bajo "+ Arete, peso al nacer y nota"; en computadora se ven siempre. La nota va como evento `nota` con el mismo `grupo_id` del parto.
+- **Elegir animal:** el buscador (identificación, arete o nombre) muestra solo los que sirven para ese mosaico. Parto y preñez: vacas y vaquillas. Destete: crías sin destete, con el atajo "Todos los de N meses o más". El resto: cualquiera en la finca. Debajo salen los **últimos usados**, que duran mientras la app está abierta. Destete, vacuna y venta aceptan varios.
+- **Todo un lote:** en celular es un botón en Destete, Vacuna, Tratamiento y Venta; en computadora es la casilla "Anotar a todo un lote" de arriba. Se anota a los del lote que sirvan, un evento por animal con el mismo `grupo_id`.
+- **Venta de varios:** el peso y el precio se escriben en total y se reparten por el último peso de cada uno, o en partes iguales si falta alguno. El precio solo lo ve el dueño.
+- **Compra:** pide a quién y cuándo, y "Cargar los animales comprados" abre Agregar animal en modo compra. Cada animal entra con origen `comprado` en esa fecha, con su `compra` (vendedor y kilos) y su precio (solo el dueño), y todos con el mismo `grupo_id`.
+- **Murió:** causas en botones grandes, foto opcional y nota. Con "No aparece" sale el recuadro ámbar de los días.
+- **Deshacer** anula juntos todos los eventos recién guardados (ver "Lo que se deshizo" en `04-reglas.md` §3).
+- **Pendiente:** el lector de caravana/QR del boceto (el botón junto a "¿Qué vaca?"), "Pesar un lote entero en la manga" y la ubicación de la baja (Parte 15 o fase 2).
+
 ## Lo que muestran las capturas y NO va en la fase 1
 
 Las capturas son de la app completa. En la fase 1 se dejan **fuera** o con la etiqueta **"Pronto"**:
