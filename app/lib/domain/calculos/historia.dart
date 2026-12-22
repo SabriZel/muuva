@@ -186,14 +186,27 @@ LineaHistoria _linea(Evento e, NombresHistoria n, {required bool anulado}) {
               'Revisión: no está preñada',
               unir([if (reviso != null) 'Revisó: $reviso']),
             ),
-    DatosVacuna(:final producto, :final dosis, :final proxima) => (
-      'Vacuna $producto',
-      unir([dosis, if (proxima != null) 'próxima: ${fechaCorta(proxima)}']),
-    ),
-    DatosTratamiento(:final problema, :final producto, :final dosis) => (
-      'Tratamiento',
-      unir([problema, producto, dosis]),
-    ),
+    DatosVacuna(
+      :final producto,
+      :final dosis,
+      :final proxima,
+      :final diasRetiro,
+    ) =>
+      (
+        'Vacuna $producto',
+        unir([
+          dosis,
+          if (proxima != null) 'próxima: ${fechaCorta(proxima)}',
+          _retiro(diasRetiro),
+        ]),
+      ),
+    DatosTratamiento(
+      :final problema,
+      :final producto,
+      :final dosis,
+      :final diasRetiro,
+    ) =>
+      ('Tratamiento', unir([problema, producto, dosis, _retiro(diasRetiro)])),
     DatosPesaje(:final kg) => ('Pesaje', textoKilos(kg)),
     DatosMovimiento(:final loteNuevoId) => (
       'Pasó al ${n.lotes[loteNuevoId] ?? 'otro lote'}',
@@ -221,10 +234,14 @@ LineaHistoria _linea(Evento e, NombresHistoria n, {required bool anulado}) {
       unir([nota]),
     ),
     DatosAparecio() => ('Volvió a aparecer', ''),
+    DatosAborto(:final nota) => ('Malparió', unir([nota])),
+    DatosNota(:final texto) => ('Nota', texto),
     DatosAnulacion(:final motivo) => ('Anulación', unir([motivo])),
     DatosOtro(:final codigo) => (_mayuscula(codigo.replaceAll('_', ' ')), ''),
   };
 }
+
+String? _retiro(int? dias) => dias == null ? null : 'Retiro: $dias días';
 
 String _numero(double n) => n == n.roundToDouble()
     ? n.toStringAsFixed(0)

@@ -56,6 +56,8 @@ void main() {
       expect(r.vale, isTrue);
       expect(r.animal!.numero, isNull);
       expect(r.animal!.categoriaAlRegistrar, Categoria.ternero);
+      // A los terneros no se los marca con fierro.
+      expect(r.animal!.fierroPuesto, isFalse);
       for (final t in [TipoNuevo.vaquilla, TipoNuevo.toro, TipoNuevo.torete]) {
         expect(
           revisar(BorradorAnimal(tipo: t, marcaId: 'm1')).errores,

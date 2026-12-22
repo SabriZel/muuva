@@ -9,8 +9,15 @@ import '../modelos/finca.dart';
 import 'edad.dart';
 
 /// Estado reproductivo. Píldoras: Preñada (verde), Por parir (ámbar), Con
-/// cría al pie (gris), Vacía (rojo); sin datos, sin píldora.
-enum EstadoReproductivo { prenada, porParir, recienParida, vacia, sinDatos }
+/// cría al pie (gris), Servida (gris), Vacía (rojo); sin datos, sin píldora.
+enum EstadoReproductivo {
+  prenada,
+  porParir,
+  recienParida,
+  servida,
+  vacia,
+  sinDatos,
+}
 
 /// El estado y las fechas que lo explican.
 class SituacionReproductiva {
@@ -52,16 +59,39 @@ SituacionReproductiva situacionReproductiva(
     return SituacionReproductiva.sinDatos;
   }
 
-  // Solo cuenta lo que pasó después del último parto.
+  // Solo cuenta lo que pasó después del último parto o aborto.
   var desdeParto = 0;
   DateTime? ultimoParto;
+  DateTime? ultimoAborto;
   for (var i = 0; i < vigentes.length; i++) {
-    if (vigentes[i].tipo == TipoEvento.parto) {
-      desdeParto = i + 1;
-      ultimoParto = vigentes[i].fecha;
+    switch (vigentes[i].tipo) {
+      case TipoEvento.parto:
+        desdeParto = i + 1;
+        ultimoParto = vigentes[i].fecha;
+        ultimoAborto = null;
+      case TipoEvento.aborto:
+        desdeParto = i + 1;
+        ultimoAborto = vigentes[i].fecha;
+      default:
+        break;
     }
   }
   final despues = vigentes.sublist(desdeParto);
+
+  // Servida: un servicio después del último tacto, hace menos de una
+  // gestación.
+  for (var i = despues.length - 1; i >= 0; i--) {
+    final e = despues[i];
+    if (e.tipo == TipoEvento.prenez) break;
+    if (e.tipo == TipoEvento.servicio &&
+        diasEntre(e.fecha, hoy) < ReglasFinca.diasGestacion) {
+      return SituacionReproductiva(
+        EstadoReproductivo.servida,
+        ultimoParto: ultimoParto,
+        desde: e.fecha,
+      );
+    }
+  }
 
   Evento? tacto;
   var indiceTacto = -1;
@@ -89,6 +119,15 @@ SituacionReproductiva situacionReproductiva(
       fechaProbableParto: fpp,
       ultimoParto: ultimoParto,
       desde: tacto.fecha,
+    );
+  }
+
+  // Malparió y no hay servicio ni tacto después: vacía desde el aborto.
+  if (ultimoAborto != null) {
+    return SituacionReproductiva(
+      EstadoReproductivo.vacia,
+      ultimoParto: ultimoParto,
+      desde: ultimoAborto,
     );
   }
 

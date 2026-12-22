@@ -27,6 +27,7 @@ part 'base_local.g.dart';
     ColaPorSubir,
     FotosPorSubir,
     FotosLocales,
+    FotosAnimal,
     SyncEstado,
     Yo,
   ],
@@ -49,7 +50,7 @@ class BaseLocal extends _$BaseLocal {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +58,14 @@ class BaseLocal extends _$BaseLocal {
     onUpgrade: (m, desde, hasta) async {
       // 2: las fotos se guardan dentro de la base (Parte 8).
       if (desde < 2) await m.createTable(fotosLocales);
+      // 3: varias fotos por animal, "fierro puesto" y dueños sin fierro
+      // (Parte 9).
+      if (desde < 3) {
+        await m.createTable(fotosAnimal);
+        await m.createIndex(fotosAnimalAnimal);
+        await m.addColumn(animales, animales.fierroPuesto);
+        await m.addColumn(marcas, marcas.conFierro);
+      }
     },
   );
 

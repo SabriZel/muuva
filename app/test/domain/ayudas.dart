@@ -20,6 +20,7 @@ Animal animal({
   String? lote,
   String? madre,
   OrigenAnimal origen = OrigenAnimal.cargado,
+  bool? fierro,
 }) => Animal(
   id: id,
   fincaId: 'f1',
@@ -32,6 +33,7 @@ Animal animal({
   nacimientoAproximado: aprox,
   loteInicialId: lote,
   madreId: madre,
+  fierroPuesto: fierro,
 );
 
 /// Un evento de prueba. Cada uno se anota un segundo después del anterior.

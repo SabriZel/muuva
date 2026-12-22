@@ -39,6 +39,7 @@ MarcaGuardada marcaDelServidor(Fila f) => MarcaGuardada(
   duenoNombre: f['dueno_nombre'] as String,
   duenoUsuarioId: f['dueno_usuario_id'] as String?,
   fotoPath: f['foto_path'] as String?,
+  conFierro: f['con_fierro'] as bool? ?? true,
   creadoEn: _momento(f['creado_en']),
   creadoPor: f['creado_por'] as String,
   actualizadoEn: _momento(f['actualizado_en']),

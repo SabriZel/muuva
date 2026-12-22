@@ -1966,6 +1966,21 @@ class $MarcasTable extends Marcas with TableInfo<$MarcasTable, MarcaGuardada> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _conFierroMeta = const VerificationMeta(
+    'conFierro',
+  );
+  @override
+  late final GeneratedColumn<bool> conFierro = GeneratedColumn<bool>(
+    'con_fierro',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("con_fierro" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     creadoEn,
@@ -1978,6 +1993,7 @@ class $MarcasTable extends Marcas with TableInfo<$MarcasTable, MarcaGuardada> {
     duenoNombre,
     duenoUsuarioId,
     fotoPath,
+    conFierro,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2071,6 +2087,12 @@ class $MarcasTable extends Marcas with TableInfo<$MarcasTable, MarcaGuardada> {
         fotoPath.isAcceptableOrUnknown(data['foto_path']!, _fotoPathMeta),
       );
     }
+    if (data.containsKey('con_fierro')) {
+      context.handle(
+        _conFierroMeta,
+        conFierro.isAcceptableOrUnknown(data['con_fierro']!, _conFierroMeta),
+      );
+    }
     return context;
   }
 
@@ -2124,6 +2146,10 @@ class $MarcasTable extends Marcas with TableInfo<$MarcasTable, MarcaGuardada> {
         DriftSqlType.string,
         data['${effectivePrefix}foto_path'],
       ),
+      conFierro: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}con_fierro'],
+      )!,
     );
   }
 
@@ -2146,6 +2172,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
   final String duenoNombre;
   final String? duenoUsuarioId;
   final String? fotoPath;
+  final bool conFierro;
   const MarcaGuardada({
     required this.creadoEn,
     required this.creadoPor,
@@ -2157,6 +2184,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
     required this.duenoNombre,
     this.duenoUsuarioId,
     this.fotoPath,
+    required this.conFierro,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2177,6 +2205,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
     if (!nullToAbsent || fotoPath != null) {
       map['foto_path'] = Variable<String>(fotoPath);
     }
+    map['con_fierro'] = Variable<bool>(conFierro);
     return map;
   }
 
@@ -2196,6 +2225,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
       fotoPath: fotoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(fotoPath),
+      conFierro: Value(conFierro),
     );
   }
 
@@ -2215,6 +2245,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
       duenoNombre: serializer.fromJson<String>(json['duenoNombre']),
       duenoUsuarioId: serializer.fromJson<String?>(json['duenoUsuarioId']),
       fotoPath: serializer.fromJson<String?>(json['fotoPath']),
+      conFierro: serializer.fromJson<bool>(json['conFierro']),
     );
   }
   @override
@@ -2231,6 +2262,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
       'duenoNombre': serializer.toJson<String>(duenoNombre),
       'duenoUsuarioId': serializer.toJson<String?>(duenoUsuarioId),
       'fotoPath': serializer.toJson<String?>(fotoPath),
+      'conFierro': serializer.toJson<bool>(conFierro),
     };
   }
 
@@ -2245,6 +2277,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
     String? duenoNombre,
     Value<String?> duenoUsuarioId = const Value.absent(),
     Value<String?> fotoPath = const Value.absent(),
+    bool? conFierro,
   }) => MarcaGuardada(
     creadoEn: creadoEn ?? this.creadoEn,
     creadoPor: creadoPor ?? this.creadoPor,
@@ -2258,6 +2291,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
         ? duenoUsuarioId.value
         : this.duenoUsuarioId,
     fotoPath: fotoPath.present ? fotoPath.value : this.fotoPath,
+    conFierro: conFierro ?? this.conFierro,
   );
   MarcaGuardada copyWithCompanion(MarcasCompanion data) {
     return MarcaGuardada(
@@ -2277,6 +2311,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
           ? data.duenoUsuarioId.value
           : this.duenoUsuarioId,
       fotoPath: data.fotoPath.present ? data.fotoPath.value : this.fotoPath,
+      conFierro: data.conFierro.present ? data.conFierro.value : this.conFierro,
     );
   }
 
@@ -2292,7 +2327,8 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
           ..write('sigla: $sigla, ')
           ..write('duenoNombre: $duenoNombre, ')
           ..write('duenoUsuarioId: $duenoUsuarioId, ')
-          ..write('fotoPath: $fotoPath')
+          ..write('fotoPath: $fotoPath, ')
+          ..write('conFierro: $conFierro')
           ..write(')'))
         .toString();
   }
@@ -2309,6 +2345,7 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
     duenoNombre,
     duenoUsuarioId,
     fotoPath,
+    conFierro,
   );
   @override
   bool operator ==(Object other) =>
@@ -2323,7 +2360,8 @@ class MarcaGuardada extends DataClass implements Insertable<MarcaGuardada> {
           other.sigla == this.sigla &&
           other.duenoNombre == this.duenoNombre &&
           other.duenoUsuarioId == this.duenoUsuarioId &&
-          other.fotoPath == this.fotoPath);
+          other.fotoPath == this.fotoPath &&
+          other.conFierro == this.conFierro);
 }
 
 class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
@@ -2337,6 +2375,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
   final Value<String> duenoNombre;
   final Value<String?> duenoUsuarioId;
   final Value<String?> fotoPath;
+  final Value<bool> conFierro;
   final Value<int> rowid;
   const MarcasCompanion({
     this.creadoEn = const Value.absent(),
@@ -2349,6 +2388,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
     this.duenoNombre = const Value.absent(),
     this.duenoUsuarioId = const Value.absent(),
     this.fotoPath = const Value.absent(),
+    this.conFierro = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MarcasCompanion.insert({
@@ -2362,6 +2402,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
     required String duenoNombre,
     this.duenoUsuarioId = const Value.absent(),
     this.fotoPath = const Value.absent(),
+    this.conFierro = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : creadoEn = Value(creadoEn),
        creadoPor = Value(creadoPor),
@@ -2381,6 +2422,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
     Expression<String>? duenoNombre,
     Expression<String>? duenoUsuarioId,
     Expression<String>? fotoPath,
+    Expression<bool>? conFierro,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2394,6 +2436,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
       if (duenoNombre != null) 'dueno_nombre': duenoNombre,
       if (duenoUsuarioId != null) 'dueno_usuario_id': duenoUsuarioId,
       if (fotoPath != null) 'foto_path': fotoPath,
+      if (conFierro != null) 'con_fierro': conFierro,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2409,6 +2452,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
     Value<String>? duenoNombre,
     Value<String?>? duenoUsuarioId,
     Value<String?>? fotoPath,
+    Value<bool>? conFierro,
     Value<int>? rowid,
   }) {
     return MarcasCompanion(
@@ -2422,6 +2466,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
       duenoNombre: duenoNombre ?? this.duenoNombre,
       duenoUsuarioId: duenoUsuarioId ?? this.duenoUsuarioId,
       fotoPath: fotoPath ?? this.fotoPath,
+      conFierro: conFierro ?? this.conFierro,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2459,6 +2504,9 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
     if (fotoPath.present) {
       map['foto_path'] = Variable<String>(fotoPath.value);
     }
+    if (conFierro.present) {
+      map['con_fierro'] = Variable<bool>(conFierro.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2478,6 +2526,7 @@ class MarcasCompanion extends UpdateCompanion<MarcaGuardada> {
           ..write('duenoNombre: $duenoNombre, ')
           ..write('duenoUsuarioId: $duenoUsuarioId, ')
           ..write('fotoPath: $fotoPath, ')
+          ..write('conFierro: $conFierro, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3227,6 +3276,20 @@ class $AnimalesTable extends Animales
       'CHECK ("tiene_sena" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _fierroPuestoMeta = const VerificationMeta(
+    'fierroPuesto',
+  );
+  @override
+  late final GeneratedColumn<bool> fierroPuesto = GeneratedColumn<bool>(
+    'fierro_puesto',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fierro_puesto" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _fotoPathMeta = const VerificationMeta(
     'fotoPath',
   );
@@ -3270,6 +3333,7 @@ class $AnimalesTable extends Animales
     padreTexto,
     loteInicialId,
     tieneSena,
+    fierroPuesto,
     fotoPath,
     origen,
   ];
@@ -3444,6 +3508,15 @@ class $AnimalesTable extends Animales
         tieneSena.isAcceptableOrUnknown(data['tiene_sena']!, _tieneSenaMeta),
       );
     }
+    if (data.containsKey('fierro_puesto')) {
+      context.handle(
+        _fierroPuestoMeta,
+        fierroPuesto.isAcceptableOrUnknown(
+          data['fierro_puesto']!,
+          _fierroPuestoMeta,
+        ),
+      );
+    }
     if (data.containsKey('foto_path')) {
       context.handle(
         _fotoPathMeta,
@@ -3555,6 +3628,10 @@ class $AnimalesTable extends Animales
         DriftSqlType.bool,
         data['${effectivePrefix}tiene_sena'],
       ),
+      fierroPuesto: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fierro_puesto'],
+      ),
       fotoPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}foto_path'],
@@ -3596,6 +3673,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
   final String? padreTexto;
   final String? loteInicialId;
   final bool? tieneSena;
+  final bool? fierroPuesto;
   final String? fotoPath;
   final String origen;
   const AnimalGuardado({
@@ -3620,6 +3698,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
     this.padreTexto,
     this.loteInicialId,
     this.tieneSena,
+    this.fierroPuesto,
     this.fotoPath,
     required this.origen,
   });
@@ -3669,6 +3748,9 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
     if (!nullToAbsent || tieneSena != null) {
       map['tiene_sena'] = Variable<bool>(tieneSena);
     }
+    if (!nullToAbsent || fierroPuesto != null) {
+      map['fierro_puesto'] = Variable<bool>(fierroPuesto);
+    }
     if (!nullToAbsent || fotoPath != null) {
       map['foto_path'] = Variable<String>(fotoPath);
     }
@@ -3717,6 +3799,9 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
       tieneSena: tieneSena == null && nullToAbsent
           ? const Value.absent()
           : Value(tieneSena),
+      fierroPuesto: fierroPuesto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fierroPuesto),
       fotoPath: fotoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(fotoPath),
@@ -3755,6 +3840,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
       padreTexto: serializer.fromJson<String?>(json['padreTexto']),
       loteInicialId: serializer.fromJson<String?>(json['loteInicialId']),
       tieneSena: serializer.fromJson<bool?>(json['tieneSena']),
+      fierroPuesto: serializer.fromJson<bool?>(json['fierroPuesto']),
       fotoPath: serializer.fromJson<String?>(json['fotoPath']),
       origen: serializer.fromJson<String>(json['origen']),
     );
@@ -3784,6 +3870,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
       'padreTexto': serializer.toJson<String?>(padreTexto),
       'loteInicialId': serializer.toJson<String?>(loteInicialId),
       'tieneSena': serializer.toJson<bool?>(tieneSena),
+      'fierroPuesto': serializer.toJson<bool?>(fierroPuesto),
       'fotoPath': serializer.toJson<String?>(fotoPath),
       'origen': serializer.toJson<String>(origen),
     };
@@ -3811,6 +3898,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
     Value<String?> padreTexto = const Value.absent(),
     Value<String?> loteInicialId = const Value.absent(),
     Value<bool?> tieneSena = const Value.absent(),
+    Value<bool?> fierroPuesto = const Value.absent(),
     Value<String?> fotoPath = const Value.absent(),
     String? origen,
   }) => AnimalGuardado(
@@ -3839,6 +3927,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
         ? loteInicialId.value
         : this.loteInicialId,
     tieneSena: tieneSena.present ? tieneSena.value : this.tieneSena,
+    fierroPuesto: fierroPuesto.present ? fierroPuesto.value : this.fierroPuesto,
     fotoPath: fotoPath.present ? fotoPath.value : this.fotoPath,
     origen: origen ?? this.origen,
   );
@@ -3879,6 +3968,9 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
           ? data.loteInicialId.value
           : this.loteInicialId,
       tieneSena: data.tieneSena.present ? data.tieneSena.value : this.tieneSena,
+      fierroPuesto: data.fierroPuesto.present
+          ? data.fierroPuesto.value
+          : this.fierroPuesto,
       fotoPath: data.fotoPath.present ? data.fotoPath.value : this.fotoPath,
       origen: data.origen.present ? data.origen.value : this.origen,
     );
@@ -3908,6 +4000,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
           ..write('padreTexto: $padreTexto, ')
           ..write('loteInicialId: $loteInicialId, ')
           ..write('tieneSena: $tieneSena, ')
+          ..write('fierroPuesto: $fierroPuesto, ')
           ..write('fotoPath: $fotoPath, ')
           ..write('origen: $origen')
           ..write(')'))
@@ -3937,6 +4030,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
     padreTexto,
     loteInicialId,
     tieneSena,
+    fierroPuesto,
     fotoPath,
     origen,
   ]);
@@ -3965,6 +4059,7 @@ class AnimalGuardado extends DataClass implements Insertable<AnimalGuardado> {
           other.padreTexto == this.padreTexto &&
           other.loteInicialId == this.loteInicialId &&
           other.tieneSena == this.tieneSena &&
+          other.fierroPuesto == this.fierroPuesto &&
           other.fotoPath == this.fotoPath &&
           other.origen == this.origen);
 }
@@ -3991,6 +4086,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
   final Value<String?> padreTexto;
   final Value<String?> loteInicialId;
   final Value<bool?> tieneSena;
+  final Value<bool?> fierroPuesto;
   final Value<String?> fotoPath;
   final Value<String> origen;
   final Value<int> rowid;
@@ -4016,6 +4112,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
     this.padreTexto = const Value.absent(),
     this.loteInicialId = const Value.absent(),
     this.tieneSena = const Value.absent(),
+    this.fierroPuesto = const Value.absent(),
     this.fotoPath = const Value.absent(),
     this.origen = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4042,6 +4139,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
     this.padreTexto = const Value.absent(),
     this.loteInicialId = const Value.absent(),
     this.tieneSena = const Value.absent(),
+    this.fierroPuesto = const Value.absent(),
     this.fotoPath = const Value.absent(),
     required String origen,
     this.rowid = const Value.absent(),
@@ -4077,6 +4175,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
     Expression<String>? padreTexto,
     Expression<String>? loteInicialId,
     Expression<bool>? tieneSena,
+    Expression<bool>? fierroPuesto,
     Expression<String>? fotoPath,
     Expression<String>? origen,
     Expression<int>? rowid,
@@ -4105,6 +4204,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
       if (padreTexto != null) 'padre_texto': padreTexto,
       if (loteInicialId != null) 'lote_inicial_id': loteInicialId,
       if (tieneSena != null) 'tiene_sena': tieneSena,
+      if (fierroPuesto != null) 'fierro_puesto': fierroPuesto,
       if (fotoPath != null) 'foto_path': fotoPath,
       if (origen != null) 'origen': origen,
       if (rowid != null) 'rowid': rowid,
@@ -4133,6 +4233,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
     Value<String?>? padreTexto,
     Value<String?>? loteInicialId,
     Value<bool?>? tieneSena,
+    Value<bool?>? fierroPuesto,
     Value<String?>? fotoPath,
     Value<String>? origen,
     Value<int>? rowid,
@@ -4159,6 +4260,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
       padreTexto: padreTexto ?? this.padreTexto,
       loteInicialId: loteInicialId ?? this.loteInicialId,
       tieneSena: tieneSena ?? this.tieneSena,
+      fierroPuesto: fierroPuesto ?? this.fierroPuesto,
       fotoPath: fotoPath ?? this.fotoPath,
       origen: origen ?? this.origen,
       rowid: rowid ?? this.rowid,
@@ -4233,6 +4335,9 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
     if (tieneSena.present) {
       map['tiene_sena'] = Variable<bool>(tieneSena.value);
     }
+    if (fierroPuesto.present) {
+      map['fierro_puesto'] = Variable<bool>(fierroPuesto.value);
+    }
     if (fotoPath.present) {
       map['foto_path'] = Variable<String>(fotoPath.value);
     }
@@ -4269,6 +4374,7 @@ class AnimalesCompanion extends UpdateCompanion<AnimalGuardado> {
           ..write('padreTexto: $padreTexto, ')
           ..write('loteInicialId: $loteInicialId, ')
           ..write('tieneSena: $tieneSena, ')
+          ..write('fierroPuesto: $fierroPuesto, ')
           ..write('fotoPath: $fotoPath, ')
           ..write('origen: $origen, ')
           ..write('rowid: $rowid')
@@ -7379,6 +7485,508 @@ class FotosLocalesCompanion extends UpdateCompanion<FotoLocal> {
   }
 }
 
+class $FotosAnimalTable extends FotosAnimal
+    with TableInfo<$FotosAnimalTable, FotoAnimalGuardada> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FotosAnimalTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fincaIdMeta = const VerificationMeta(
+    'fincaId',
+  );
+  @override
+  late final GeneratedColumn<String> fincaId = GeneratedColumn<String>(
+    'finca_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _animalIdMeta = const VerificationMeta(
+    'animalId',
+  );
+  @override
+  late final GeneratedColumn<String> animalId = GeneratedColumn<String>(
+    'animal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rutaMeta = const VerificationMeta('ruta');
+  @override
+  late final GeneratedColumn<String> ruta = GeneratedColumn<String>(
+    'ruta',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<String> fecha = GeneratedColumn<String>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoPorMeta = const VerificationMeta(
+    'creadoPor',
+  );
+  @override
+  late final GeneratedColumn<String> creadoPor = GeneratedColumn<String>(
+    'creado_por',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  @override
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    fincaId,
+    animalId,
+    ruta,
+    fecha,
+    creadoPor,
+    creadoEn,
+    seq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fotos_animal';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FotoAnimalGuardada> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('finca_id')) {
+      context.handle(
+        _fincaIdMeta,
+        fincaId.isAcceptableOrUnknown(data['finca_id']!, _fincaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fincaIdMeta);
+    }
+    if (data.containsKey('animal_id')) {
+      context.handle(
+        _animalIdMeta,
+        animalId.isAcceptableOrUnknown(data['animal_id']!, _animalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_animalIdMeta);
+    }
+    if (data.containsKey('ruta')) {
+      context.handle(
+        _rutaMeta,
+        ruta.isAcceptableOrUnknown(data['ruta']!, _rutaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rutaMeta);
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('creado_por')) {
+      context.handle(
+        _creadoPorMeta,
+        creadoPor.isAcceptableOrUnknown(data['creado_por']!, _creadoPorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoPorMeta);
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FotoAnimalGuardada map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FotoAnimalGuardada(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      fincaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}finca_id'],
+      )!,
+      animalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}animal_id'],
+      )!,
+      ruta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ruta'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fecha'],
+      )!,
+      creadoPor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}creado_por'],
+      )!,
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      ),
+    );
+  }
+
+  @override
+  $FotosAnimalTable createAlias(String alias) {
+    return $FotosAnimalTable(attachedDatabase, alias);
+  }
+}
+
+class FotoAnimalGuardada extends DataClass
+    implements Insertable<FotoAnimalGuardada> {
+  final String id;
+  final String fincaId;
+  final String animalId;
+
+  /// Ruta en el bucket `fotos`: `finca_id/animal_id/uuid.jpg`.
+  final String ruta;
+
+  /// Día en que se sacó: `2026-11-03`.
+  final String fecha;
+  final String creadoPor;
+  final DateTime creadoEn;
+  final int? seq;
+  const FotoAnimalGuardada({
+    required this.id,
+    required this.fincaId,
+    required this.animalId,
+    required this.ruta,
+    required this.fecha,
+    required this.creadoPor,
+    required this.creadoEn,
+    this.seq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['finca_id'] = Variable<String>(fincaId);
+    map['animal_id'] = Variable<String>(animalId);
+    map['ruta'] = Variable<String>(ruta);
+    map['fecha'] = Variable<String>(fecha);
+    map['creado_por'] = Variable<String>(creadoPor);
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    if (!nullToAbsent || seq != null) {
+      map['seq'] = Variable<int>(seq);
+    }
+    return map;
+  }
+
+  FotosAnimalCompanion toCompanion(bool nullToAbsent) {
+    return FotosAnimalCompanion(
+      id: Value(id),
+      fincaId: Value(fincaId),
+      animalId: Value(animalId),
+      ruta: Value(ruta),
+      fecha: Value(fecha),
+      creadoPor: Value(creadoPor),
+      creadoEn: Value(creadoEn),
+      seq: seq == null && nullToAbsent ? const Value.absent() : Value(seq),
+    );
+  }
+
+  factory FotoAnimalGuardada.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FotoAnimalGuardada(
+      id: serializer.fromJson<String>(json['id']),
+      fincaId: serializer.fromJson<String>(json['fincaId']),
+      animalId: serializer.fromJson<String>(json['animalId']),
+      ruta: serializer.fromJson<String>(json['ruta']),
+      fecha: serializer.fromJson<String>(json['fecha']),
+      creadoPor: serializer.fromJson<String>(json['creadoPor']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+      seq: serializer.fromJson<int?>(json['seq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'fincaId': serializer.toJson<String>(fincaId),
+      'animalId': serializer.toJson<String>(animalId),
+      'ruta': serializer.toJson<String>(ruta),
+      'fecha': serializer.toJson<String>(fecha),
+      'creadoPor': serializer.toJson<String>(creadoPor),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+      'seq': serializer.toJson<int?>(seq),
+    };
+  }
+
+  FotoAnimalGuardada copyWith({
+    String? id,
+    String? fincaId,
+    String? animalId,
+    String? ruta,
+    String? fecha,
+    String? creadoPor,
+    DateTime? creadoEn,
+    Value<int?> seq = const Value.absent(),
+  }) => FotoAnimalGuardada(
+    id: id ?? this.id,
+    fincaId: fincaId ?? this.fincaId,
+    animalId: animalId ?? this.animalId,
+    ruta: ruta ?? this.ruta,
+    fecha: fecha ?? this.fecha,
+    creadoPor: creadoPor ?? this.creadoPor,
+    creadoEn: creadoEn ?? this.creadoEn,
+    seq: seq.present ? seq.value : this.seq,
+  );
+  FotoAnimalGuardada copyWithCompanion(FotosAnimalCompanion data) {
+    return FotoAnimalGuardada(
+      id: data.id.present ? data.id.value : this.id,
+      fincaId: data.fincaId.present ? data.fincaId.value : this.fincaId,
+      animalId: data.animalId.present ? data.animalId.value : this.animalId,
+      ruta: data.ruta.present ? data.ruta.value : this.ruta,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      creadoPor: data.creadoPor.present ? data.creadoPor.value : this.creadoPor,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+      seq: data.seq.present ? data.seq.value : this.seq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotoAnimalGuardada(')
+          ..write('id: $id, ')
+          ..write('fincaId: $fincaId, ')
+          ..write('animalId: $animalId, ')
+          ..write('ruta: $ruta, ')
+          ..write('fecha: $fecha, ')
+          ..write('creadoPor: $creadoPor, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('seq: $seq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, fincaId, animalId, ruta, fecha, creadoPor, creadoEn, seq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FotoAnimalGuardada &&
+          other.id == this.id &&
+          other.fincaId == this.fincaId &&
+          other.animalId == this.animalId &&
+          other.ruta == this.ruta &&
+          other.fecha == this.fecha &&
+          other.creadoPor == this.creadoPor &&
+          other.creadoEn == this.creadoEn &&
+          other.seq == this.seq);
+}
+
+class FotosAnimalCompanion extends UpdateCompanion<FotoAnimalGuardada> {
+  final Value<String> id;
+  final Value<String> fincaId;
+  final Value<String> animalId;
+  final Value<String> ruta;
+  final Value<String> fecha;
+  final Value<String> creadoPor;
+  final Value<DateTime> creadoEn;
+  final Value<int?> seq;
+  final Value<int> rowid;
+  const FotosAnimalCompanion({
+    this.id = const Value.absent(),
+    this.fincaId = const Value.absent(),
+    this.animalId = const Value.absent(),
+    this.ruta = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.creadoPor = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.seq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FotosAnimalCompanion.insert({
+    required String id,
+    required String fincaId,
+    required String animalId,
+    required String ruta,
+    required String fecha,
+    required String creadoPor,
+    required DateTime creadoEn,
+    this.seq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       fincaId = Value(fincaId),
+       animalId = Value(animalId),
+       ruta = Value(ruta),
+       fecha = Value(fecha),
+       creadoPor = Value(creadoPor),
+       creadoEn = Value(creadoEn);
+  static Insertable<FotoAnimalGuardada> custom({
+    Expression<String>? id,
+    Expression<String>? fincaId,
+    Expression<String>? animalId,
+    Expression<String>? ruta,
+    Expression<String>? fecha,
+    Expression<String>? creadoPor,
+    Expression<DateTime>? creadoEn,
+    Expression<int>? seq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fincaId != null) 'finca_id': fincaId,
+      if (animalId != null) 'animal_id': animalId,
+      if (ruta != null) 'ruta': ruta,
+      if (fecha != null) 'fecha': fecha,
+      if (creadoPor != null) 'creado_por': creadoPor,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (seq != null) 'seq': seq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FotosAnimalCompanion copyWith({
+    Value<String>? id,
+    Value<String>? fincaId,
+    Value<String>? animalId,
+    Value<String>? ruta,
+    Value<String>? fecha,
+    Value<String>? creadoPor,
+    Value<DateTime>? creadoEn,
+    Value<int?>? seq,
+    Value<int>? rowid,
+  }) {
+    return FotosAnimalCompanion(
+      id: id ?? this.id,
+      fincaId: fincaId ?? this.fincaId,
+      animalId: animalId ?? this.animalId,
+      ruta: ruta ?? this.ruta,
+      fecha: fecha ?? this.fecha,
+      creadoPor: creadoPor ?? this.creadoPor,
+      creadoEn: creadoEn ?? this.creadoEn,
+      seq: seq ?? this.seq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (fincaId.present) {
+      map['finca_id'] = Variable<String>(fincaId.value);
+    }
+    if (animalId.present) {
+      map['animal_id'] = Variable<String>(animalId.value);
+    }
+    if (ruta.present) {
+      map['ruta'] = Variable<String>(ruta.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<String>(fecha.value);
+    }
+    if (creadoPor.present) {
+      map['creado_por'] = Variable<String>(creadoPor.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotosAnimalCompanion(')
+          ..write('id: $id, ')
+          ..write('fincaId: $fincaId, ')
+          ..write('animalId: $animalId, ')
+          ..write('ruta: $ruta, ')
+          ..write('fecha: $fecha, ')
+          ..write('creadoPor: $creadoPor, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('seq: $seq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncEstadoTable extends SyncEstado
     with TableInfo<$SyncEstadoTable, EstadoSync> {
   @override
@@ -8038,6 +8646,7 @@ abstract class _$BaseLocal extends GeneratedDatabase {
   late final $ColaPorSubirTable colaPorSubir = $ColaPorSubirTable(this);
   late final $FotosPorSubirTable fotosPorSubir = $FotosPorSubirTable(this);
   late final $FotosLocalesTable fotosLocales = $FotosLocalesTable(this);
+  late final $FotosAnimalTable fotosAnimal = $FotosAnimalTable(this);
   late final $SyncEstadoTable syncEstado = $SyncEstadoTable(this);
   late final $YoTable yo = $YoTable(this);
   late final Index animalesFinca = Index(
@@ -8055,6 +8664,10 @@ abstract class _$BaseLocal extends GeneratedDatabase {
   late final Index eventosAnimal = Index(
     'eventos_animal',
     'CREATE INDEX eventos_animal ON eventos (animal_id, fecha)',
+  );
+  late final Index fotosAnimalAnimal = Index(
+    'fotos_animal_animal',
+    'CREATE INDEX fotos_animal_animal ON fotos_animal (animal_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -8074,12 +8687,14 @@ abstract class _$BaseLocal extends GeneratedDatabase {
     colaPorSubir,
     fotosPorSubir,
     fotosLocales,
+    fotosAnimal,
     syncEstado,
     yo,
     animalesFinca,
     animalesMadre,
     eventosFinca,
     eventosAnimal,
+    fotosAnimalAnimal,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -9093,6 +9708,7 @@ typedef $$MarcasTableCreateCompanionBuilder = MarcasCompanion Function({
   required String duenoNombre,
   Value<String?> duenoUsuarioId,
   Value<String?> fotoPath,
+  Value<bool> conFierro,
   Value<int> rowid,
 });
 typedef $$MarcasTableUpdateCompanionBuilder = MarcasCompanion Function({
@@ -9106,6 +9722,7 @@ typedef $$MarcasTableUpdateCompanionBuilder = MarcasCompanion Function({
   Value<String> duenoNombre,
   Value<String?> duenoUsuarioId,
   Value<String?> fotoPath,
+  Value<bool> conFierro,
   Value<int> rowid,
 });
 
@@ -9164,6 +9781,11 @@ class $$MarcasTableFilterComposer extends Composer<_$BaseLocal, $MarcasTable> {
 
   ColumnFilters<String> get fotoPath => $composableBuilder(
     column: $table.fotoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get conFierro => $composableBuilder(
+    column: $table.conFierro,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9226,6 +9848,11 @@ class $$MarcasTableOrderingComposer
     column: $table.fotoPath,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get conFierro => $composableBuilder(
+    column: $table.conFierro,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MarcasTableAnnotationComposer
@@ -9272,6 +9899,9 @@ class $$MarcasTableAnnotationComposer
 
   GeneratedColumn<String> get fotoPath =>
       $composableBuilder(column: $table.fotoPath, builder: (column) => column);
+
+  GeneratedColumn<bool> get conFierro =>
+      $composableBuilder(column: $table.conFierro, builder: (column) => column);
 }
 
 class $$MarcasTableTableManager
@@ -9315,6 +9945,7 @@ class $$MarcasTableTableManager
                 Value<String> duenoNombre = const Value.absent(),
                 Value<String?> duenoUsuarioId = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
+                Value<bool> conFierro = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MarcasCompanion(
                 creadoEn: creadoEn,
@@ -9327,6 +9958,7 @@ class $$MarcasTableTableManager
                 duenoNombre: duenoNombre,
                 duenoUsuarioId: duenoUsuarioId,
                 fotoPath: fotoPath,
+                conFierro: conFierro,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9341,6 +9973,7 @@ class $$MarcasTableTableManager
                 required String duenoNombre,
                 Value<String?> duenoUsuarioId = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
+                Value<bool> conFierro = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MarcasCompanion.insert(
                 creadoEn: creadoEn,
@@ -9353,6 +9986,7 @@ class $$MarcasTableTableManager
                 duenoNombre: duenoNombre,
                 duenoUsuarioId: duenoUsuarioId,
                 fotoPath: fotoPath,
+                conFierro: conFierro,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9669,6 +10303,7 @@ typedef $$AnimalesTableCreateCompanionBuilder = AnimalesCompanion Function({
   Value<String?> padreTexto,
   Value<String?> loteInicialId,
   Value<bool?> tieneSena,
+  Value<bool?> fierroPuesto,
   Value<String?> fotoPath,
   required String origen,
   Value<int> rowid,
@@ -9695,6 +10330,7 @@ typedef $$AnimalesTableUpdateCompanionBuilder = AnimalesCompanion Function({
   Value<String?> padreTexto,
   Value<String?> loteInicialId,
   Value<bool?> tieneSena,
+  Value<bool?> fierroPuesto,
   Value<String?> fotoPath,
   Value<String> origen,
   Value<int> rowid,
@@ -9811,6 +10447,11 @@ class $$AnimalesTableFilterComposer
 
   ColumnFilters<bool> get tieneSena => $composableBuilder(
     column: $table.tieneSena,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fierroPuesto => $composableBuilder(
+    column: $table.fierroPuesto,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9939,6 +10580,11 @@ class $$AnimalesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get fierroPuesto => $composableBuilder(
+    column: $table.fierroPuesto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get fotoPath => $composableBuilder(
     column: $table.fotoPath,
     builder: (column) => ColumnOrderings(column),
@@ -10036,6 +10682,11 @@ class $$AnimalesTableAnnotationComposer
   GeneratedColumn<bool> get tieneSena =>
       $composableBuilder(column: $table.tieneSena, builder: (column) => column);
 
+  GeneratedColumn<bool> get fierroPuesto => $composableBuilder(
+    column: $table.fierroPuesto,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get fotoPath =>
       $composableBuilder(column: $table.fotoPath, builder: (column) => column);
 
@@ -10095,6 +10746,7 @@ class $$AnimalesTableTableManager
                 Value<String?> padreTexto = const Value.absent(),
                 Value<String?> loteInicialId = const Value.absent(),
                 Value<bool?> tieneSena = const Value.absent(),
+                Value<bool?> fierroPuesto = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
                 Value<String> origen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10120,6 +10772,7 @@ class $$AnimalesTableTableManager
                 padreTexto: padreTexto,
                 loteInicialId: loteInicialId,
                 tieneSena: tieneSena,
+                fierroPuesto: fierroPuesto,
                 fotoPath: fotoPath,
                 origen: origen,
                 rowid: rowid,
@@ -10147,6 +10800,7 @@ class $$AnimalesTableTableManager
                 Value<String?> padreTexto = const Value.absent(),
                 Value<String?> loteInicialId = const Value.absent(),
                 Value<bool?> tieneSena = const Value.absent(),
+                Value<bool?> fierroPuesto = const Value.absent(),
                 Value<String?> fotoPath = const Value.absent(),
                 required String origen,
                 Value<int> rowid = const Value.absent(),
@@ -10172,6 +10826,7 @@ class $$AnimalesTableTableManager
                 padreTexto: padreTexto,
                 loteInicialId: loteInicialId,
                 tieneSena: tieneSena,
+                fierroPuesto: fierroPuesto,
                 fotoPath: fotoPath,
                 origen: origen,
                 rowid: rowid,
@@ -11816,6 +12471,272 @@ typedef $$FotosLocalesTableProcessedTableManager =
       FotoLocal,
       PrefetchHooks Function()
     >;
+typedef $$FotosAnimalTableCreateCompanionBuilder =
+    FotosAnimalCompanion Function({
+      required String id,
+      required String fincaId,
+      required String animalId,
+      required String ruta,
+      required String fecha,
+      required String creadoPor,
+      required DateTime creadoEn,
+      Value<int?> seq,
+      Value<int> rowid,
+    });
+typedef $$FotosAnimalTableUpdateCompanionBuilder =
+    FotosAnimalCompanion Function({
+      Value<String> id,
+      Value<String> fincaId,
+      Value<String> animalId,
+      Value<String> ruta,
+      Value<String> fecha,
+      Value<String> creadoPor,
+      Value<DateTime> creadoEn,
+      Value<int?> seq,
+      Value<int> rowid,
+    });
+
+class $$FotosAnimalTableFilterComposer
+    extends Composer<_$BaseLocal, $FotosAnimalTable> {
+  $$FotosAnimalTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fincaId => $composableBuilder(
+    column: $table.fincaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get animalId => $composableBuilder(
+    column: $table.animalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get creadoPor => $composableBuilder(
+    column: $table.creadoPor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FotosAnimalTableOrderingComposer
+    extends Composer<_$BaseLocal, $FotosAnimalTable> {
+  $$FotosAnimalTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fincaId => $composableBuilder(
+    column: $table.fincaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get animalId => $composableBuilder(
+    column: $table.animalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruta => $composableBuilder(
+    column: $table.ruta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get creadoPor => $composableBuilder(
+    column: $table.creadoPor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FotosAnimalTableAnnotationComposer
+    extends Composer<_$BaseLocal, $FotosAnimalTable> {
+  $$FotosAnimalTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fincaId =>
+      $composableBuilder(column: $table.fincaId, builder: (column) => column);
+
+  GeneratedColumn<String> get animalId =>
+      $composableBuilder(column: $table.animalId, builder: (column) => column);
+
+  GeneratedColumn<String> get ruta =>
+      $composableBuilder(column: $table.ruta, builder: (column) => column);
+
+  GeneratedColumn<String> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<String> get creadoPor =>
+      $composableBuilder(column: $table.creadoPor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+}
+
+class $$FotosAnimalTableTableManager
+    extends
+        RootTableManager<
+          _$BaseLocal,
+          $FotosAnimalTable,
+          FotoAnimalGuardada,
+          $$FotosAnimalTableFilterComposer,
+          $$FotosAnimalTableOrderingComposer,
+          $$FotosAnimalTableAnnotationComposer,
+          $$FotosAnimalTableCreateCompanionBuilder,
+          $$FotosAnimalTableUpdateCompanionBuilder,
+          (
+            FotoAnimalGuardada,
+            BaseReferences<_$BaseLocal, $FotosAnimalTable, FotoAnimalGuardada>,
+          ),
+          FotoAnimalGuardada,
+          PrefetchHooks Function()
+        > {
+  $$FotosAnimalTableTableManager(_$BaseLocal db, $FotosAnimalTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FotosAnimalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FotosAnimalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FotosAnimalTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> fincaId = const Value.absent(),
+                Value<String> animalId = const Value.absent(),
+                Value<String> ruta = const Value.absent(),
+                Value<String> fecha = const Value.absent(),
+                Value<String> creadoPor = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<int?> seq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FotosAnimalCompanion(
+                id: id,
+                fincaId: fincaId,
+                animalId: animalId,
+                ruta: ruta,
+                fecha: fecha,
+                creadoPor: creadoPor,
+                creadoEn: creadoEn,
+                seq: seq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String fincaId,
+                required String animalId,
+                required String ruta,
+                required String fecha,
+                required String creadoPor,
+                required DateTime creadoEn,
+                Value<int?> seq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FotosAnimalCompanion.insert(
+                id: id,
+                fincaId: fincaId,
+                animalId: animalId,
+                ruta: ruta,
+                fecha: fecha,
+                creadoPor: creadoPor,
+                creadoEn: creadoEn,
+                seq: seq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FotosAnimalTable, FotoAnimalGuardada>(table),
+                  BaseReferences<
+                    _$BaseLocal,
+                    $FotosAnimalTable,
+                    FotoAnimalGuardada
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FotosAnimalTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseLocal,
+      $FotosAnimalTable,
+      FotoAnimalGuardada,
+      $$FotosAnimalTableFilterComposer,
+      $$FotosAnimalTableOrderingComposer,
+      $$FotosAnimalTableAnnotationComposer,
+      $$FotosAnimalTableCreateCompanionBuilder,
+      $$FotosAnimalTableUpdateCompanionBuilder,
+      (
+        FotoAnimalGuardada,
+        BaseReferences<_$BaseLocal, $FotosAnimalTable, FotoAnimalGuardada>,
+      ),
+      FotoAnimalGuardada,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncEstadoTableCreateCompanionBuilder = SyncEstadoCompanion Function({
   required String tabla,
   Value<int> ultimoSeq,
@@ -12212,6 +13133,8 @@ class $BaseLocalManager {
       $$FotosPorSubirTableTableManager(_db, _db.fotosPorSubir);
   $$FotosLocalesTableTableManager get fotosLocales =>
       $$FotosLocalesTableTableManager(_db, _db.fotosLocales);
+  $$FotosAnimalTableTableManager get fotosAnimal =>
+      $$FotosAnimalTableTableManager(_db, _db.fotosAnimal);
   $$SyncEstadoTableTableManager get syncEstado =>
       $$SyncEstadoTableTableManager(_db, _db.syncEstado);
   $$YoTableTableManager get yo => $$YoTableTableManager(_db, _db.yo);

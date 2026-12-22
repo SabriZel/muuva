@@ -30,6 +30,10 @@ enum TipoAviso {
 
   /// Abre la lista con "Apareció".
   noAparecen,
+
+  /// Destetados que todavía no tienen puesto el fierro de su dueño: abre la
+  /// lista de esos animales para ponerles la identificación.
+  sinFierro,
 }
 
 /// Qué tan urgente es: lo atrasado primero, después lo de hoy, después lo de
@@ -69,11 +73,14 @@ const diasPartoAtrasado = 15;
 
 /// Calcula los avisos de [rebano] (ya calculado en [hoy]). Solo cuentan los
 /// animales en la finca, salvo el aviso de los que no aparecen.
+///
+/// [marcasSinFierro]: dueños sin fierro propio (sus animales no se marcan).
 List<Aviso> avisosDeHoy(
   List<AnimalCalculado> rebano,
   DateTime hoy,
-  ReglasFinca reglas,
-) {
+  ReglasFinca reglas, {
+  Set<String> marcasSinFierro = const {},
+}) {
   final hoyDia = soloDia(hoy);
   final enFinca = rebano.where((a) => a.enFinca.estado.esta).toList();
   final avisos = <Aviso>[];
@@ -138,6 +145,10 @@ List<Aviso> avisosDeHoy(
     ),
   );
   sinFecha(
+    TipoAviso.sinFierro,
+    enFinca.where((a) => destetadoSinFierro(a, reglas, marcasSinFierro)),
+  );
+  sinFecha(
     TipoAviso.noAparecen,
     rebano.where((a) => a.enFinca.estado == EstadoEnFinca.noAparece),
   );
@@ -158,6 +169,19 @@ bool _paraDestetar(AnimalCalculado a, ReglasFinca reglas) =>
     (a.categoria == Categoria.torete || a.categoria == Categoria.vaquilla) &&
     !tiene(a.vigentes, TipoEvento.destete) &&
     cumplioMeses(a.animal, reglas.edadDesteteMeses, a.hoy, reglas);
+
+/// Ya destetado (tiene `destete` o cumplió la edad de destete), con
+/// "Fierro puesto: No" y un dueño que tiene fierro. Los de "no sé" no
+/// cuentan.
+bool destetadoSinFierro(
+  AnimalCalculado a,
+  ReglasFinca reglas,
+  Set<String> marcasSinFierro,
+) =>
+    a.animal.fierroPuesto == false &&
+    !marcasSinFierro.contains(a.animal.marcaId) &&
+    (tiene(a.vigentes, TipoEvento.destete) ||
+        cumplioMeses(a.animal, reglas.edadDesteteMeses, a.hoy, reglas));
 
 String _clave(String producto) => producto.trim().toLowerCase();
 

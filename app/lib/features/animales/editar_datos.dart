@@ -22,6 +22,7 @@ abstract final class TextosEditar {
   static const raza = 'Raza';
   static const pistaRaza = 'Ej. Nelore';
   static const sena = '¿Tiene seña en la oreja?';
+  static const fierro = '¿Ya tiene puesto el fierro?';
   static const si = 'Sí';
   static const no = 'No';
   static const noSe = 'No sé';
@@ -92,6 +93,7 @@ class _FormularioEditarState extends ConsumerState<FormularioEditar> {
   late final _arete = TextEditingController(text: widget.animal.arete);
   late final _raza = TextEditingController(text: widget.animal.raza);
   late bool? _sena = widget.animal.tieneSena;
+  late bool? _fierro = widget.animal.fierroPuesto;
   var _guardando = false;
   String? _error;
   String? _errorNumero;
@@ -152,6 +154,7 @@ class _FormularioEditarState extends ConsumerState<FormularioEditar> {
               arete: _arete.text,
               raza: _raza.text,
               tieneSena: _sena,
+              fierroPuesto: _fierro,
             ),
           );
       navegador.pop(true);
@@ -233,6 +236,24 @@ class _FormularioEditarState extends ConsumerState<FormularioEditar> {
                   texto: texto,
                   activo: _sena == valor,
                   onTap: () => setState(() => _sena = valor),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(TextosEditar.fierro, style: MuuvaTexto.etiqueta),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (valor, texto) in const [
+                (true, TextosEditar.si),
+                (false, TextosEditar.no),
+                (null, TextosEditar.noSe),
+              ])
+                ChipMuuva(
+                  texto: texto,
+                  activo: _fierro == valor,
+                  onTap: () => setState(() => _fierro = valor),
                 ),
             ],
           ),

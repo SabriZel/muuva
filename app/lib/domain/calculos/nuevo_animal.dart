@@ -305,6 +305,8 @@ RevisionNuevo revisarNuevo(
       padreTexto: b.padre == null ? texto(b.padreTexto) : null,
       loteInicialId: b.loteId,
       tieneSena: b.tieneSena,
+      // A los terneros no se los marca con fierro: solo llevan arete.
+      fierroPuesto: esCria ? false : null,
       origen: esCria && madre != null
           ? OrigenAnimal.nacido
           : OrigenAnimal.cargado,

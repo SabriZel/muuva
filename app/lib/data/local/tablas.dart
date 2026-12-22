@@ -80,6 +80,7 @@ class Marcas extends Table with _Control {
   TextColumn get duenoNombre => text()();
   TextColumn get duenoUsuarioId => text().nullable()();
   TextColumn get fotoPath => text().nullable()();
+  BoolColumn get conFierro => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -123,6 +124,7 @@ class Animales extends Table with _Control {
   TextColumn get padreTexto => text().nullable()();
   TextColumn get loteInicialId => text().nullable()();
   BoolColumn get tieneSena => boolean().nullable()();
+  BoolColumn get fierroPuesto => boolean().nullable()();
   TextColumn get fotoPath => text().nullable()();
   TextColumn get origen => text()();
 
@@ -208,6 +210,28 @@ class ColaPorSubir extends Table {
   IntColumn get intentos => integer().withDefault(const Constant(0))();
   TextColumn get ultimoError => text().nullable()();
   DateTimeColumn get creadoEn => dateTime()();
+}
+
+/// Las fotos de un animal (puede tener varias con el tiempo). La más nueva
+/// queda además en `animales.foto_path`. No se editan ni se borran.
+@DataClassName('FotoAnimalGuardada')
+@TableIndex(name: 'fotos_animal_animal', columns: {#animalId})
+class FotosAnimal extends Table {
+  TextColumn get id => text()();
+  TextColumn get fincaId => text()();
+  TextColumn get animalId => text()();
+
+  /// Ruta en el bucket `fotos`: `finca_id/animal_id/uuid.jpg`.
+  TextColumn get ruta => text()();
+
+  /// Día en que se sacó: `2026-11-03`.
+  TextColumn get fecha => text()();
+  TextColumn get creadoPor => text()();
+  DateTimeColumn get creadoEn => dateTime()();
+  IntColumn get seq => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 /// Las fotos guardadas en el celular (comprimidas), por su ruta del

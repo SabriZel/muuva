@@ -88,13 +88,13 @@ void main() {
     );
   });
 
-  test('parto sin preñez registrada: recién parida', () {
+  test('parto sin prenez registrada: recién parida', () {
     final s = rep(vaca, [ev(const DatosParto(), dia(2026, 12, 1))]);
     expect(s.estado, EstadoReproductivo.recienParida);
     expect(s.ultimoParto, dia(2026, 12, 1));
   });
 
-  test('una preñez de antes del parto ya no cuenta', () {
+  test('una prenez de antes del parto ya no cuenta', () {
     expect(
       rep(vaca, [
         ev(prenada(meses: 3), dia(2026, 4, 1)),
@@ -110,7 +110,7 @@ void main() {
     expect(s.ultimoParto, dia(2026, 9, 20));
   });
 
-  test('vaca con parto hace más de 4 meses y sin preñez: vacía', () {
+  test('vaca con parto hace más de 4 meses y sin prenez: vacía', () {
     final s = rep(vaca, [ev(const DatosParto(), dia(2026, 7, 1))]);
     expect(s.estado, EstadoReproductivo.vacia);
     expect(s.desde, dia(2026, 7, 1));
@@ -186,6 +186,45 @@ void main() {
       expect(
         revisar(animal(registro: Categoria.ternera, nace: dia(2026, 8, 1)), []),
         isFalse,
+      );
+    });
+  });
+
+  group('servida y malparida', () {
+    test('servicio sin tacto después: servida', () {
+      final s = rep(vaca, [
+        ev(const DatosServicio(forma: FormaServicio.iatf), dia(2026, 12, 18)),
+      ]);
+      expect(s.estado, EstadoReproductivo.servida);
+      expect(s.desde, dia(2026, 12, 18));
+    });
+
+    test('un tacto después del servicio manda', () {
+      final s = rep(vaca, [
+        ev(const DatosServicio(), dia(2026, 8, 1)),
+        ev(vacia, dia(2026, 10, 1)),
+      ]);
+      expect(s.estado, EstadoReproductivo.vacia);
+    });
+
+    test('un servicio de hace más de una gestación ya no es servida', () {
+      final s = rep(vaca, [ev(const DatosServicio(), dia(2025, 1, 10))]);
+      expect(s.estado, isNot(EstadoReproductivo.servida));
+    });
+
+    test('malparió: vacía desde el aborto; un servicio después, servida', () {
+      final aborto = ev(const DatosAborto(), dia(2026, 10, 13));
+      final prenez = ev(prenada(), dia(2026, 8, 1));
+      final s = rep(vaca, [prenez, aborto]);
+      expect(s.estado, EstadoReproductivo.vacia);
+      expect(s.desde, dia(2026, 10, 13));
+      expect(
+        rep(vaca, [
+          prenez,
+          aborto,
+          ev(const DatosServicio(), dia(2026, 12, 1)),
+        ]).estado,
+        EstadoReproductivo.servida,
       );
     });
   });

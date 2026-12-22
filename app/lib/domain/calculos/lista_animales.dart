@@ -99,6 +99,10 @@ PildoraEstado? pildoraDe(AnimalCalculado a) {
           'Con cría al pie',
           TonoEstado.gris,
         ),
+        EstadoReproductivo.servida => const PildoraEstado(
+          'Servida',
+          TonoEstado.gris,
+        ),
         EstadoReproductivo.sinDatos => null,
       };
     case Categoria.ternero || Categoria.ternera:
@@ -170,6 +174,12 @@ PildoraEstado? estadoGrande(AnimalCalculado a, {Animal? madre}) {
         d == null
             ? 'Con cría al pie'
             : 'Con cría al pie · parió ${haceCuanto(d, a.hoy)}',
+        TonoEstado.gris,
+      );
+    case EstadoReproductivo.servida:
+      final d = r.desde;
+      return PildoraEstado(
+        d == null ? 'Servida' : 'Servida ${haceCuanto(d, a.hoy)}',
         TonoEstado.gris,
       );
     case EstadoReproductivo.sinDatos:
