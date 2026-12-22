@@ -69,6 +69,7 @@ Map<String, Object?> _copia() {
         'sexo': 'H',
         'dueno': 'ROSA',
         'arete': '0',
+        'marca': 'SI',
         'serie': 'Hato',
         'repro': 'Servida',
       }),
@@ -118,11 +119,21 @@ Map<String, Object?> _copia() {
         'estadoF': '2026-10-15',
         'estadoNota': 'Enfermedad – Diarrea',
       }),
+      animal('v6', {
+        'cat': 'TORO',
+        'sexo': 'M',
+        'dueno': 'TOMAS',
+        'arete': '6',
+        'marca': 'SI',
+        'serie': 'Lote B',
+        'edadAprox': '>36',
+      }),
       animal('tor', {
         'cat': 'TORILLO',
         'sexo': 'M',
         'dueno': 'DOCTORA',
         'arete': '7',
+        'marca': 'SI',
         'serie': 'Hato',
         'estado': 'vendido',
         'estadoF': '2026-11-08',
@@ -263,6 +274,18 @@ void main() {
     },
   );
 
+  test('el fierro viene apagado si el dueño no tiene animales marcados', () {
+    // DOCTORA tiene un solo animal grande con "Marca: SI": no alcanza.
+    expect(minimoConFierro, 2);
+    final doctora = t.duenos.singleWhere((d) => d.nombre == 'Doctora');
+    expect(doctora.conFierro, isFalse);
+    // ROSA (2 con SI y 1 con NO) y TOMAS (2 con SI) sí tienen fierro.
+    expect(t.duenos.where((d) => d.conFierro).map((d) => d.nombre), [
+      'Rosa',
+      'Tomas',
+    ]);
+  });
+
   test('lotes desde la serie y destete de la finca', () {
     expect(t.plan.lotes.map((l) => l.nombre), ['Hato', 'Lote B', 'Terneros']);
     expect(t.plan.edadDesteteMeses, 6);
@@ -297,7 +320,7 @@ void main() {
   });
 
   test('identificación repetida queda afuera; la "0" se avisa', () {
-    expect(t.plan.animales, hasLength(10));
+    expect(t.plan.animales, hasLength(11));
     final repetido = revisiones(TipoRevision.repetido).single;
     expect(repetido.gravedad, Gravedad.rojo);
     expect(repetido.clave, 'v5');
@@ -348,7 +371,17 @@ void main() {
   test('preñez del diagnóstico y del inventario (no tras un parto)', () {
     expect(eventosDe(porNombre('T 5'), TipoEvento.prenez), hasLength(1));
     final v4 = eventosDe(porNombre('R 0'), TipoEvento.prenez).single;
-    expect((v4.datos as DatosPrenez).reviso, 'Inventario');
+    expect((v4.datos as DatosPrenez).reviso, isNull);
+    // Lo que ya está en su lugar (fierro, preñez) no se repite en notas.
+    final notas = [
+      for (final e in t.plan.eventos)
+        if (e.datos case DatosNota(:final texto)) texto,
+    ];
+    expect(notas.where((n) => n.contains('Fierro:')), isEmpty);
+    expect(
+      notas.where((n) => n.contains('Ternero al pie: Preñada')),
+      hasLength(1), // la de R 11, que no entró como preñez
+    );
     expect(eventosDe(porNombre('R 11'), TipoEvento.prenez), isEmpty);
     expect(
       revisiones(TipoRevision.otro).map((r) => r.texto),

@@ -136,6 +136,10 @@ const mesesPorRango = {'<12': 6, '13-24': 18, '25-36': 30, '>36': 48};
 /// queda solo en la nota.
 const diasSinTactoTrasParto = 45;
 
+/// Animales grandes con "Marca: SI" que hacen falta para suponer que un
+/// dueño de Toborochi tiene fierro propio.
+const minimoConFierro = 2;
+
 /// Notas que solo dicen de dónde vino el dato: no se cargan.
 final _soloProcedencia = RegExp(
   r'^(del )?(inventario|hoja de papel|planilla.*)$',
@@ -304,22 +308,33 @@ class _Traductor {
         ?texto(d)?.toUpperCase(),
     ];
     final cuantos = <String, int>{};
-    final conFierroVisto = <String>{};
+    // Animales grandes de cada dueño con "Marca: SI" y con "Marca: NO".
+    final marcadosSi = <String, int>{};
+    final marcadosNo = <String, int>{};
     for (final a in animales) {
       final d = a['dueno']?.toUpperCase();
       if (d == null) continue;
       if (!orden.contains(d)) orden.add(d);
       cuantos[d] = (cuantos[d] ?? 0) + 1;
-      if (a['marca']?.toUpperCase() == 'SI' && a['cat'] != 'TERNERO') {
-        conFierroVisto.add(d);
-      }
+      if (a['cat'] == 'TERNERO') continue;
+      final marca = a['marca']?.toUpperCase();
+      if (marca == 'SI') marcadosSi[d] = (marcadosSi[d] ?? 0) + 1;
+      if (marca == 'NO') marcadosNo[d] = (marcadosNo[d] ?? 0) + 1;
     }
+    // Toborochi no dice qué dueños tienen fierro propio. Se supone que lo
+    // tiene si al menos [minimoConFierro] animales grandes suyos dicen
+    // "Marca: SI" y son más de la mitad; si no, entra sin fierro (un animal
+    // suelto marcado puede ser un error o un fierro ajeno).
+    bool tieneFierro(String d) {
+      final si = marcadosSi[d] ?? 0;
+      return si >= minimoConFierro && si > (marcadosNo[d] ?? 0);
+    }
+
     final usadas = <String>{};
     for (final clave in orden) {
       if (!cuantos.containsKey(clave)) continue;
       final nombre = nombrePropio(clave);
-      final conFierro =
-          ajustes.conFierro[clave] ?? conFierroVisto.contains(clave);
+      final conFierro = ajustes.conFierro[clave] ?? tieneFierro(clave);
       var sigla = ajustes.siglas[clave]?.trim().toUpperCase();
       if (sigla == null || sigla.isEmpty) {
         sigla = _siglaSugerida(nombre, conFierro: conFierro);
@@ -669,9 +684,17 @@ class _Traductor {
         case 'aborto':
           agregar(DatosAborto(nota: e['nota']));
         case 'nota':
+          // Lo que Muuva ya guarda en su lugar no se repite en la nota:
+          // "Fierro: SI/NO" está en Fierro puesto y "Ternero al pie:
+          // Preñada" entra como preñez (o como nota, si no se puede).
+          final marcada = e['marcada'];
+          final prenada = _resultado(e['tieneT']) == ResultadoPrenez.prenada;
           final partes = [
-            if (e['marcada'] case final m?) 'Fierro: $m',
-            if (e['tieneT'] case final t?) 'Ternero al pie: $t',
+            if (marcada != null &&
+                normalizar(marcada).startsWith('si') &&
+                normalizar(marcada).contains('hoy'))
+              'Se le puso el fierro',
+            if (e['tieneT'] case final t? when !prenada) 'Ternero al pie: $t',
             if (e['edadT'] case final t?) 'Edad del ternero: $t',
             ?e['obs'],
             ?e['nota'],
@@ -679,9 +702,7 @@ class _Traductor {
           if (partes.isNotEmpty) {
             agregar(DatosNota(texto: 'Inventario · ${partes.join(' · ')}'));
           }
-          if (_resultado(e['tieneT']) == ResultadoPrenez.prenada) {
-            _prenecesDelInventario.add((id, fecha));
-          }
+          if (prenada) _prenecesDelInventario.add((id, fecha));
         default:
           final tipo = e['t'] ?? 'sin tipo';
           ignorados[tipo] = (ignorados[tipo] ?? 0) + 1;
@@ -727,9 +748,19 @@ class _Traductor {
                 '${nombres[id]}: el inventario del ${fechaCorta(fecha)} dice '
                 '"Preñada", pero había parido hacía menos de '
                 '$diasSinTactoTrasParto días. No se cargó como preñez '
-                '(queda en la nota).',
+                '(queda en una nota).',
             animalId: id,
             clave: _filaDe[id]?.id,
+          ),
+        );
+        eventosPlan.add(
+          EventoACargar(
+            id: nuevoId(),
+            animalId: id,
+            fecha: fecha,
+            datos: const DatosNota(
+              texto: 'Inventario · Ternero al pie: Preñada',
+            ),
           ),
         );
         continue;
@@ -739,10 +770,7 @@ class _Traductor {
           id: nuevoId(),
           animalId: id,
           fecha: fecha,
-          datos: const DatosPrenez(
-            resultado: ResultadoPrenez.prenada,
-            reviso: 'Inventario',
-          ),
+          datos: const DatosPrenez(resultado: ResultadoPrenez.prenada),
         ),
       );
     }
@@ -785,7 +813,9 @@ class _Traductor {
     if (p.contains('ecograf')) {
       final resultado = _resultado(e['res']);
       if (resultado != null) {
-        agregar(DatosPrenez(resultado: resultado, reviso: 'Ecografía'));
+        // "Revisó" es para la persona: la ecografía queda en una nota.
+        agregar(DatosPrenez(resultado: resultado));
+        agregar(DatosNota(texto: ['Ecografía', ?e['nota']].join(' · ')));
         cambio =
             'preñez (${resultado == ResultadoPrenez.prenada ? 'preñada' : 'vacía'})';
       } else {

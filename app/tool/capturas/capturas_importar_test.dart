@@ -119,15 +119,11 @@ void main() {
         );
         await s.tocar('Una copia de Toborochi');
         await s.foto('5-previa-toborochi-$nombre', alto: 2600);
-        // Los dos últimos dueños de la copia no tienen fierro propio (ver
-        // 08-finca.md).
+        // Los dueños sin fierro propio ya vienen con el interruptor
+        // apagado (ver 08-finca.md): no se toca nada.
         final interruptores = find.byType(Switch);
-        for (final i in [3, 4]) {
-          await tester.ensureVisible(interruptores.at(i));
-          await tester.pumpAndSettle();
-          await tester.tap(interruptores.at(i));
-          await tester.pumpAndSettle();
-        }
+        await tester.ensureVisible(interruptores.last);
+        await tester.pumpAndSettle();
         await s.foto('6-duenos-toborochi-$nombre', alto: 2600);
         await s.tocar(RegExp(r'^Cargar \d+ animales$'));
         await s.foto('7-cargando-toborochi-$nombre');

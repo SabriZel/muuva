@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:muuva/data/carga/leer_archivos.dart';
+import 'package:muuva/data/carga/leer_xlsx.dart';
 import 'package:muuva/data/fotos/comprimir_foto.dart';
 import 'package:muuva/data/local/base_local.dart';
 import 'package:muuva/data/repositorios/carga_repositorio.dart';
@@ -45,6 +46,68 @@ RevisionPlanilla _revisar(
 }
 
 void main() {
+  group('lector de .xlsx', () {
+    test('varias hojas, celdas vacías, fechas, decimales y texto en celda', () {
+      final hojas = leerXlsx(_fixture('planilla_varias_hojas.xlsx'));
+      expect(hojas.keys, ['Ganado', 'Lotes']);
+      final ganado = hojas['Ganado']!;
+      // El título de arriba y la fila vacía se leen tal cual.
+      expect(ganado[0].first, 'Animales de la finca (inventado)');
+      expect(ganado[1].every((c) => c == null), isTrue);
+      expect(ganado[2], [
+        'N°',
+        'Dueño',
+        null,
+        'Nacimiento',
+        'Peso',
+        'Pesado el',
+        'Notas',
+      ]);
+      // Fechas con formatos distintos salen como día, sin hora.
+      expect(ganado[3], [
+        12,
+        'AB',
+        null,
+        DateTime.utc(2024, 3, 15),
+        412.5,
+        DateTime.utc(2026, 11, 2),
+        'Mansa',
+      ]);
+      // Celda vacía en el medio y texto escrito dentro de la celda
+      // (sin espacios de más).
+      expect(ganado[4][0], 7);
+      expect(ganado[4][3], isNull);
+      expect(ganado[4][5], DateTime.utc(2026, 11, 2));
+      expect(ganado[4][6], 'Brava');
+      expect(hojas['Lotes'], [
+        ['Lote', 'Hectáreas'],
+        ['Potrero del río', 12],
+      ]);
+    });
+
+    test('las columnas se encuentran aunque haya un título arriba', () {
+      final hoja = leerPlanilla(
+        _fixture('planilla_varias_hojas.xlsx'),
+        'planilla_varias_hojas.xlsx',
+      ).values.first;
+      final t = filaDeTitulos(hoja);
+      expect(t, 2);
+      final columnas = adivinarColumnas(hoja[t], hoja.sublist(t + 1));
+      expect(columnas[0], CampoPlanilla.numero);
+      expect(columnas[1], CampoPlanilla.sigla);
+      expect(columnas[3], CampoPlanilla.nacimiento);
+      expect(columnas[4], CampoPlanilla.peso);
+      expect(columnas[5], CampoPlanilla.fechaPeso);
+    });
+
+    test('lo que no es un .xlsx se avisa', () {
+      expect(
+        () => leerXlsx(Uint8List.fromList(utf8.encode('hola'))),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('planillas', () {
     test('limpia: entra todo, con madres, pesos y preñez', () {
       final r = _revisar('planilla_limpia.xlsx');

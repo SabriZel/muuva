@@ -28,7 +28,7 @@ La finca ya tiene datos en Excel.
 | Seña | seña, sena, señal, oreja | No |
 | Fierro puesto | fierro puesto, marcado, con fierro (y una columna "marca" que solo dice sí/no) | No |
 | Peso | peso, ultimo peso, kg, kilos | No (se guarda como pesaje con la fecha del peso o la de carga) |
-| Fecha del peso | fecha del peso | No |
+| Fecha del peso | fecha del peso, fecha de pesaje, pesado el | No |
 | Estado reproductivo | preñada, estado, tacto | No (se guarda como evento `prenez`) |
 
 4. **Vista previa:** tabla con todas las filas y una columna "Revisar" con lo que encontró:
@@ -68,7 +68,7 @@ La copia de Toborochi es un `.zip` con `datos.json` (filas `{c, i, d}`: colecci�
 | Toborochi | Muuva |
 |---|---|
 | `dueno` (nombre) | Una **marca** por dueño. Sigla: la inicial; si el dueño no tiene fierro propio, dos letras ("Doctor" → DR). Se cambia en la vista previa, y después en Ajustes. Si la sigla ya es una marca de la finca, se usa esa. |
-| (dueño sin fierro) | `marcas.con_fierro = false`. Toborochi no lo dice: se propone "con fierro" si algún adulto suyo dice "Marca: SI" y se corrige en la vista previa con el interruptor "Tiene fierro". |
+| (dueño sin fierro) | `marcas.con_fierro = false`. Toborochi no lo dice: el interruptor "Tiene fierro" viene **encendido solo si al menos 2 animales grandes del dueño dicen "Marca: SI" y son más de la mitad** de los suyos con ese dato; si no, viene apagado (un animal suelto marcado puede ser un error o un fierro ajeno). Se puede cambiar en la vista previa. |
 | `serie` | **Lote** (si ya hay uno con ese nombre, se usa). |
 | `cat` | VACA → vaca · TAMBERA → vaquilla · TORILLO → torete · TORO → toro · NOVILLO → novillo · TERNERO → ternero o ternera según el sexo. Si el sexo no va con la categoría, manda la categoría (🟠). |
 | `arete` de un adulto | **Identificación de fierro** (sigla + número único). Repetida → 🔴; "0" → 🟠 para corregirla en la vista previa. |
@@ -94,13 +94,13 @@ La copia de Toborochi es un `.zip` con `datos.json` (filas `{c, i, d}`: colecci�
 | `parto` (`cria`, `sexo`, `vivo`) | `parto` con `cria_id` y `nacio_vivo`. |
 | (ternero con madre y nacimiento, sin parto) | Se anota el **parto** de la madre en la fecha de nacimiento. Si la madre tiene un parto sin cría a 15 días o menos, la cría se une a ese (no se duplica). |
 | `diagnostico` (Preñada / Vacía) | `prenez`. |
-| nota de inventario con "Preñada" en la columna del ternero | `prenez` preñada (revisó: Inventario), salvo que ese día ya haya diagnóstico o que haya parido hace 45 días o menos (🟠, queda en la nota). |
+| nota de inventario con "Preñada" en la columna del ternero | `prenez` preñada (sin "revisó": ese campo es para la persona), salvo que ese día ya haya diagnóstico o que haya parido hace 45 días o menos (🟠, queda como nota "Inventario · Ternero al pie: Preñada"). |
 | `servicio` y `insem` | `servicio`: inseminación → IATF con la pajuela; monta → toro. La inseminación repetida (mismo animal y día) no se duplica. |
-| `vacuna` | `vacuna` solo si el producto es una vacuna de verdad (aftosa, rabia, carbunclo, brucelosis…). **Ecografía** → `prenez` si dice el resultado, si no nota. Otros (infección, empachera…) → `tratamiento` con ese problema. Cada cambio → 🟠. |
+| `vacuna` | `vacuna` solo si el producto es una vacuna de verdad (aftosa, rabia, carbunclo, brucelosis…). **Ecografía** → `prenez` si dice el resultado (más una nota "Ecografía", porque "revisó" es para la persona); si no, nota. Otros (infección, empachera…) → `tratamiento` con ese problema. Cada cambio → 🟠. |
 | `desparasitacion` | `tratamiento` con problema "Parásitos", producto, dosis y `dias_retiro`. |
 | `tratamiento` | `tratamiento`; su nota es el problema. |
 | `aborto` | `aborto` ("Malparió"). |
-| `nota` de inventario (`marcada`, `tieneT`, `edadT`, `obs`) | `nota` "Inventario · Fierro: … · Ternero al pie: … · …". |
+| `nota` de inventario (`marcada`, `tieneT`, `edadT`, `obs`) | `nota` "Inventario · Ternero al pie: … · Edad del ternero: … · …". No repite lo que Muuva ya guarda en su lugar: "Fierro: SI/NO" está en Fierro puesto (solo queda "Se le puso el fierro" cuando dice "(hoy)") y "Preñada" entra como preñez. |
 
 ### Plata
 

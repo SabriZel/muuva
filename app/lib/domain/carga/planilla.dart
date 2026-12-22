@@ -55,7 +55,13 @@ enum CampoPlanilla {
     'con fierro',
   ]),
   peso('Peso', ['peso', 'ultimo peso', 'kg', 'kilos']),
-  fechaPeso('Fecha del peso', ['fecha del peso', 'fecha peso']),
+  fechaPeso('Fecha del peso', [
+    'fecha del peso',
+    'fecha peso',
+    'fecha de pesaje',
+    'fecha pesaje',
+    'pesado el',
+  ]),
   reproductivo('Estado reproductivo', [
     'estado reproductivo',
     'reproduccion',
