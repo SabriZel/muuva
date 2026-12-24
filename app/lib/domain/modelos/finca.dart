@@ -1,3 +1,5 @@
+import 'animal.dart';
+
 /// Tamaño aproximado que se elige en la Bienvenida.
 enum TamanoFinca {
   hasta100('hasta_100'),
@@ -27,6 +29,7 @@ class Finca {
     this.tamanoAprox,
     this.edadDesteteMeses = 8,
     this.edadAdultoMeses = 24,
+    this.nombresCategorias = const {},
   });
 
   final String id;
@@ -39,6 +42,26 @@ class Finca {
 
   /// ⚙ Edad adulta: vaquilla para revisar, torete para decidir.
   final int edadAdultoMeses;
+
+  /// Cómo llama esta finca a algunas categorías ("Vaquillona"). Solo
+  /// cambia lo que se ve: los códigos y las reglas son los de Muuva.
+  final Map<Categoria, String> nombresCategorias;
+
+  /// Una copia con los cambios de Ajustes.
+  Finca con({
+    String? nombre,
+    int? edadDesteteMeses,
+    int? edadAdultoMeses,
+    Map<Categoria, String>? nombresCategorias,
+  }) => Finca(
+    id: id,
+    nombre: nombre ?? this.nombre,
+    ubicacion: ubicacion,
+    tamanoAprox: tamanoAprox,
+    edadDesteteMeses: edadDesteteMeses ?? this.edadDesteteMeses,
+    edadAdultoMeses: edadAdultoMeses ?? this.edadAdultoMeses,
+    nombresCategorias: nombresCategorias ?? this.nombresCategorias,
+  );
 }
 
 /// Los números de las reglas que puede cambiar cada finca (⚙ en

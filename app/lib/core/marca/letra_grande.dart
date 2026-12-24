@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'muuva_medidas.dart';
 
-/// Ajuste "Letra grande". Por ahora vive en memoria; en la Parte 13 se
-/// guarda con los demás ajustes.
+/// Ajuste "Letra grande". Se guarda en el celular (tabla `yo`) y se lee al
+/// abrir la app (ver `ConEstadoDeGuardado`).
 class LetraGrande extends Notifier<bool> {
   @override
   bool build() => false;

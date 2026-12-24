@@ -196,3 +196,15 @@ Solo: nombre de la finca, marcas y dueños (agregar sigla + nombre), **Lotes** (
 - **Archivar** un lote solo si está vacío; si tiene animales, pide moverlos primero. No se borra: deja de aparecer en las listas, y la historia de los animales sigue diciendo por dónde pasaron.
 - Dueño y capataz pueden crear, renombrar y mover; el peón solo ve.
 - Los potreros (campos con hectáreas y rotación) son de la fase 3; en la fase 1 el lote es solo un grupo de animales.
+
+Cómo quedó (Parte 13):
+
+- Se entra por el engranaje de Inicio (celular) o tocando el nombre de la finca en la barra lateral (computadora). Cada fila lleva su ícono de color, como el boceto.
+- **MI FINCA**: nombre (lo cambia el dueño), **Marcas y dueños** (sigla de hasta 4 letras o números, nombre del dueño e interruptor "Tiene fierro"; sigla repetida no), **Lotes y potreros** (como arriba; "Mover a todos" anota un movimiento por animal), **Categorías y edades** (edad de destete y edad adulta con − y +, y "Cómo les dicen en la finca": cada finca puede cambiar el nombre que se ve de cada categoría, por ejemplo Vaquilla → Vaquillona; las reglas no cambian, y el nombre nuevo se ve en Mis animales, la ficha, Anotar, el Excel, Inicio y Resumen) y **Equipo y permisos**.
+- **Equipo**: cada persona con su rol; al tocarla, qué puede hacer y, para el dueño, "Quitar acceso" (nunca a sí mismo ni al último dueño). "Invitar a alguien": correo y rol (Dueño, Capataz, Peón, Veterinario), con lo que puede hacer cada uno. Las invitaciones sin aceptar se pueden retirar. Invitar, retirar y quitar acceso necesitan internet; sin señal lo dice.
+- **PARA LEER MEJOR**: Letra grande (queda guardada en el celular).
+- **DATOS**: **Lo guardado** (antes se abría desde el estado de guardado; ahora vive acá y vuelve a Ajustes), con "Subir fotos solo con wifi" y "Cosas que no se pudieron subir". Cuando el servidor rechaza un animal porque ya había otro con esa marca y número, la tarjeta tiene **Es el mismo** (se unen en uno con toda su historia, y queda una nota) y **Es otro** (pide la identificación nueva y vuelve a subir). Papeles y Excel dicen "Pronto".
+- **AVISOS**: Recordatorios y WhatsApp, "Pronto".
+- **Cerrar sesión**: si queda algo sin subir, avisa y ofrece "Subir primero" o "Salir igual".
+- Dueño y capataz cambian marcas y lotes; el dueño, la finca, las edades, los nombres y el equipo; el peón y el veterinario solo ven.
+- Fuera de la fase 1 (el boceto de Equipo las muestra): tareas, jornales y permisos sueltos por persona.

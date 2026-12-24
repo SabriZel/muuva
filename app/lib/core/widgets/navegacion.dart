@@ -262,11 +262,11 @@ class BarraLateral extends StatelessWidget {
                           const SizedBox(height: 3),
                           Presionable(
                             onTap: alTocarFinca,
-                            etiqueta: '$nombreFinca. Cambiar de finca',
+                            etiqueta: '$nombreFinca. Ajustes de la finca',
                             child: Row(
                               children: [
                                 // Una sola línea; un nombre muy largo se
-                                // acorta con "…" y la flecha queda a la vista.
+                                // acorta con "…". Al tocarlo abre Ajustes.
                                 Flexible(
                                   child: Text(
                                     nombreFinca,
@@ -276,12 +276,6 @@ class BarraLateral extends StatelessWidget {
                                     style: MuuvaTexto.minimo.copyWith(
                                       color: MuuvaColores.primario,
                                     ),
-                                  ),
-                                ),
-                                Text(
-                                  ' ▾',
-                                  style: MuuvaTexto.minimo.copyWith(
-                                    color: MuuvaColores.primario,
                                   ),
                                 ),
                               ],
@@ -471,6 +465,7 @@ class ArmazonMuuva extends StatelessWidget {
               nombreFinca: nombreFinca,
               guardado: guardado,
               alElegir: alElegir,
+              alTocarFinca: deLaApp?.alAbrirAjustes,
               alTocarGuardado: alTocarGuardado,
             ),
             Expanded(child: child),

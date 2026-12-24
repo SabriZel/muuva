@@ -19,7 +19,10 @@ import 'panel_animal.dart';
 
 /// Mis animales: lista en el celular, tabla con panel en la computadora.
 class AnimalesPantalla extends ConsumerStatefulWidget {
-  const AnimalesPantalla({this.filtro, this.aviso, super.key});
+  const AnimalesPantalla({this.filtro, this.aviso, this.loteId, super.key});
+
+  /// Abre con este lote elegido (desde Ajustes → Lotes).
+  final String? loteId;
 
   /// El filtro con que abre (desde un aviso de Inicio: "Por parir").
   final FiltroAnimales? filtro;
@@ -76,6 +79,12 @@ class _AnimalesPantallaState extends ConsumerState<AnimalesPantalla> {
   /// Al abrir desde un aviso de Inicio: su filtro o sus animales.
   void _empezar() {
     if (_empezado) return;
+    final lote = widget.loteId;
+    if (lote != null) {
+      _filtros = FiltrosLista(loteId: lote);
+      _empezado = true;
+      return;
+    }
     final filtro = widget.filtro;
     if (filtro != null) {
       _filtros = FiltrosLista(filtro: filtro);
@@ -1158,7 +1167,7 @@ class _FilaTabla extends StatelessWidget {
         f.nombre,
         estilo: normal.copyWith(fontWeight: FontWeight.w800),
       ),
-      'Tipo': texto(a.categoria.nombre),
+      'Tipo': texto(f.tipo),
       'Edad': texto(a.edad.texto(f.animal.sexo)),
       'Peso': texto(f.peso),
       'Lote': texto(f.lote?.nombre ?? ''),

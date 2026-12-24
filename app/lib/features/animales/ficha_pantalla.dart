@@ -706,21 +706,21 @@ class _LoQueCosto extends StatelessWidget {
 
 // ------------------------------------------------------------ computadora
 
-class _Computadora extends StatelessWidget {
+class _Computadora extends ConsumerWidget {
   const _Computadora({required this.datos, required this.acciones});
 
   final _Datos datos;
   final _Acciones acciones;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final a = datos.calculado;
     final estado = estadoGrande(a, madre: datos.madre);
     final marca = datos.marca;
     final linea = [
       if (datos.identificacion.isNotEmpty) datos.identificacion,
       [
-        a.categoria.nombre,
+        ref.watch(nombresCategoriasProvider).nombre(a.categoria),
         if (datos.animal.raza case final r? when r.isNotEmpty) r,
       ].join(' '),
       a.edad.texto(datos.animal.sexo),

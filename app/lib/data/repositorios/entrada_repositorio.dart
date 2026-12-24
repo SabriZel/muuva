@@ -74,7 +74,14 @@ class EntradaRepositorio {
   }
 
   Future<void> _alEntrar(UsuarioEntrado usuario) async {
-    final yo = await db.leerYo();
+    var yo = await db.leerYo();
+    // Lo guardado en el celular es de otra persona: se borra antes de
+    // bajar lo de quien entró (nadie ve los datos de otro).
+    final deQuien = yo.usuarioId ?? yo.datosDe;
+    if (deQuien != null && deQuien != usuario.id) {
+      await db.borrarDatos();
+      yo = await db.leerYo();
+    }
     final mismaPersona = yo.usuarioId == usuario.id;
 
     // Primero el servidor: así la persona pasa de Entrar directo a su
@@ -119,7 +126,11 @@ class EntradaRepositorio {
         activa = invitadas.where(ids.contains).firstOrNull ?? ids.firstOrNull;
       }
       await db.cambiarYo(
-        YoCompanion(usuarioId: Value(usuario.id), fincaActivaId: Value(activa)),
+        YoCompanion(
+          usuarioId: Value(usuario.id),
+          fincaActivaId: Value(activa),
+          datosDe: Value(usuario.id),
+        ),
       );
     });
   }
@@ -160,12 +171,18 @@ class EntradaRepositorio {
     );
   }
 
-  /// Cierra la sesión en este celular. Lo guardado en el celular se queda
-  /// (borrarlo al cambiar de persona es de la Parte 13).
+  /// Cierra la sesión en este celular. Lo guardado se queda por si vuelve
+  /// la misma persona; si entra otra, se borra (ver [alEntrar]). Lo que no
+  /// subió se pierde en ese caso: la pantalla avisa antes.
   Future<void> salir() async {
     await autenticacion.salir();
+    final yo = await db.leerYo();
     await db.cambiarYo(
-      const YoCompanion(usuarioId: Value(null), fincaActivaId: Value(null)),
+      YoCompanion(
+        usuarioId: const Value(null),
+        fincaActivaId: const Value(null),
+        datosDe: Value(yo.usuarioId ?? yo.datosDe),
+      ),
     );
   }
 }

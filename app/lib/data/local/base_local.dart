@@ -50,7 +50,7 @@ class BaseLocal extends _$BaseLocal {
   );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +65,14 @@ class BaseLocal extends _$BaseLocal {
         await m.createIndex(fotosAnimalAnimal);
         await m.addColumn(animales, animales.fierroPuesto);
         await m.addColumn(marcas, marcas.conFierro);
+      }
+      // 4: lotes con "para qué", nombres de categorías de la finca,
+      // invitaciones retiradas y de quién son los datos (Parte 13).
+      if (desde < 4) {
+        await m.addColumn(lotes, lotes.paraQue);
+        await m.addColumn(fincas, fincas.nombresCategorias);
+        await m.addColumn(invitaciones, invitaciones.anuladaEn);
+        await m.addColumn(yo, yo.datosDe);
       }
     },
   );
@@ -81,6 +89,22 @@ class BaseLocal extends _$BaseLocal {
     );
     return (select(yo)..where((y) => y.id.equals(1))).getSingle();
   }
+
+  /// Borra todo lo guardado (fincas, animales, cola, fotos…) menos este
+  /// celular y sus preferencias. Se usa cuando entra otra persona.
+  Future<void> borrarDatos() => transaction(() async {
+    for (final t in allTables) {
+      if (t == yo) continue;
+      await delete(t).go();
+    }
+    await (update(yo)..where((y) => y.id.equals(1))).write(
+      const YoCompanion(
+        usuarioId: Value(null),
+        fincaActivaId: Value(null),
+        datosDe: Value(null),
+      ),
+    );
+  });
 
   /// Cambia la fila de `yo`.
   Future<void> cambiarYo(YoCompanion cambios) async {

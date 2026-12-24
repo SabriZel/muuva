@@ -89,6 +89,7 @@ class FincasRepositorio extends Repositorio {
     required String fincaId,
     required String sigla,
     required String duenoNombre,
+    bool conFierro = true,
   }) async {
     final (:usuarioId, dispositivoId: _) = await quien();
     final momento = ahora();
@@ -96,8 +97,9 @@ class FincasRepositorio extends Repositorio {
     final marca = Marca(
       id: nuevoId(),
       fincaId: fincaId,
-      sigla: sigla.trim().toUpperCase(),
+      sigla: limpiarSigla(sigla),
       duenoNombre: duenoNombre.trim(),
+      conFierro: conFierro,
     );
     await db.transaction(() async {
       final repetida =
@@ -126,11 +128,17 @@ class FincasRepositorio extends Repositorio {
   Future<Lote> agregarLote({
     required String fincaId,
     required String nombre,
+    ParaQueLote? paraQue,
   }) async {
     final (:usuarioId, dispositivoId: _) = await quien();
     final momento = ahora();
     final control = Control(creadoPor: usuarioId, creadoEn: momento);
-    final lote = Lote(id: nuevoId(), fincaId: fincaId, nombre: nombre.trim());
+    final lote = Lote(
+      id: nuevoId(),
+      fincaId: fincaId,
+      nombre: nombre.trim(),
+      paraQue: paraQue,
+    );
     await db.transaction(() async {
       await db.into(db.lotes).insert(filaDeLote(lote, control));
       await db.encolar(
@@ -142,6 +150,100 @@ class FincasRepositorio extends Repositorio {
       );
     });
     return lote;
+  }
+
+  /// Guarda los cambios de Ajustes en la finca (nombre, edades y nombres de
+  /// categorías) y los deja en la cola.
+  Future<void> cambiarFinca(Finca finca) async {
+    final momento = ahora();
+    await db.transaction(() async {
+      final fila = await (db.select(
+        db.fincas,
+      )..where((f) => f.id.equals(finca.id))).getSingle();
+      final control = Control(
+        creadoPor: fila.creadoPor,
+        creadoEn: fila.creadoEn,
+        actualizadoEn: momento,
+      );
+      await (db.update(db.fincas)..where((f) => f.id.equals(finca.id))).write(
+        filaDeFinca(finca, control),
+      );
+      await db.encolar(
+        tabla: 'fincas',
+        filaId: finca.id,
+        operacion: 'update',
+        payload: fincaParaServidor(finca, control),
+        ahora: momento,
+      );
+    });
+  }
+
+  /// Cambia la sigla, el dueño o "Tiene fierro" de una marca.
+  Future<void> editarMarca(Marca marca) async {
+    final momento = ahora();
+    final limpia = marca.con(
+      sigla: limpiarSigla(marca.sigla),
+      duenoNombre: marca.duenoNombre.trim(),
+    );
+    await db.transaction(() async {
+      final repetida =
+          await (db.select(db.marcas)..where(
+                (m) =>
+                    m.fincaId.equals(limpia.fincaId) &
+                    m.sigla.equals(limpia.sigla) &
+                    m.id.equals(limpia.id).not(),
+              ))
+              .getSingleOrNull();
+      if (repetida != null) {
+        throw NoSePuedeGuardar(
+          'Ya hay una marca ${limpia.sigla} en esta finca.',
+        );
+      }
+      final fila = await (db.select(
+        db.marcas,
+      )..where((m) => m.id.equals(limpia.id))).getSingle();
+      final control = Control(
+        creadoPor: fila.creadoPor,
+        creadoEn: fila.creadoEn,
+        actualizadoEn: momento,
+      );
+      await (db.update(db.marcas)..where((m) => m.id.equals(limpia.id))).write(
+        filaDeMarca(limpia, control),
+      );
+      await db.encolar(
+        tabla: 'marcas',
+        filaId: limpia.id,
+        operacion: 'update',
+        payload: marcaParaServidor(limpia, control),
+        ahora: momento,
+      );
+    });
+  }
+
+  /// Renombra, archiva o cambia para qué es un lote.
+  Future<void> editarLote(Lote lote) async {
+    final momento = ahora();
+    final limpio = lote.con(nombre: lote.nombre.trim());
+    await db.transaction(() async {
+      final fila = await (db.select(
+        db.lotes,
+      )..where((l) => l.id.equals(limpio.id))).getSingle();
+      final control = Control(
+        creadoPor: fila.creadoPor,
+        creadoEn: fila.creadoEn,
+        actualizadoEn: momento,
+      );
+      await (db.update(db.lotes)..where((l) => l.id.equals(limpio.id))).write(
+        filaDeLote(limpio, control),
+      );
+      await db.encolar(
+        tabla: 'lotes',
+        filaId: limpio.id,
+        operacion: 'update',
+        payload: loteParaServidor(limpio, control),
+        ahora: momento,
+      );
+    });
   }
 
   /// Elige la finca con la que se trabaja en este celular.

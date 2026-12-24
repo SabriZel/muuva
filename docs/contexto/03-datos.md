@@ -32,6 +32,7 @@ fincas (
   tamano_aprox text,                 -- 'hasta_100' | '100_200' | 'mas_200'
   edad_destete_meses int not null default 8,
   edad_adulto_meses int not null default 24,   -- vaquilla→revisar, torete→decidir toro o novillo
+  nombres_categorias jsonb not null default '{}', -- cómo les dicen en la finca: {"vaquilla": "Vaquillona"}. Solo cambia lo que se ve; códigos y reglas siguen iguales
   creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint
 )
 
@@ -53,6 +54,7 @@ invitaciones (
   creado_por uuid,
   creado_en timestamptz,
   aceptada_en timestamptz,
+  anulada_en timestamptz,            -- el dueño la retiró: ya no se acepta
   seq bigint
 )
 
@@ -72,7 +74,8 @@ lotes (
   id uuid primary key,
   finca_id uuid references fincas,
   nombre text not null,              -- 'Lote 2', 'Vacas de cría'
-  activo boolean default true,
+  para_que text null,                -- 'cria' | 'recria' | 'engorde' | 'toros' | 'vacas_secas'
+  activo boolean default true,       -- false: archivado (solo si está vacío)
   creado_en timestamptz, creado_por uuid, actualizado_en timestamptz, seq bigint
 )
 
@@ -205,6 +208,7 @@ Grants (el proyecto tiene apagado "Grant API access to new tables automatically"
 
 Además:
 - Un trigger al crear `fincas` inserta al creador en `usuarios_finca` como `dueno`.
+- Un trigger en `usuarios_finca` no deja una finca sin ningún dueño activo (error 23514).
 - Un trigger al crear un usuario en `auth.users` crea su fila en `perfiles`.
 - Triggers en todas las tablas sincronizadas: ponen `seq` y rechazan `creado_por` distinto de `auth.uid()`.
 - Triggers en `eventos`, `eventos_plata` y `cambios` rechazan `update` y `delete`; en las cosas editables ignoran un cambio con `actualizado_en` más viejo que el guardado.
@@ -219,7 +223,9 @@ Las mismas tablas, más:
 cola_por_subir (id, tabla, fila_id, operacion 'insert'|'update', payload json, intentos int, ultimo_error text, creado_en)
 fotos_por_subir (id, ruta_local, ruta_servidor, intentos int, ultimo_error text, creado_en)
 sync_estado (tabla, ultimo_seq)
-yo (usuario_id, finca_activa_id, letra_grande bool, solo_wifi_fotos bool)
+yo (usuario_id, finca_activa_id, letra_grande bool, solo_wifi_fotos bool, datos_de)
 ```
+
+`datos_de` es de quién son los datos guardados en el celular. Al salir se guardan; si después entra **otra** persona, se borran antes de bajar los suyos (así nadie ve la finca de otro en un celular prestado).
 
 Detalle de la sincronización en `06-sin-senal.md`.

@@ -90,18 +90,24 @@ class GuardadoDeLaApp extends InheritedWidget {
     required this.guardado,
     required super.child,
     this.alTocar,
+    this.alAbrirAjustes,
     super.key,
   });
 
   final Guardado guardado;
   final VoidCallback? alTocar;
 
+  /// Abre Ajustes (al tocar el nombre de la finca o el engranaje).
+  final VoidCallback? alAbrirAjustes;
+
   static GuardadoDeLaApp? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GuardadoDeLaApp>();
 
   @override
   bool updateShouldNotify(GuardadoDeLaApp old) =>
-      old.guardado != guardado || old.alTocar != alTocar;
+      old.guardado != guardado ||
+      old.alTocar != alTocar ||
+      old.alAbrirAjustes != alAbrirAjustes;
 }
 
 /// "Todo guardado", "Subiendo 3…" o "Sin señal", siempre a la vista.

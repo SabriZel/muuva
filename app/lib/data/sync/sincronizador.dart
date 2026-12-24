@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../domain/domain.dart';
 import '../local/base_local.dart';
 import '../remoto/desde_servidor.dart';
+import '../repositorios/eventos_repositorio.dart';
 import 'servidor_sync.dart';
 
 /// Cuántas entradas esperan en la cola y cuántas el servidor no aceptó.
@@ -362,6 +363,149 @@ class Sincronizador {
 
   // ----------------------------------------------------------------- fotos
 
+  // ----------------------------------------------- identificación repetida
+
+  /// "Es el mismo": el animal de la entrada [entradaId] ya estaba en el
+  /// servidor (lo cargó otro celular). Todo lo anotado a este pasa al que ya
+  /// estaba, este se borra y queda una nota en la historia. Necesita señal.
+  /// Devuelve el id del animal que queda.
+  Future<String> esElMismo(int entradaId) async {
+    final entrada = await _entradaRepetida(entradaId);
+    final copia = (jsonDecode(entrada.payload) as Map).cast<String, Object?>();
+    final FilaServidor? original;
+    try {
+      original = await servidor.buscarAnimal(
+        fincaId: copia['finca_id']! as String,
+        marcaId: copia['marca_id']! as String,
+        numero: copia['numero']! as String,
+      );
+    } on ErrorDeRed {
+      throw const NoSeResuelve(
+        'Sin señal no se puede ver el que ya estaba. Prueba cuando haya '
+        'internet.',
+      );
+    }
+    if (original == null) {
+      throw const NoSeResuelve(
+        'Ya no hay otro animal con esa identificación. Toca "Subir ahora".',
+      );
+    }
+    final duplicado = entrada.filaId;
+    final queda = original['id'] as String;
+    await db.transaction(() async {
+      await _cambiarId(duplicado, queda);
+      await (db.delete(db.colaPorSubir)..where(
+            (c) => c.tabla.equals('animales') & c.filaId.equals(duplicado),
+          ))
+          .go();
+      await (db.delete(db.animales)..where((a) => a.id.equals(duplicado))).go();
+      await db
+          .into(db.animales)
+          .insertOnConflictUpdate(animalDelServidor(original!));
+    });
+    // La corrección queda en la historia del que se quedó.
+    final marca =
+        await (db.select(db.marcas)
+              ..where((m) => m.id.equals(copia['marca_id']! as String)))
+            .getSingleOrNull();
+    await EventosRepositorio(db).anotarEventos(
+      fincaId: copia['finca_id']! as String,
+      fecha: soloDia(DateTime.now()),
+      eventos: [
+        EventoAnotado(
+          queda,
+          DatosNota(
+            texto:
+                'Estaba cargado dos veces (${marca?.sigla ?? ''} '
+                        '${copia['numero']}). Se unió en uno.'
+                    .replaceAll('( ', '('),
+          ),
+        ),
+      ],
+    );
+    return queda;
+  }
+
+  /// "Es otro": el animal de la entrada [entradaId] es distinto; se le pone
+  /// [numero] y vuelve a subir.
+  Future<void> esOtro(int entradaId, String numero) async {
+    final entrada = await _entradaRepetida(entradaId);
+    final nuevo = numero.replaceAll(RegExp(r'\s'), '').toUpperCase();
+    if (nuevo.isEmpty) throw const NoSeResuelve('Escribe el número nuevo.');
+    final copia = (jsonDecode(entrada.payload) as Map).cast<String, Object?>();
+    if (nuevo == copia['numero']) {
+      throw const NoSeResuelve('Ese es el mismo número. Escribe otro.');
+    }
+    final usado =
+        await (db.select(db.animales)..where(
+              (a) =>
+                  a.fincaId.equals(copia['finca_id']! as String) &
+                  a.marcaId.equals(copia['marca_id']! as String) &
+                  a.numero.equals(nuevo),
+            ))
+            .getSingleOrNull();
+    if (usado != null) {
+      throw NoSeResuelve('Ya hay un animal con el número $nuevo.');
+    }
+    await db.transaction(() async {
+      await (db.update(db.animales)..where((a) => a.id.equals(entrada.filaId)))
+          .write(AnimalesCompanion(numero: Value(nuevo)));
+      await (db.update(
+        db.colaPorSubir,
+      )..where((c) => c.id.equals(entradaId))).write(
+        ColaPorSubirCompanion(
+          payload: Value(jsonEncode({...copia, 'numero': nuevo})),
+          ultimoError: const Value(null),
+        ),
+      );
+      await _soltarLoQueDepende(entrada.filaId);
+    });
+  }
+
+  Future<EntradaCola> _entradaRepetida(int id) async {
+    final e = await (db.select(
+      db.colaPorSubir,
+    )..where((c) => c.id.equals(id))).getSingleOrNull();
+    if (e == null ||
+        !esAnimalRepetido(
+          tabla: e.tabla,
+          operacion: e.operacion,
+          error: e.ultimoError,
+        )) {
+      throw const NoSeResuelve('Esto ya se resolvió.');
+    }
+    return e;
+  }
+
+  /// Pasa todo lo que nombra al animal [de] al animal [a], en el celular y
+  /// en lo que espera subir (nada de eso llegó al servidor: el animal [de]
+  /// nunca subió).
+  Future<void> _cambiarId(String de, String a) async {
+    Future<void> sql(String q) => db.customStatement(q, [a, de]);
+    await sql('UPDATE eventos SET animal_id = ? WHERE animal_id = ?');
+    await db.customStatement(
+      'UPDATE eventos SET datos = replace(datos, ?2, ?1) '
+      "WHERE datos LIKE '%' || ?2 || '%'",
+      [a, de],
+    );
+    await sql('UPDATE animales SET madre_id = ? WHERE madre_id = ?');
+    await sql('UPDATE fotos_animal SET animal_id = ? WHERE animal_id = ?');
+    await sql('UPDATE cambios SET fila_id = ? WHERE fila_id = ?');
+    await db.customStatement(
+      'UPDATE cola_por_subir SET payload = replace(payload, ?2, ?1), '
+      "ultimo_error = NULL WHERE payload LIKE '%' || ?2 || '%' "
+      "AND NOT (tabla = 'animales' AND fila_id = ?2)",
+      [a, de],
+    );
+  }
+
+  /// Lo que no subió porque faltaba el animal [id] vuelve a probar.
+  Future<void> _soltarLoQueDepende(String id) => db.customStatement(
+    "UPDATE cola_por_subir SET ultimo_error = NULL WHERE payload LIKE '%' || ? "
+    "|| '%'",
+    [id],
+  );
+
   /// Sube las fotos que esperan. Devuelve cuántas subieron.
   Future<int> subirFotos() async {
     final pendientes =
@@ -429,4 +573,13 @@ class Sincronizador {
       return null;
     }
   }
+}
+
+/// "Es el mismo" o "Es otro" no se pudo hacer; [mensaje] va tal cual.
+class NoSeResuelve implements Exception {
+  const NoSeResuelve(this.mensaje);
+  final String mensaje;
+
+  @override
+  String toString() => mensaje;
 }

@@ -12,6 +12,7 @@ import 'package:muuva/data/ejemplo/finca_ejemplo.dart';
 import 'package:muuva/data/local/base_local.dart';
 import 'package:muuva/data/proveedores.dart';
 import 'package:muuva/data/sync/sincronizacion.dart';
+import 'package:muuva/domain/domain.dart';
 import 'package:muuva/features/guardado/guardado_pantalla.dart';
 
 import '../data/servidor_falso.dart';
@@ -232,5 +233,40 @@ void main() {
     await esperar(tester);
     expect(sync.seguirTocado, 1);
     expect(find.text('Probar de nuevo'), findsNothing);
+  });
+
+  testWidgets('identificación repetida: "Es el mismo" o "Es otro"', (
+    tester,
+  ) async {
+    await abrir(tester, ruta: Rutas.guardado, rechazo: mensajeAnimalRepetido);
+    expect(find.text('Es el mismo'), findsOneWidget);
+    expect(find.text('Es otro'), findsOneWidget);
+
+    // "Es otro" pide la identificación nueva; vacía no sirve.
+    await tester.ensureVisible(find.text('Es otro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Es otro'));
+    await esperar(tester);
+    expect(find.textContaining('Ponle otra identificación'), findsOneWidget);
+    await tester.tap(find.text('Cambiar'));
+    await esperar(tester);
+    expect(find.text('Escribe el número nuevo.'), findsOneWidget);
+    expect(sync.subirAhoraTocado, 0);
+
+    // Volver lleva a Ajustes.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BotonVolver));
+    await esperar(tester);
+    expect(contenedor.read(routerProvider).state.uri.path, Rutas.ajustes);
+  });
+
+  testWidgets('otros rechazos no muestran esos botones', (tester) async {
+    await abrir(
+      tester,
+      ruta: Rutas.guardado,
+      rechazo: 'El servidor no aceptó el animal.',
+    );
+    expect(find.text('Es el mismo'), findsNothing);
   });
 }

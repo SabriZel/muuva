@@ -373,6 +373,19 @@ class $FincasTable extends Fincas with TableInfo<$FincasTable, FincaGuardada> {
     requiredDuringInsert: false,
     defaultValue: const Constant(24),
   );
+  static const VerificationMeta _nombresCategoriasMeta = const VerificationMeta(
+    'nombresCategorias',
+  );
+  @override
+  late final GeneratedColumn<String> nombresCategorias =
+      GeneratedColumn<String>(
+        'nombres_categorias',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     creadoEn,
@@ -385,6 +398,7 @@ class $FincasTable extends Fincas with TableInfo<$FincasTable, FincaGuardada> {
     tamanoAprox,
     edadDesteteMeses,
     edadAdultoMeses,
+    nombresCategorias,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -477,6 +491,15 @@ class $FincasTable extends Fincas with TableInfo<$FincasTable, FincaGuardada> {
         ),
       );
     }
+    if (data.containsKey('nombres_categorias')) {
+      context.handle(
+        _nombresCategoriasMeta,
+        nombresCategorias.isAcceptableOrUnknown(
+          data['nombres_categorias']!,
+          _nombresCategoriasMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -526,6 +549,10 @@ class $FincasTable extends Fincas with TableInfo<$FincasTable, FincaGuardada> {
         DriftSqlType.int,
         data['${effectivePrefix}edad_adulto_meses'],
       )!,
+      nombresCategorias: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombres_categorias'],
+      )!,
     );
   }
 
@@ -548,6 +575,9 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
   final String? tamanoAprox;
   final int edadDesteteMeses;
   final int edadAdultoMeses;
+
+  /// Cómo llama la finca a cada categoría, en JSON (`{"vaquilla": "…"}`).
+  final String nombresCategorias;
   const FincaGuardada({
     required this.creadoEn,
     required this.creadoPor,
@@ -559,6 +589,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
     this.tamanoAprox,
     required this.edadDesteteMeses,
     required this.edadAdultoMeses,
+    required this.nombresCategorias,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -579,6 +610,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
     }
     map['edad_destete_meses'] = Variable<int>(edadDesteteMeses);
     map['edad_adulto_meses'] = Variable<int>(edadAdultoMeses);
+    map['nombres_categorias'] = Variable<String>(nombresCategorias);
     return map;
   }
 
@@ -598,6 +630,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
           : Value(tamanoAprox),
       edadDesteteMeses: Value(edadDesteteMeses),
       edadAdultoMeses: Value(edadAdultoMeses),
+      nombresCategorias: Value(nombresCategorias),
     );
   }
 
@@ -617,6 +650,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
       tamanoAprox: serializer.fromJson<String?>(json['tamanoAprox']),
       edadDesteteMeses: serializer.fromJson<int>(json['edadDesteteMeses']),
       edadAdultoMeses: serializer.fromJson<int>(json['edadAdultoMeses']),
+      nombresCategorias: serializer.fromJson<String>(json['nombresCategorias']),
     );
   }
   @override
@@ -633,6 +667,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
       'tamanoAprox': serializer.toJson<String?>(tamanoAprox),
       'edadDesteteMeses': serializer.toJson<int>(edadDesteteMeses),
       'edadAdultoMeses': serializer.toJson<int>(edadAdultoMeses),
+      'nombresCategorias': serializer.toJson<String>(nombresCategorias),
     };
   }
 
@@ -647,6 +682,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
     Value<String?> tamanoAprox = const Value.absent(),
     int? edadDesteteMeses,
     int? edadAdultoMeses,
+    String? nombresCategorias,
   }) => FincaGuardada(
     creadoEn: creadoEn ?? this.creadoEn,
     creadoPor: creadoPor ?? this.creadoPor,
@@ -658,6 +694,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
     tamanoAprox: tamanoAprox.present ? tamanoAprox.value : this.tamanoAprox,
     edadDesteteMeses: edadDesteteMeses ?? this.edadDesteteMeses,
     edadAdultoMeses: edadAdultoMeses ?? this.edadAdultoMeses,
+    nombresCategorias: nombresCategorias ?? this.nombresCategorias,
   );
   FincaGuardada copyWithCompanion(FincasCompanion data) {
     return FincaGuardada(
@@ -679,6 +716,9 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
       edadAdultoMeses: data.edadAdultoMeses.present
           ? data.edadAdultoMeses.value
           : this.edadAdultoMeses,
+      nombresCategorias: data.nombresCategorias.present
+          ? data.nombresCategorias.value
+          : this.nombresCategorias,
     );
   }
 
@@ -694,7 +734,8 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
           ..write('ubicacion: $ubicacion, ')
           ..write('tamanoAprox: $tamanoAprox, ')
           ..write('edadDesteteMeses: $edadDesteteMeses, ')
-          ..write('edadAdultoMeses: $edadAdultoMeses')
+          ..write('edadAdultoMeses: $edadAdultoMeses, ')
+          ..write('nombresCategorias: $nombresCategorias')
           ..write(')'))
         .toString();
   }
@@ -711,6 +752,7 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
     tamanoAprox,
     edadDesteteMeses,
     edadAdultoMeses,
+    nombresCategorias,
   );
   @override
   bool operator ==(Object other) =>
@@ -725,7 +767,8 @@ class FincaGuardada extends DataClass implements Insertable<FincaGuardada> {
           other.ubicacion == this.ubicacion &&
           other.tamanoAprox == this.tamanoAprox &&
           other.edadDesteteMeses == this.edadDesteteMeses &&
-          other.edadAdultoMeses == this.edadAdultoMeses);
+          other.edadAdultoMeses == this.edadAdultoMeses &&
+          other.nombresCategorias == this.nombresCategorias);
 }
 
 class FincasCompanion extends UpdateCompanion<FincaGuardada> {
@@ -739,6 +782,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
   final Value<String?> tamanoAprox;
   final Value<int> edadDesteteMeses;
   final Value<int> edadAdultoMeses;
+  final Value<String> nombresCategorias;
   final Value<int> rowid;
   const FincasCompanion({
     this.creadoEn = const Value.absent(),
@@ -751,6 +795,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
     this.tamanoAprox = const Value.absent(),
     this.edadDesteteMeses = const Value.absent(),
     this.edadAdultoMeses = const Value.absent(),
+    this.nombresCategorias = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FincasCompanion.insert({
@@ -764,6 +809,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
     this.tamanoAprox = const Value.absent(),
     this.edadDesteteMeses = const Value.absent(),
     this.edadAdultoMeses = const Value.absent(),
+    this.nombresCategorias = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : creadoEn = Value(creadoEn),
        creadoPor = Value(creadoPor),
@@ -781,6 +827,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
     Expression<String>? tamanoAprox,
     Expression<int>? edadDesteteMeses,
     Expression<int>? edadAdultoMeses,
+    Expression<String>? nombresCategorias,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -794,6 +841,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
       if (tamanoAprox != null) 'tamano_aprox': tamanoAprox,
       if (edadDesteteMeses != null) 'edad_destete_meses': edadDesteteMeses,
       if (edadAdultoMeses != null) 'edad_adulto_meses': edadAdultoMeses,
+      if (nombresCategorias != null) 'nombres_categorias': nombresCategorias,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -809,6 +857,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
     Value<String?>? tamanoAprox,
     Value<int>? edadDesteteMeses,
     Value<int>? edadAdultoMeses,
+    Value<String>? nombresCategorias,
     Value<int>? rowid,
   }) {
     return FincasCompanion(
@@ -822,6 +871,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
       tamanoAprox: tamanoAprox ?? this.tamanoAprox,
       edadDesteteMeses: edadDesteteMeses ?? this.edadDesteteMeses,
       edadAdultoMeses: edadAdultoMeses ?? this.edadAdultoMeses,
+      nombresCategorias: nombresCategorias ?? this.nombresCategorias,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -859,6 +909,9 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
     if (edadAdultoMeses.present) {
       map['edad_adulto_meses'] = Variable<int>(edadAdultoMeses.value);
     }
+    if (nombresCategorias.present) {
+      map['nombres_categorias'] = Variable<String>(nombresCategorias.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -878,6 +931,7 @@ class FincasCompanion extends UpdateCompanion<FincaGuardada> {
           ..write('tamanoAprox: $tamanoAprox, ')
           ..write('edadDesteteMeses: $edadDesteteMeses, ')
           ..write('edadAdultoMeses: $edadAdultoMeses, ')
+          ..write('nombresCategorias: $nombresCategorias, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1424,6 +1478,17 @@ class $InvitacionesTable extends Invitaciones
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _anuladaEnMeta = const VerificationMeta(
+    'anuladaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> anuladaEn = GeneratedColumn<DateTime>(
+    'anulada_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _seqMeta = const VerificationMeta('seq');
   @override
   late final GeneratedColumn<int> seq = GeneratedColumn<int>(
@@ -1442,6 +1507,7 @@ class $InvitacionesTable extends Invitaciones
     creadoPor,
     creadoEn,
     aceptadaEn,
+    anuladaEn,
     seq,
   ];
   @override
@@ -1507,6 +1573,12 @@ class $InvitacionesTable extends Invitaciones
         aceptadaEn.isAcceptableOrUnknown(data['aceptada_en']!, _aceptadaEnMeta),
       );
     }
+    if (data.containsKey('anulada_en')) {
+      context.handle(
+        _anuladaEnMeta,
+        anuladaEn.isAcceptableOrUnknown(data['anulada_en']!, _anuladaEnMeta),
+      );
+    }
     if (data.containsKey('seq')) {
       context.handle(
         _seqMeta,
@@ -1550,6 +1622,10 @@ class $InvitacionesTable extends Invitaciones
         DriftSqlType.dateTime,
         data['${effectivePrefix}aceptada_en'],
       ),
+      anuladaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}anulada_en'],
+      ),
       seq: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}seq'],
@@ -1572,6 +1648,9 @@ class InvitacionGuardada extends DataClass
   final String creadoPor;
   final DateTime creadoEn;
   final DateTime? aceptadaEn;
+
+  /// El dueño la retiró antes de que la aceptaran.
+  final DateTime? anuladaEn;
   final int? seq;
   const InvitacionGuardada({
     required this.id,
@@ -1581,6 +1660,7 @@ class InvitacionGuardada extends DataClass
     required this.creadoPor,
     required this.creadoEn,
     this.aceptadaEn,
+    this.anuladaEn,
     this.seq,
   });
   @override
@@ -1594,6 +1674,9 @@ class InvitacionGuardada extends DataClass
     map['creado_en'] = Variable<DateTime>(creadoEn);
     if (!nullToAbsent || aceptadaEn != null) {
       map['aceptada_en'] = Variable<DateTime>(aceptadaEn);
+    }
+    if (!nullToAbsent || anuladaEn != null) {
+      map['anulada_en'] = Variable<DateTime>(anuladaEn);
     }
     if (!nullToAbsent || seq != null) {
       map['seq'] = Variable<int>(seq);
@@ -1612,6 +1695,9 @@ class InvitacionGuardada extends DataClass
       aceptadaEn: aceptadaEn == null && nullToAbsent
           ? const Value.absent()
           : Value(aceptadaEn),
+      anuladaEn: anuladaEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(anuladaEn),
       seq: seq == null && nullToAbsent ? const Value.absent() : Value(seq),
     );
   }
@@ -1629,6 +1715,7 @@ class InvitacionGuardada extends DataClass
       creadoPor: serializer.fromJson<String>(json['creadoPor']),
       creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
       aceptadaEn: serializer.fromJson<DateTime?>(json['aceptadaEn']),
+      anuladaEn: serializer.fromJson<DateTime?>(json['anuladaEn']),
       seq: serializer.fromJson<int?>(json['seq']),
     );
   }
@@ -1643,6 +1730,7 @@ class InvitacionGuardada extends DataClass
       'creadoPor': serializer.toJson<String>(creadoPor),
       'creadoEn': serializer.toJson<DateTime>(creadoEn),
       'aceptadaEn': serializer.toJson<DateTime?>(aceptadaEn),
+      'anuladaEn': serializer.toJson<DateTime?>(anuladaEn),
       'seq': serializer.toJson<int?>(seq),
     };
   }
@@ -1655,6 +1743,7 @@ class InvitacionGuardada extends DataClass
     String? creadoPor,
     DateTime? creadoEn,
     Value<DateTime?> aceptadaEn = const Value.absent(),
+    Value<DateTime?> anuladaEn = const Value.absent(),
     Value<int?> seq = const Value.absent(),
   }) => InvitacionGuardada(
     id: id ?? this.id,
@@ -1664,6 +1753,7 @@ class InvitacionGuardada extends DataClass
     creadoPor: creadoPor ?? this.creadoPor,
     creadoEn: creadoEn ?? this.creadoEn,
     aceptadaEn: aceptadaEn.present ? aceptadaEn.value : this.aceptadaEn,
+    anuladaEn: anuladaEn.present ? anuladaEn.value : this.anuladaEn,
     seq: seq.present ? seq.value : this.seq,
   );
   InvitacionGuardada copyWithCompanion(InvitacionesCompanion data) {
@@ -1677,6 +1767,7 @@ class InvitacionGuardada extends DataClass
       aceptadaEn: data.aceptadaEn.present
           ? data.aceptadaEn.value
           : this.aceptadaEn,
+      anuladaEn: data.anuladaEn.present ? data.anuladaEn.value : this.anuladaEn,
       seq: data.seq.present ? data.seq.value : this.seq,
     );
   }
@@ -1691,6 +1782,7 @@ class InvitacionGuardada extends DataClass
           ..write('creadoPor: $creadoPor, ')
           ..write('creadoEn: $creadoEn, ')
           ..write('aceptadaEn: $aceptadaEn, ')
+          ..write('anuladaEn: $anuladaEn, ')
           ..write('seq: $seq')
           ..write(')'))
         .toString();
@@ -1705,6 +1797,7 @@ class InvitacionGuardada extends DataClass
     creadoPor,
     creadoEn,
     aceptadaEn,
+    anuladaEn,
     seq,
   );
   @override
@@ -1718,6 +1811,7 @@ class InvitacionGuardada extends DataClass
           other.creadoPor == this.creadoPor &&
           other.creadoEn == this.creadoEn &&
           other.aceptadaEn == this.aceptadaEn &&
+          other.anuladaEn == this.anuladaEn &&
           other.seq == this.seq);
 }
 
@@ -1729,6 +1823,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
   final Value<String> creadoPor;
   final Value<DateTime> creadoEn;
   final Value<DateTime?> aceptadaEn;
+  final Value<DateTime?> anuladaEn;
   final Value<int?> seq;
   final Value<int> rowid;
   const InvitacionesCompanion({
@@ -1739,6 +1834,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
     this.creadoPor = const Value.absent(),
     this.creadoEn = const Value.absent(),
     this.aceptadaEn = const Value.absent(),
+    this.anuladaEn = const Value.absent(),
     this.seq = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1750,6 +1846,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
     required String creadoPor,
     required DateTime creadoEn,
     this.aceptadaEn = const Value.absent(),
+    this.anuladaEn = const Value.absent(),
     this.seq = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1766,6 +1863,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
     Expression<String>? creadoPor,
     Expression<DateTime>? creadoEn,
     Expression<DateTime>? aceptadaEn,
+    Expression<DateTime>? anuladaEn,
     Expression<int>? seq,
     Expression<int>? rowid,
   }) {
@@ -1777,6 +1875,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
       if (creadoPor != null) 'creado_por': creadoPor,
       if (creadoEn != null) 'creado_en': creadoEn,
       if (aceptadaEn != null) 'aceptada_en': aceptadaEn,
+      if (anuladaEn != null) 'anulada_en': anuladaEn,
       if (seq != null) 'seq': seq,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1790,6 +1889,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
     Value<String>? creadoPor,
     Value<DateTime>? creadoEn,
     Value<DateTime?>? aceptadaEn,
+    Value<DateTime?>? anuladaEn,
     Value<int?>? seq,
     Value<int>? rowid,
   }) {
@@ -1801,6 +1901,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
       creadoPor: creadoPor ?? this.creadoPor,
       creadoEn: creadoEn ?? this.creadoEn,
       aceptadaEn: aceptadaEn ?? this.aceptadaEn,
+      anuladaEn: anuladaEn ?? this.anuladaEn,
       seq: seq ?? this.seq,
       rowid: rowid ?? this.rowid,
     );
@@ -1830,6 +1931,9 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
     if (aceptadaEn.present) {
       map['aceptada_en'] = Variable<DateTime>(aceptadaEn.value);
     }
+    if (anuladaEn.present) {
+      map['anulada_en'] = Variable<DateTime>(anuladaEn.value);
+    }
     if (seq.present) {
       map['seq'] = Variable<int>(seq.value);
     }
@@ -1849,6 +1953,7 @@ class InvitacionesCompanion extends UpdateCompanion<InvitacionGuardada> {
           ..write('creadoPor: $creadoPor, ')
           ..write('creadoEn: $creadoEn, ')
           ..write('aceptadaEn: $aceptadaEn, ')
+          ..write('anuladaEn: $anuladaEn, ')
           ..write('seq: $seq, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2623,6 +2728,17 @@ class $LotesTable extends Lotes with TableInfo<$LotesTable, LoteGuardado> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _paraQueMeta = const VerificationMeta(
+    'paraQue',
+  );
+  @override
+  late final GeneratedColumn<String> paraQue = GeneratedColumn<String>(
+    'para_que',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     creadoEn,
@@ -2633,6 +2749,7 @@ class $LotesTable extends Lotes with TableInfo<$LotesTable, LoteGuardado> {
     fincaId,
     nombre,
     activo,
+    paraQue,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2706,6 +2823,12 @@ class $LotesTable extends Lotes with TableInfo<$LotesTable, LoteGuardado> {
         activo.isAcceptableOrUnknown(data['activo']!, _activoMeta),
       );
     }
+    if (data.containsKey('para_que')) {
+      context.handle(
+        _paraQueMeta,
+        paraQue.isAcceptableOrUnknown(data['para_que']!, _paraQueMeta),
+      );
+    }
     return context;
   }
 
@@ -2747,6 +2870,10 @@ class $LotesTable extends Lotes with TableInfo<$LotesTable, LoteGuardado> {
         DriftSqlType.bool,
         data['${effectivePrefix}activo'],
       )!,
+      paraQue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}para_que'],
+      ),
     );
   }
 
@@ -2767,6 +2894,9 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
   final String fincaId;
   final String nombre;
   final bool activo;
+
+  /// Para qué es: cria, recria, engorde, toros, vacas_secas (opcional).
+  final String? paraQue;
   const LoteGuardado({
     required this.creadoEn,
     required this.creadoPor,
@@ -2776,6 +2906,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
     required this.fincaId,
     required this.nombre,
     required this.activo,
+    this.paraQue,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2790,6 +2921,9 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
     map['finca_id'] = Variable<String>(fincaId);
     map['nombre'] = Variable<String>(nombre);
     map['activo'] = Variable<bool>(activo);
+    if (!nullToAbsent || paraQue != null) {
+      map['para_que'] = Variable<String>(paraQue);
+    }
     return map;
   }
 
@@ -2803,6 +2937,9 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
       fincaId: Value(fincaId),
       nombre: Value(nombre),
       activo: Value(activo),
+      paraQue: paraQue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paraQue),
     );
   }
 
@@ -2820,6 +2957,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
       fincaId: serializer.fromJson<String>(json['fincaId']),
       nombre: serializer.fromJson<String>(json['nombre']),
       activo: serializer.fromJson<bool>(json['activo']),
+      paraQue: serializer.fromJson<String?>(json['paraQue']),
     );
   }
   @override
@@ -2834,6 +2972,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
       'fincaId': serializer.toJson<String>(fincaId),
       'nombre': serializer.toJson<String>(nombre),
       'activo': serializer.toJson<bool>(activo),
+      'paraQue': serializer.toJson<String?>(paraQue),
     };
   }
 
@@ -2846,6 +2985,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
     String? fincaId,
     String? nombre,
     bool? activo,
+    Value<String?> paraQue = const Value.absent(),
   }) => LoteGuardado(
     creadoEn: creadoEn ?? this.creadoEn,
     creadoPor: creadoPor ?? this.creadoPor,
@@ -2855,6 +2995,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
     fincaId: fincaId ?? this.fincaId,
     nombre: nombre ?? this.nombre,
     activo: activo ?? this.activo,
+    paraQue: paraQue.present ? paraQue.value : this.paraQue,
   );
   LoteGuardado copyWithCompanion(LotesCompanion data) {
     return LoteGuardado(
@@ -2868,6 +3009,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
       fincaId: data.fincaId.present ? data.fincaId.value : this.fincaId,
       nombre: data.nombre.present ? data.nombre.value : this.nombre,
       activo: data.activo.present ? data.activo.value : this.activo,
+      paraQue: data.paraQue.present ? data.paraQue.value : this.paraQue,
     );
   }
 
@@ -2881,7 +3023,8 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
           ..write('id: $id, ')
           ..write('fincaId: $fincaId, ')
           ..write('nombre: $nombre, ')
-          ..write('activo: $activo')
+          ..write('activo: $activo, ')
+          ..write('paraQue: $paraQue')
           ..write(')'))
         .toString();
   }
@@ -2896,6 +3039,7 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
     fincaId,
     nombre,
     activo,
+    paraQue,
   );
   @override
   bool operator ==(Object other) =>
@@ -2908,7 +3052,8 @@ class LoteGuardado extends DataClass implements Insertable<LoteGuardado> {
           other.id == this.id &&
           other.fincaId == this.fincaId &&
           other.nombre == this.nombre &&
-          other.activo == this.activo);
+          other.activo == this.activo &&
+          other.paraQue == this.paraQue);
 }
 
 class LotesCompanion extends UpdateCompanion<LoteGuardado> {
@@ -2920,6 +3065,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
   final Value<String> fincaId;
   final Value<String> nombre;
   final Value<bool> activo;
+  final Value<String?> paraQue;
   final Value<int> rowid;
   const LotesCompanion({
     this.creadoEn = const Value.absent(),
@@ -2930,6 +3076,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
     this.fincaId = const Value.absent(),
     this.nombre = const Value.absent(),
     this.activo = const Value.absent(),
+    this.paraQue = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LotesCompanion.insert({
@@ -2941,6 +3088,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
     required String fincaId,
     required String nombre,
     this.activo = const Value.absent(),
+    this.paraQue = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : creadoEn = Value(creadoEn),
        creadoPor = Value(creadoPor),
@@ -2957,6 +3105,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
     Expression<String>? fincaId,
     Expression<String>? nombre,
     Expression<bool>? activo,
+    Expression<String>? paraQue,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2968,6 +3117,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
       if (fincaId != null) 'finca_id': fincaId,
       if (nombre != null) 'nombre': nombre,
       if (activo != null) 'activo': activo,
+      if (paraQue != null) 'para_que': paraQue,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2981,6 +3131,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
     Value<String>? fincaId,
     Value<String>? nombre,
     Value<bool>? activo,
+    Value<String?>? paraQue,
     Value<int>? rowid,
   }) {
     return LotesCompanion(
@@ -2992,6 +3143,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
       fincaId: fincaId ?? this.fincaId,
       nombre: nombre ?? this.nombre,
       activo: activo ?? this.activo,
+      paraQue: paraQue ?? this.paraQue,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3023,6 +3175,9 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
     if (activo.present) {
       map['activo'] = Variable<bool>(activo.value);
     }
+    if (paraQue.present) {
+      map['para_que'] = Variable<String>(paraQue.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3040,6 +3195,7 @@ class LotesCompanion extends UpdateCompanion<LoteGuardado> {
           ..write('fincaId: $fincaId, ')
           ..write('nombre: $nombre, ')
           ..write('activo: $activo, ')
+          ..write('paraQue: $paraQue, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8237,6 +8393,17 @@ class $YoTable extends Yo with TableInfo<$YoTable, YoGuardado> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _datosDeMeta = const VerificationMeta(
+    'datosDe',
+  );
+  @override
+  late final GeneratedColumn<String> datosDe = GeneratedColumn<String>(
+    'datos_de',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dispositivoIdMeta = const VerificationMeta(
     'dispositivoId',
   );
@@ -8283,6 +8450,7 @@ class $YoTable extends Yo with TableInfo<$YoTable, YoGuardado> {
     id,
     usuarioId,
     fincaActivaId,
+    datosDe,
     dispositivoId,
     letraGrande,
     soloWifiFotos,
@@ -8315,6 +8483,12 @@ class $YoTable extends Yo with TableInfo<$YoTable, YoGuardado> {
           data['finca_activa_id']!,
           _fincaActivaIdMeta,
         ),
+      );
+    }
+    if (data.containsKey('datos_de')) {
+      context.handle(
+        _datosDeMeta,
+        datosDe.isAcceptableOrUnknown(data['datos_de']!, _datosDeMeta),
       );
     }
     if (data.containsKey('dispositivo_id')) {
@@ -8367,6 +8541,10 @@ class $YoTable extends Yo with TableInfo<$YoTable, YoGuardado> {
         DriftSqlType.string,
         data['${effectivePrefix}finca_activa_id'],
       ),
+      datosDe: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}datos_de'],
+      ),
       dispositivoId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}dispositivo_id'],
@@ -8393,6 +8571,10 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
   final String? usuarioId;
   final String? fincaActivaId;
 
+  /// De quién son los datos guardados en el celular (queda al cerrar la
+  /// sesión). Si entra otra persona, se borran.
+  final String? datosDe;
+
   /// Identifica este celular en `eventos.dispositivo_id`.
   final String dispositivoId;
   final bool letraGrande;
@@ -8401,6 +8583,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
     required this.id,
     this.usuarioId,
     this.fincaActivaId,
+    this.datosDe,
     required this.dispositivoId,
     required this.letraGrande,
     required this.soloWifiFotos,
@@ -8414,6 +8597,9 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
     }
     if (!nullToAbsent || fincaActivaId != null) {
       map['finca_activa_id'] = Variable<String>(fincaActivaId);
+    }
+    if (!nullToAbsent || datosDe != null) {
+      map['datos_de'] = Variable<String>(datosDe);
     }
     map['dispositivo_id'] = Variable<String>(dispositivoId);
     map['letra_grande'] = Variable<bool>(letraGrande);
@@ -8430,6 +8616,9 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
       fincaActivaId: fincaActivaId == null && nullToAbsent
           ? const Value.absent()
           : Value(fincaActivaId),
+      datosDe: datosDe == null && nullToAbsent
+          ? const Value.absent()
+          : Value(datosDe),
       dispositivoId: Value(dispositivoId),
       letraGrande: Value(letraGrande),
       soloWifiFotos: Value(soloWifiFotos),
@@ -8445,6 +8634,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
       id: serializer.fromJson<int>(json['id']),
       usuarioId: serializer.fromJson<String?>(json['usuarioId']),
       fincaActivaId: serializer.fromJson<String?>(json['fincaActivaId']),
+      datosDe: serializer.fromJson<String?>(json['datosDe']),
       dispositivoId: serializer.fromJson<String>(json['dispositivoId']),
       letraGrande: serializer.fromJson<bool>(json['letraGrande']),
       soloWifiFotos: serializer.fromJson<bool>(json['soloWifiFotos']),
@@ -8457,6 +8647,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
       'id': serializer.toJson<int>(id),
       'usuarioId': serializer.toJson<String?>(usuarioId),
       'fincaActivaId': serializer.toJson<String?>(fincaActivaId),
+      'datosDe': serializer.toJson<String?>(datosDe),
       'dispositivoId': serializer.toJson<String>(dispositivoId),
       'letraGrande': serializer.toJson<bool>(letraGrande),
       'soloWifiFotos': serializer.toJson<bool>(soloWifiFotos),
@@ -8467,6 +8658,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
     int? id,
     Value<String?> usuarioId = const Value.absent(),
     Value<String?> fincaActivaId = const Value.absent(),
+    Value<String?> datosDe = const Value.absent(),
     String? dispositivoId,
     bool? letraGrande,
     bool? soloWifiFotos,
@@ -8476,6 +8668,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
     fincaActivaId: fincaActivaId.present
         ? fincaActivaId.value
         : this.fincaActivaId,
+    datosDe: datosDe.present ? datosDe.value : this.datosDe,
     dispositivoId: dispositivoId ?? this.dispositivoId,
     letraGrande: letraGrande ?? this.letraGrande,
     soloWifiFotos: soloWifiFotos ?? this.soloWifiFotos,
@@ -8487,6 +8680,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
       fincaActivaId: data.fincaActivaId.present
           ? data.fincaActivaId.value
           : this.fincaActivaId,
+      datosDe: data.datosDe.present ? data.datosDe.value : this.datosDe,
       dispositivoId: data.dispositivoId.present
           ? data.dispositivoId.value
           : this.dispositivoId,
@@ -8505,6 +8699,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
           ..write('id: $id, ')
           ..write('usuarioId: $usuarioId, ')
           ..write('fincaActivaId: $fincaActivaId, ')
+          ..write('datosDe: $datosDe, ')
           ..write('dispositivoId: $dispositivoId, ')
           ..write('letraGrande: $letraGrande, ')
           ..write('soloWifiFotos: $soloWifiFotos')
@@ -8517,6 +8712,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
     id,
     usuarioId,
     fincaActivaId,
+    datosDe,
     dispositivoId,
     letraGrande,
     soloWifiFotos,
@@ -8528,6 +8724,7 @@ class YoGuardado extends DataClass implements Insertable<YoGuardado> {
           other.id == this.id &&
           other.usuarioId == this.usuarioId &&
           other.fincaActivaId == this.fincaActivaId &&
+          other.datosDe == this.datosDe &&
           other.dispositivoId == this.dispositivoId &&
           other.letraGrande == this.letraGrande &&
           other.soloWifiFotos == this.soloWifiFotos);
@@ -8537,6 +8734,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
   final Value<int> id;
   final Value<String?> usuarioId;
   final Value<String?> fincaActivaId;
+  final Value<String?> datosDe;
   final Value<String> dispositivoId;
   final Value<bool> letraGrande;
   final Value<bool> soloWifiFotos;
@@ -8544,6 +8742,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
     this.id = const Value.absent(),
     this.usuarioId = const Value.absent(),
     this.fincaActivaId = const Value.absent(),
+    this.datosDe = const Value.absent(),
     this.dispositivoId = const Value.absent(),
     this.letraGrande = const Value.absent(),
     this.soloWifiFotos = const Value.absent(),
@@ -8552,6 +8751,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
     this.id = const Value.absent(),
     this.usuarioId = const Value.absent(),
     this.fincaActivaId = const Value.absent(),
+    this.datosDe = const Value.absent(),
     required String dispositivoId,
     this.letraGrande = const Value.absent(),
     this.soloWifiFotos = const Value.absent(),
@@ -8560,6 +8760,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
     Expression<int>? id,
     Expression<String>? usuarioId,
     Expression<String>? fincaActivaId,
+    Expression<String>? datosDe,
     Expression<String>? dispositivoId,
     Expression<bool>? letraGrande,
     Expression<bool>? soloWifiFotos,
@@ -8568,6 +8769,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
       if (id != null) 'id': id,
       if (usuarioId != null) 'usuario_id': usuarioId,
       if (fincaActivaId != null) 'finca_activa_id': fincaActivaId,
+      if (datosDe != null) 'datos_de': datosDe,
       if (dispositivoId != null) 'dispositivo_id': dispositivoId,
       if (letraGrande != null) 'letra_grande': letraGrande,
       if (soloWifiFotos != null) 'solo_wifi_fotos': soloWifiFotos,
@@ -8578,6 +8780,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
     Value<int>? id,
     Value<String?>? usuarioId,
     Value<String?>? fincaActivaId,
+    Value<String?>? datosDe,
     Value<String>? dispositivoId,
     Value<bool>? letraGrande,
     Value<bool>? soloWifiFotos,
@@ -8586,6 +8789,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
       id: id ?? this.id,
       usuarioId: usuarioId ?? this.usuarioId,
       fincaActivaId: fincaActivaId ?? this.fincaActivaId,
+      datosDe: datosDe ?? this.datosDe,
       dispositivoId: dispositivoId ?? this.dispositivoId,
       letraGrande: letraGrande ?? this.letraGrande,
       soloWifiFotos: soloWifiFotos ?? this.soloWifiFotos,
@@ -8603,6 +8807,9 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
     }
     if (fincaActivaId.present) {
       map['finca_activa_id'] = Variable<String>(fincaActivaId.value);
+    }
+    if (datosDe.present) {
+      map['datos_de'] = Variable<String>(datosDe.value);
     }
     if (dispositivoId.present) {
       map['dispositivo_id'] = Variable<String>(dispositivoId.value);
@@ -8622,6 +8829,7 @@ class YoCompanion extends UpdateCompanion<YoGuardado> {
           ..write('id: $id, ')
           ..write('usuarioId: $usuarioId, ')
           ..write('fincaActivaId: $fincaActivaId, ')
+          ..write('datosDe: $datosDe, ')
           ..write('dispositivoId: $dispositivoId, ')
           ..write('letraGrande: $letraGrande, ')
           ..write('soloWifiFotos: $soloWifiFotos')
@@ -8881,6 +9089,7 @@ typedef $$FincasTableCreateCompanionBuilder = FincasCompanion Function({
   Value<String?> tamanoAprox,
   Value<int> edadDesteteMeses,
   Value<int> edadAdultoMeses,
+  Value<String> nombresCategorias,
   Value<int> rowid,
 });
 typedef $$FincasTableUpdateCompanionBuilder = FincasCompanion Function({
@@ -8894,6 +9103,7 @@ typedef $$FincasTableUpdateCompanionBuilder = FincasCompanion Function({
   Value<String?> tamanoAprox,
   Value<int> edadDesteteMeses,
   Value<int> edadAdultoMeses,
+  Value<String> nombresCategorias,
   Value<int> rowid,
 });
 
@@ -8952,6 +9162,11 @@ class $$FincasTableFilterComposer extends Composer<_$BaseLocal, $FincasTable> {
 
   ColumnFilters<int> get edadAdultoMeses => $composableBuilder(
     column: $table.edadAdultoMeses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombresCategorias => $composableBuilder(
+    column: $table.nombresCategorias,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9014,6 +9229,11 @@ class $$FincasTableOrderingComposer
     column: $table.edadAdultoMeses,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get nombresCategorias => $composableBuilder(
+    column: $table.nombresCategorias,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FincasTableAnnotationComposer
@@ -9062,6 +9282,11 @@ class $$FincasTableAnnotationComposer
     column: $table.edadAdultoMeses,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get nombresCategorias => $composableBuilder(
+    column: $table.nombresCategorias,
+    builder: (column) => column,
+  );
 }
 
 class $$FincasTableTableManager
@@ -9105,6 +9330,7 @@ class $$FincasTableTableManager
                 Value<String?> tamanoAprox = const Value.absent(),
                 Value<int> edadDesteteMeses = const Value.absent(),
                 Value<int> edadAdultoMeses = const Value.absent(),
+                Value<String> nombresCategorias = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FincasCompanion(
                 creadoEn: creadoEn,
@@ -9117,6 +9343,7 @@ class $$FincasTableTableManager
                 tamanoAprox: tamanoAprox,
                 edadDesteteMeses: edadDesteteMeses,
                 edadAdultoMeses: edadAdultoMeses,
+                nombresCategorias: nombresCategorias,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9131,6 +9358,7 @@ class $$FincasTableTableManager
                 Value<String?> tamanoAprox = const Value.absent(),
                 Value<int> edadDesteteMeses = const Value.absent(),
                 Value<int> edadAdultoMeses = const Value.absent(),
+                Value<String> nombresCategorias = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FincasCompanion.insert(
                 creadoEn: creadoEn,
@@ -9143,6 +9371,7 @@ class $$FincasTableTableManager
                 tamanoAprox: tamanoAprox,
                 edadDesteteMeses: edadDesteteMeses,
                 edadAdultoMeses: edadAdultoMeses,
+                nombresCategorias: nombresCategorias,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9438,6 +9667,7 @@ typedef $$InvitacionesTableCreateCompanionBuilder =
       required String creadoPor,
       required DateTime creadoEn,
       Value<DateTime?> aceptadaEn,
+      Value<DateTime?> anuladaEn,
       Value<int?> seq,
       Value<int> rowid,
     });
@@ -9450,6 +9680,7 @@ typedef $$InvitacionesTableUpdateCompanionBuilder =
       Value<String> creadoPor,
       Value<DateTime> creadoEn,
       Value<DateTime?> aceptadaEn,
+      Value<DateTime?> anuladaEn,
       Value<int?> seq,
       Value<int> rowid,
     });
@@ -9495,6 +9726,11 @@ class $$InvitacionesTableFilterComposer
 
   ColumnFilters<DateTime> get aceptadaEn => $composableBuilder(
     column: $table.aceptadaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get anuladaEn => $composableBuilder(
+    column: $table.anuladaEn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9548,6 +9784,11 @@ class $$InvitacionesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get anuladaEn => $composableBuilder(
+    column: $table.anuladaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get seq => $composableBuilder(
     column: $table.seq,
     builder: (column) => ColumnOrderings(column),
@@ -9585,6 +9826,9 @@ class $$InvitacionesTableAnnotationComposer
     column: $table.aceptadaEn,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get anuladaEn =>
+      $composableBuilder(column: $table.anuladaEn, builder: (column) => column);
 
   GeneratedColumn<int> get seq =>
       $composableBuilder(column: $table.seq, builder: (column) => column);
@@ -9628,6 +9872,7 @@ class $$InvitacionesTableTableManager
                 Value<String> creadoPor = const Value.absent(),
                 Value<DateTime> creadoEn = const Value.absent(),
                 Value<DateTime?> aceptadaEn = const Value.absent(),
+                Value<DateTime?> anuladaEn = const Value.absent(),
                 Value<int?> seq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvitacionesCompanion(
@@ -9638,6 +9883,7 @@ class $$InvitacionesTableTableManager
                 creadoPor: creadoPor,
                 creadoEn: creadoEn,
                 aceptadaEn: aceptadaEn,
+                anuladaEn: anuladaEn,
                 seq: seq,
                 rowid: rowid,
               ),
@@ -9650,6 +9896,7 @@ class $$InvitacionesTableTableManager
                 required String creadoPor,
                 required DateTime creadoEn,
                 Value<DateTime?> aceptadaEn = const Value.absent(),
+                Value<DateTime?> anuladaEn = const Value.absent(),
                 Value<int?> seq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvitacionesCompanion.insert(
@@ -9660,6 +9907,7 @@ class $$InvitacionesTableTableManager
                 creadoPor: creadoPor,
                 creadoEn: creadoEn,
                 aceptadaEn: aceptadaEn,
+                anuladaEn: anuladaEn,
                 seq: seq,
                 rowid: rowid,
               ),
@@ -10029,6 +10277,7 @@ typedef $$LotesTableCreateCompanionBuilder = LotesCompanion Function({
   required String fincaId,
   required String nombre,
   Value<bool> activo,
+  Value<String?> paraQue,
   Value<int> rowid,
 });
 typedef $$LotesTableUpdateCompanionBuilder = LotesCompanion Function({
@@ -10040,6 +10289,7 @@ typedef $$LotesTableUpdateCompanionBuilder = LotesCompanion Function({
   Value<String> fincaId,
   Value<String> nombre,
   Value<bool> activo,
+  Value<String?> paraQue,
   Value<int> rowid,
 });
 
@@ -10088,6 +10338,11 @@ class $$LotesTableFilterComposer extends Composer<_$BaseLocal, $LotesTable> {
 
   ColumnFilters<bool> get activo => $composableBuilder(
     column: $table.activo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paraQue => $composableBuilder(
+    column: $table.paraQue,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10139,6 +10394,11 @@ class $$LotesTableOrderingComposer extends Composer<_$BaseLocal, $LotesTable> {
     column: $table.activo,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get paraQue => $composableBuilder(
+    column: $table.paraQue,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LotesTableAnnotationComposer
@@ -10175,6 +10435,9 @@ class $$LotesTableAnnotationComposer
 
   GeneratedColumn<bool> get activo =>
       $composableBuilder(column: $table.activo, builder: (column) => column);
+
+  GeneratedColumn<String> get paraQue =>
+      $composableBuilder(column: $table.paraQue, builder: (column) => column);
 }
 
 class $$LotesTableTableManager
@@ -10216,6 +10479,7 @@ class $$LotesTableTableManager
                 Value<String> fincaId = const Value.absent(),
                 Value<String> nombre = const Value.absent(),
                 Value<bool> activo = const Value.absent(),
+                Value<String?> paraQue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LotesCompanion(
                 creadoEn: creadoEn,
@@ -10226,6 +10490,7 @@ class $$LotesTableTableManager
                 fincaId: fincaId,
                 nombre: nombre,
                 activo: activo,
+                paraQue: paraQue,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10238,6 +10503,7 @@ class $$LotesTableTableManager
                 required String fincaId,
                 required String nombre,
                 Value<bool> activo = const Value.absent(),
+                Value<String?> paraQue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LotesCompanion.insert(
                 creadoEn: creadoEn,
@@ -10248,6 +10514,7 @@ class $$LotesTableTableManager
                 fincaId: fincaId,
                 nombre: nombre,
                 activo: activo,
+                paraQue: paraQue,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -12888,6 +13155,7 @@ typedef $$YoTableCreateCompanionBuilder = YoCompanion Function({
   Value<int> id,
   Value<String?> usuarioId,
   Value<String?> fincaActivaId,
+  Value<String?> datosDe,
   required String dispositivoId,
   Value<bool> letraGrande,
   Value<bool> soloWifiFotos,
@@ -12896,6 +13164,7 @@ typedef $$YoTableUpdateCompanionBuilder = YoCompanion Function({
   Value<int> id,
   Value<String?> usuarioId,
   Value<String?> fincaActivaId,
+  Value<String?> datosDe,
   Value<String> dispositivoId,
   Value<bool> letraGrande,
   Value<bool> soloWifiFotos,
@@ -12921,6 +13190,11 @@ class $$YoTableFilterComposer extends Composer<_$BaseLocal, $YoTable> {
 
   ColumnFilters<String> get fincaActivaId => $composableBuilder(
     column: $table.fincaActivaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get datosDe => $composableBuilder(
+    column: $table.datosDe,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12963,6 +13237,11 @@ class $$YoTableOrderingComposer extends Composer<_$BaseLocal, $YoTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get datosDe => $composableBuilder(
+    column: $table.datosDe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get dispositivoId => $composableBuilder(
     column: $table.dispositivoId,
     builder: (column) => ColumnOrderings(column),
@@ -12997,6 +13276,9 @@ class $$YoTableAnnotationComposer extends Composer<_$BaseLocal, $YoTable> {
     column: $table.fincaActivaId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get datosDe =>
+      $composableBuilder(column: $table.datosDe, builder: (column) => column);
 
   GeneratedColumn<String> get dispositivoId => $composableBuilder(
     column: $table.dispositivoId,
@@ -13045,6 +13327,7 @@ class $$YoTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String?> usuarioId = const Value.absent(),
                 Value<String?> fincaActivaId = const Value.absent(),
+                Value<String?> datosDe = const Value.absent(),
                 Value<String> dispositivoId = const Value.absent(),
                 Value<bool> letraGrande = const Value.absent(),
                 Value<bool> soloWifiFotos = const Value.absent(),
@@ -13052,6 +13335,7 @@ class $$YoTableTableManager
                 id: id,
                 usuarioId: usuarioId,
                 fincaActivaId: fincaActivaId,
+                datosDe: datosDe,
                 dispositivoId: dispositivoId,
                 letraGrande: letraGrande,
                 soloWifiFotos: soloWifiFotos,
@@ -13061,6 +13345,7 @@ class $$YoTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String?> usuarioId = const Value.absent(),
                 Value<String?> fincaActivaId = const Value.absent(),
+                Value<String?> datosDe = const Value.absent(),
                 required String dispositivoId,
                 Value<bool> letraGrande = const Value.absent(),
                 Value<bool> soloWifiFotos = const Value.absent(),
@@ -13068,6 +13353,7 @@ class $$YoTableTableManager
                 id: id,
                 usuarioId: usuarioId,
                 fincaActivaId: fincaActivaId,
+                datosDe: datosDe,
                 dispositivoId: dispositivoId,
                 letraGrande: letraGrande,
                 soloWifiFotos: soloWifiFotos,

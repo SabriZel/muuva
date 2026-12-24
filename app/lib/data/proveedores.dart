@@ -93,8 +93,21 @@ final filasAnimalesProvider = Provider<AsyncValue<List<FilaAnimalLista>>>((
   }
   final a = animales.value, m = marcas.value, l = lotes.value;
   if (a == null || m == null || l == null) return const AsyncValue.loading();
-  return AsyncValue.data(armarFilas(a, marcas: m, lotes: l));
+  return AsyncValue.data(
+    armarFilas(
+      a,
+      marcas: m,
+      lotes: l,
+      nombres: ref.watch(nombresCategoriasProvider),
+    ),
+  );
 });
+
+/// Cómo llama la finca activa a cada categoría ("Vaquillona" en vez de
+/// "Vaquilla"). Solo cambia lo que se ve.
+final nombresCategoriasProvider = Provider<NombresCategorias>(
+  (ref) => NombresCategorias.de(ref.watch(fincaActivaProvider).value),
+);
 
 /// Las reglas de la finca activa (edad de destete, edad adulta…).
 final reglasProvider = Provider<ReglasFinca>((ref) {

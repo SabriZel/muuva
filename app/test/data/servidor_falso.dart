@@ -1,12 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:muuva/data/remoto/servidor_equipo.dart';
 import 'package:muuva/data/sync/servidor_sync.dart';
 import 'package:muuva/domain/domain.dart';
 
 /// Un servidor en memoria con las reglas que importan para sincronizar:
 /// `seq` de una sola secuencia, gana el `actualizado_en` más nuevo, lo que
 /// solo se agrega ignora duplicados, y se puede cortar la señal.
-class ServidorFalso implements ServidorSync {
+class ServidorFalso implements ServidorSync, ServidorEquipo {
   final tablas = <String, Map<String, Map<String, Object?>>>{};
   final fotos = <String, Uint8List>{};
   var _seq = 0;
@@ -50,6 +51,32 @@ class ServidorFalso implements ServidorSync {
       }
     }
     final t = tablas[tabla] ??= {};
+    // Como la llave foránea de eventos → animales.
+    if (tabla == 'eventos') {
+      final animales = tablas['animales'] ?? {};
+      for (final f in filas) {
+        final animal = f['animal_id'];
+        if (animal != null && !animales.containsKey(animal)) {
+          throw const RechazoDelServidor(codigo: '23503', detalle: 'falta');
+        }
+      }
+    }
+    // Como la llave única de animales (finca, marca, número).
+    if (tabla == 'animales') {
+      for (final f in filas) {
+        final otro = t.values.any(
+          (a) =>
+              a['id'] != f['id'] &&
+              f['numero'] != null &&
+              a['finca_id'] == f['finca_id'] &&
+              a['marca_id'] == f['marca_id'] &&
+              a['numero'] == f['numero'],
+        );
+        if (otro) {
+          throw const RechazoDelServidor(codigo: '23505', detalle: 'repetido');
+        }
+      }
+    }
     for (final f in filas) {
       final id = f[columnaId(tabla)]! as String;
       final antes = t[id];
@@ -118,6 +145,76 @@ class ServidorFalso implements ServidorSync {
     final f = fotos[ruta];
     if (f == null) throw const ErrorDeRed('no está');
     return f;
+  }
+
+  @override
+  Future<FilaServidor?> buscarAnimal({
+    required String fincaId,
+    required String marcaId,
+    required String numero,
+  }) async {
+    _senal();
+    for (final a in (tablas['animales'] ?? {}).values) {
+      if (a['finca_id'] == fincaId &&
+          a['marca_id'] == marcaId &&
+          a['numero'] == numero) {
+        return Map<String, dynamic>.of(a);
+      }
+    }
+    return null;
+  }
+
+  /// Si no es null, el equipo responde como si quien pide no fuera dueño.
+  bool equipoRechaza = false;
+
+  @override
+  Future<FilaServidor> invitar({
+    required String id,
+    required String fincaId,
+    required String correo,
+    required String rol,
+  }) async {
+    _senal();
+    if (equipoRechaza) {
+      throw const RechazoDelServidor(codigo: '42501', detalle: 'no');
+    }
+    agregar('invitaciones', {
+      'id': id,
+      'finca_id': fincaId,
+      'correo': correo,
+      'rol': rol,
+      'creado_por': 'dueno',
+      'creado_en': DateTime.now().toUtc().toIso8601String(),
+    });
+    return Map<String, dynamic>.of(tablas['invitaciones']![id]!);
+  }
+
+  @override
+  Future<FilaServidor> retirarInvitacion(String id) async {
+    _senal();
+    final f = tablas['invitaciones']![id]!;
+    _seq++;
+    f
+      ..['anulada_en'] = DateTime.now().toUtc().toIso8601String()
+      ..['seq'] = _seq;
+    return Map<String, dynamic>.of(f);
+  }
+
+  @override
+  Future<FilaServidor> quitarAcceso({
+    required String fincaId,
+    required String usuarioId,
+  }) async {
+    _senal();
+    if (equipoRechaza) {
+      throw const RechazoDelServidor(codigo: '42501', detalle: 'no');
+    }
+    final f = tablas['usuarios_finca']!['$fincaId:$usuarioId']!;
+    _seq++;
+    f
+      ..['activo'] = false
+      ..['seq'] = _seq;
+    return Map<String, dynamic>.of(f);
   }
 
   /// Las filas de [tabla] (sin `seq`).

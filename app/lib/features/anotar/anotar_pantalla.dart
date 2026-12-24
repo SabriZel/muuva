@@ -1291,7 +1291,7 @@ String _nombre(FilaAnimalLista f) {
       ? (f.animal.arete == null ? null : 'Arete ${f.animal.arete}')
       : '${f.sigla} ${f.animal.numero}';
   if (identificacion == null) return f.nombre;
-  final nombre = f.animal.nombre ?? f.calculado.categoria.nombre;
+  final nombre = f.animal.nombre ?? f.tipo;
   return '$identificacion · $nombre';
 }
 

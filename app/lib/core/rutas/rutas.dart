@@ -6,6 +6,11 @@ import '../../data/proveedores.dart';
 import '../../data/repositorios/entrada_repositorio.dart';
 import '../../domain/domain.dart';
 import '../../features/agregar/agregar_pantalla.dart';
+import '../../features/ajustes/ajustes_pantalla.dart';
+import '../../features/ajustes/categorias_pantalla.dart';
+import '../../features/ajustes/equipo_pantalla.dart';
+import '../../features/ajustes/lotes_pantalla.dart';
+import '../../features/ajustes/marcas_pantalla.dart';
 import '../../features/animales/animales_pantalla.dart';
 import '../../features/animales/ficha_pantalla.dart';
 import '../../features/anotar/anotar_pantalla.dart';
@@ -18,7 +23,6 @@ import '../../features/inicio/resumen_pantalla.dart';
 import '../catalogo/catalogo.dart';
 import '../marca/muuva_colores.dart';
 import '../textos.dart';
-import '../widgets/widgets.dart';
 import 'pantalla_pendiente.dart';
 
 /// Direcciones de las pantallas. Usar siempre estas constantes.
@@ -36,8 +40,12 @@ abstract final class Rutas {
   static const String resumen = '/resumen';
   static const String ajustes = '/ajustes';
 
-  /// "Lo guardado": se abre al tocar el estado de guardado.
-  static const String guardado = '/guardado';
+  /// "Lo guardado" (dentro de Ajustes): se abre al tocar el estado.
+  static const String guardado = '/ajustes/guardado';
+  static const String ajustesMarcas = '/ajustes/marcas';
+  static const String ajustesLotes = '/ajustes/lotes';
+  static const String ajustesCategorias = '/ajustes/categorias';
+  static const String ajustesEquipo = '/ajustes/equipo';
 
   /// Solo en modo debug: todos los componentes base.
   static const String catalogo = '/catalogo';
@@ -56,6 +64,10 @@ abstract final class Rutas {
   /// Mis animales solo con los animales de un aviso de Inicio.
   static String animalesDelAviso(TipoAviso aviso) =>
       Uri(path: animales, queryParameters: {'aviso': aviso.name}).toString();
+
+  /// Mis animales con un lote ya elegido.
+  static String animalesDelLote(String loteId) =>
+      Uri(path: animales, queryParameters: {'lote': loteId}).toString();
 
   /// Anotar [que] con [ids] ya elegidos (desde un aviso de Inicio).
   static String anotarVarios(
@@ -140,6 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return AnimalesPantalla(
             filtro: FiltroAnimales.values.asNameMap()[q['filtro']],
             aviso: TipoAviso.values.asNameMap()[q['aviso']],
+            loteId: q['lote'],
           );
         },
       ),
@@ -189,7 +202,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Rutas.guardado,
         builder: (context, state) => const GuardadoPantalla(),
       ),
-      _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),
+      GoRoute(
+        path: Rutas.ajustes,
+        builder: (context, state) => const AjustesPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.ajustesMarcas,
+        builder: (context, state) => const MarcasPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.ajustesLotes,
+        builder: (context, state) => const LotesPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.ajustesCategorias,
+        builder: (context, state) => const CategoriasPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.ajustesEquipo,
+        builder: (context, state) => const EquipoPantalla(),
+      ),
       if (mostrarCatalogo)
         GoRoute(
           path: Rutas.catalogo,
@@ -211,28 +243,3 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-/// Las pantallas que todavía no existen se ven dentro del armazón, con el
-/// menú, para poder ir a las demás.
-GoRoute _pendiente(String path, String titulo, Destino destino) => GoRoute(
-  path: path,
-  builder: (context, state) =>
-      _PendienteConMenu(titulo: titulo, destino: destino),
-);
-
-class _PendienteConMenu extends ConsumerWidget {
-  const _PendienteConMenu({required this.titulo, required this.destino});
-
-  final String titulo;
-  final Destino destino;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final finca = ref.watch(fincaActivaProvider).value;
-    return ArmazonMuuva(
-      actual: destino,
-      nombreFinca: finca?.nombre ?? 'Mi finca',
-      child: PantallaPendiente(titulo: titulo),
-    );
-  }
-}

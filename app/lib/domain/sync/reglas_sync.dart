@@ -156,9 +156,7 @@ String mensajeDeRechazo(String? codigo, String tabla) {
     _ => 'esto',
   };
   return switch (codigo) {
-    '23505' when tabla == 'animales' =>
-      'Ya había un animal con esa identificación en la finca. Revisa si es el '
-          'mismo.',
+    '23505' when tabla == 'animales' => mensajeAnimalRepetido,
     '23505' => 'Ya estaba cargado en el servidor.',
     '42501' => 'No tienes permiso para anotar $cosa en esta finca.',
     '23503' =>
@@ -196,6 +194,22 @@ enum SituacionGuardado {
 
 /// La situación y cuántas cosas cuenta.
 typedef EstadoDeGuardado = ({SituacionGuardado situacion, int cuantas});
+
+/// El servidor ya tiene un animal con la misma marca y número.
+const mensajeAnimalRepetido =
+    'Ya había un animal con esa identificación en la finca. Revisa si es el '
+    'mismo.';
+
+/// Si una fila rechazada es un animal con la identificación repetida: se
+/// resuelve con "Es el mismo" o "Es otro".
+bool esAnimalRepetido({
+  required String tabla,
+  required String operacion,
+  required String? error,
+}) =>
+    tabla == 'animales' &&
+    operacion == 'insert' &&
+    error == mensajeAnimalRepetido;
 
 /// El estado de guardado: primero los errores, después lo que falta subir.
 EstadoDeGuardado estadoDeGuardado({

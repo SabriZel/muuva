@@ -8,6 +8,7 @@ import '../../core/rutas/rutas.dart';
 import '../../domain/domain.dart';
 
 abstract final class TextosInicio {
+  static const ajustes = 'Ajustes';
   static const hoyTienesQueHacer = 'Hoy tienes que hacer';
   static const todoAlDia = 'Todo al día. Buen trabajo.';
   static const anotarAlgo = 'Anotar algo';

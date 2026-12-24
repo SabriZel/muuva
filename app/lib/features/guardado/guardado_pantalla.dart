@@ -13,6 +13,7 @@ import '../../data/local/base_local.dart' show EntradaCola;
 import '../../data/proveedores.dart';
 import '../../data/sync/sincronizacion.dart';
 import '../../domain/domain.dart';
+import '../ajustes/comun_ajustes.dart' show guardarConAviso;
 import 'comun_guardado.dart';
 
 /// "Lo guardado": el estado de guardado en grande, "Subir ahora", la opción
@@ -70,7 +71,7 @@ class GuardadoPantalla extends ConsumerWidget {
                       anterior: TextosGuardado.volver,
                       onPressed: () => context.canPop()
                           ? context.pop()
-                          : context.go(Rutas.inicio),
+                          : context.go(Rutas.ajustes),
                     ),
                   ),
                 ),
@@ -198,14 +199,42 @@ class _SoloWifi extends ConsumerWidget {
   }
 }
 
-class _Rechazada extends StatelessWidget {
+class _Rechazada extends ConsumerWidget {
   const _Rechazada({required this.entrada, required this.hoy});
 
   final EntradaCola entrada;
   final DateTime hoy;
 
+  Future<void> _esElMismo(BuildContext context, WidgetRef ref) async {
+    final ok = await guardarConAviso(
+      context,
+      () => ref.read(sincronizadorProvider).esElMismo(entrada.id),
+      listo: TextosGuardado.unidos,
+    );
+    if (ok) await ref.read(sincronizacionProvider.notifier).subirAhora();
+  }
+
+  Future<void> _esOtro(BuildContext context, WidgetRef ref) async {
+    final numero = await showDialog<String>(
+      context: context,
+      builder: (context) => const _NumeroNuevo(),
+    );
+    if (numero == null || !context.mounted) return;
+    final ok = await guardarConAviso(
+      context,
+      () => ref.read(sincronizadorProvider).esOtro(entrada.id, numero),
+      listo: TextosGuardado.cambiado,
+    );
+    if (ok) await ref.read(sincronizacionProvider.notifier).subirAhora();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repetido = esAnimalRepetido(
+      tabla: entrada.tabla,
+      operacion: entrada.operacion,
+      error: entrada.ultimoError,
+    );
     Map<String, Object?> fila;
     try {
       fila = (jsonDecode(entrada.payload) as Map).cast<String, Object?>();
@@ -234,8 +263,75 @@ class _Rechazada extends StatelessWidget {
             entrada.ultimoError ?? '',
             style: MuuvaTexto.detalle.copyWith(color: Estado.problema.tinta),
           ),
+          if (repetido) ...[
+            const SizedBox(height: MuuvaMedidas.e12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                BotonSecundario(
+                  texto: TextosGuardado.esElMismo,
+                  expandido: false,
+                  onPressed: () => _esElMismo(context, ref),
+                ),
+                BotonSecundario(
+                  texto: TextosGuardado.esOtro,
+                  expandido: false,
+                  onPressed: () => _esOtro(context, ref),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// "Es otro": pide la identificación nueva para el animal que se cargó.
+class _NumeroNuevo extends StatefulWidget {
+  const _NumeroNuevo();
+
+  @override
+  State<_NumeroNuevo> createState() => _NumeroNuevoState();
+}
+
+class _NumeroNuevoState extends State<_NumeroNuevo> {
+  final _numero = TextEditingController();
+
+  @override
+  void dispose() {
+    _numero.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(TextosGuardado.esOtro),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(TextosGuardado.esOtroDetalle),
+          const SizedBox(height: MuuvaMedidas.e12),
+          Campo(
+            etiqueta: TextosGuardado.numeroNuevo,
+            controller: _numero,
+            autofocus: true,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text(TextosGuardado.cancelar),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _numero.text),
+          child: const Text(TextosGuardado.cambiar),
+        ),
+      ],
     );
   }
 }
