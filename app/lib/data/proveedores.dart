@@ -29,6 +29,9 @@ final baseLocalProvider = Provider<BaseLocal>((ref) {
 /// El día de hoy (para los cálculos).
 final hoyProvider = Provider<DateTime>((ref) => soloDia(DateTime.now()));
 
+/// La hora de ahora, para el saludo de Inicio (las pruebas la fijan).
+final ahoraProvider = Provider<DateTime>((ref) => DateTime.now());
+
 final fincasRepositorioProvider = Provider<FincasRepositorio>(
   (ref) => FincasRepositorio(ref.watch(baseLocalProvider)),
 );
@@ -91,6 +94,34 @@ final filasAnimalesProvider = Provider<AsyncValue<List<FilaAnimalLista>>>((
   final a = animales.value, m = marcas.value, l = lotes.value;
   if (a == null || m == null || l == null) return const AsyncValue.loading();
   return AsyncValue.data(armarFilas(a, marcas: m, lotes: l));
+});
+
+/// Las reglas de la finca activa (edad de destete, edad adulta…).
+final reglasProvider = Provider<ReglasFinca>((ref) {
+  final finca = ref.watch(fincaActivaProvider).value;
+  return finca == null ? const ReglasFinca() : ReglasFinca.de(finca);
+});
+
+/// Los avisos de "Hoy tienes que hacer" de la finca activa en [hoyProvider].
+final avisosProvider = Provider<AsyncValue<List<Aviso>>>((ref) {
+  final animales = ref.watch(animalesProvider);
+  final marcas = ref.watch(marcasProvider);
+  if (animales.hasError) {
+    return AsyncValue.error(animales.error!, animales.stackTrace!);
+  }
+  final a = animales.value, m = marcas.value;
+  if (a == null || m == null) return const AsyncValue.loading();
+  return AsyncValue.data(
+    avisosDeHoy(
+      a,
+      ref.watch(hoyProvider),
+      ref.watch(reglasProvider),
+      marcasSinFierro: {
+        for (final marca in m)
+          if (!marca.conFierro) marca.id,
+      },
+    ),
+  );
 });
 
 /// Un animal calculado en [hoyProvider], o `null` si no existe.

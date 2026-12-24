@@ -8,6 +8,7 @@ import '../modelos/animal.dart';
 import '../modelos/fecha.dart';
 import '../modelos/finca.dart';
 import 'animal_calculado.dart';
+import 'avisos.dart';
 import 'vigentes.dart';
 
 /// Los 9 mosaicos de "¿Qué pasó?", en el orden del boceto (celular).
@@ -505,10 +506,17 @@ String queVaAPasar(
     case QueAnotar.compra:
       return 'Después cargas los animales que llegaron: entran al stock.';
     case QueAnotar.venta:
-      return varios
-          ? 'Salen del stock. El peso y la plata se reparten entre los $n '
-                'por su último peso.'
-          : 'Sale del stock.';
+      final retiro = enRetiroAlVender(b, rebano);
+      final ojo = retiro == null
+          ? ''
+          : '${retiro.n == 1 ? (varios ? 'Uno está' : 'Está') : '${retiro.n} están'}'
+                ' en retiro hasta el ${fechaCorta(retiro.hasta, hoy: b.fecha)}: '
+                'todavía no conviene venderl${retiro.n == 1 ? 'o' : 'os'}. ';
+      return ojo +
+          (varios
+              ? 'Salen del stock. El peso y la plata se reparten entre los $n '
+                    'por su último peso.'
+              : 'Sale del stock.');
     case QueAnotar.baja:
       if (b.causa == CausaBaja.noAparece) {
         return 'Queda como "no aparece" ${reglas.diasNoAparece} días. Si '
@@ -516,6 +524,26 @@ String queVaAPasar(
       }
       return 'Sale del stock.';
   }
+}
+
+/// En una venta: cuántos de los elegidos siguen en retiro en la fecha de
+/// la venta y hasta cuándo (el último). `null` si ninguno.
+({int n, DateTime hasta})? enRetiroAlVender(
+  BorradorAnotacion b,
+  Iterable<AnimalCalculado> rebano,
+) {
+  if (b.que != QueAnotar.venta) return null;
+  final ids = b.animalIds.toSet();
+  var n = 0;
+  DateTime? hasta;
+  for (final a in rebano) {
+    if (!ids.contains(a.id)) continue;
+    final fin = finDeRetiro(a, b.fecha);
+    if (fin == null) continue;
+    n++;
+    if (hasta == null || fin.isAfter(hasta)) hasta = fin;
+  }
+  return hasta == null ? null : (n: n, hasta: hasta);
 }
 
 /// El aviso de abajo al guardar: "Parto guardado".

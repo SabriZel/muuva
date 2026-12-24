@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/proveedores.dart';
 import '../../data/repositorios/entrada_repositorio.dart';
-import '../../domain/modelos/fecha.dart';
+import '../../domain/domain.dart';
 import '../../features/agregar/agregar_pantalla.dart';
 import '../../features/animales/animales_pantalla.dart';
 import '../../features/animales/ficha_pantalla.dart';
@@ -12,6 +12,8 @@ import '../../features/anotar/anotar_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
 import '../../features/entrar/entrar_pantalla.dart';
 import '../../features/importar/importar_pantalla.dart';
+import '../../features/inicio/inicio_pantalla.dart';
+import '../../features/inicio/resumen_pantalla.dart';
 import '../catalogo/catalogo.dart';
 import '../marca/muuva_colores.dart';
 import '../textos.dart';
@@ -42,6 +44,28 @@ abstract final class Rutas {
   /// Anotar con [animalId] ya elegido (desde la ficha).
   static String anotarA(String animalId) =>
       Uri(path: anotar, queryParameters: {'animal': animalId}).toString();
+
+  /// Mis animales con un filtro ya elegido.
+  static String animalesCon(FiltroAnimales filtro) =>
+      Uri(path: animales, queryParameters: {'filtro': filtro.name}).toString();
+
+  /// Mis animales solo con los animales de un aviso de Inicio.
+  static String animalesDelAviso(TipoAviso aviso) =>
+      Uri(path: animales, queryParameters: {'aviso': aviso.name}).toString();
+
+  /// Anotar [que] con [ids] ya elegidos (desde un aviso de Inicio).
+  static String anotarVarios(
+    QueAnotar que,
+    List<String> ids, {
+    String? producto,
+  }) => Uri(
+    path: anotar,
+    queryParameters: {
+      'que': que.name,
+      'animales': ids.join(','),
+      'producto': ?producto,
+    },
+  ).toString();
 
   /// Agregar los animales de una compra (Anotar → Compra).
   static String agregarCompra({String? vendedor, required DateTime fecha}) =>
@@ -101,10 +125,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Rutas.bienvenida,
         builder: (context, state) => const BienvenidaPantalla(),
       ),
-      _pendiente(Rutas.inicio, Textos.inicio, Destino.inicio),
+      GoRoute(
+        path: Rutas.inicio,
+        builder: (context, state) => const InicioPantalla(),
+      ),
       GoRoute(
         path: Rutas.animales,
-        builder: (context, state) => const AnimalesPantalla(),
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return AnimalesPantalla(
+            filtro: FiltroAnimales.values.asNameMap()[q['filtro']],
+            aviso: TipoAviso.values.asNameMap()[q['aviso']],
+          );
+        },
       ),
       GoRoute(
         path: Rutas.ficha,
@@ -131,10 +164,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Rutas.anotar,
-        builder: (context, state) =>
-            AnotarPantalla(animalId: state.uri.queryParameters['animal']),
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return AnotarPantalla(
+            animalId: q['animal'],
+            que: QueAnotar.values.asNameMap()[q['que']],
+            animalIds: [
+              for (final id in (q['animales'] ?? '').split(','))
+                if (id.isNotEmpty) id,
+            ],
+            producto: q['producto'],
+          );
+        },
       ),
-      _pendiente(Rutas.resumen, Textos.resumen, Destino.resumen),
+      GoRoute(
+        path: Rutas.resumen,
+        builder: (context, state) => const ResumenPantalla(),
+      ),
       _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),
       if (mostrarCatalogo)
         GoRoute(

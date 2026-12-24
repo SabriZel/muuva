@@ -377,6 +377,7 @@ class FiltrosLista {
     this.buscado = '',
     this.marcaId,
     this.loteId,
+    this.ids,
   });
 
   final FiltroAnimales filtro;
@@ -388,6 +389,10 @@ class FiltrosLista {
   /// `null` = todos los lotes.
   final String? loteId;
 
+  /// Solo estos animales (los de un aviso de Inicio), estén o no en la
+  /// finca: reemplaza a [filtro]. `null` = sin esta limitación.
+  final Set<String>? ids;
+
   FiltrosLista con({
     FiltroAnimales? filtro,
     String? buscado,
@@ -398,6 +403,7 @@ class FiltrosLista {
     buscado: buscado ?? this.buscado,
     marcaId: marcaId == null ? this.marcaId : marcaId(),
     loteId: loteId == null ? this.loteId : loteId(),
+    ids: filtro != null ? null : ids,
   );
 }
 
@@ -411,7 +417,11 @@ List<FilaAnimalLista> filtrarFilas(
   final quedan = <(int, int, FilaAnimalLista)>[];
   for (var i = 0; i < filas.length; i++) {
     final f = filas[i];
-    if (!filtros.filtro.deja(f.calculado)) continue;
+    if (filtros.ids case final ids?) {
+      if (!ids.contains(f.id)) continue;
+    } else if (!filtros.filtro.deja(f.calculado)) {
+      continue;
+    }
     if (filtros.marcaId != null && f.animal.marcaId != filtros.marcaId) {
       continue;
     }

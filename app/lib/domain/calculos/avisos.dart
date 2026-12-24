@@ -19,8 +19,16 @@ enum TipoAviso {
   /// Abre Anotar vacuna con el producto y los animales ya elegidos.
   vacuna,
 
+  /// Animales con una vacuna o un tratamiento cuyos días de retiro todavía
+  /// no pasaron: no se venden. Abre la lista de esos animales.
+  enRetiro,
+
   /// Abre Mis animales → Vacías.
   vacias,
+
+  /// Servidas hace [diasParaTacto] días o más, sin tacto: abre la lista de
+  /// esas vacas.
+  servidasSinTacto,
 
   /// Abre Anotar destete con esos terneros.
   destetar,
@@ -33,7 +41,12 @@ enum TipoAviso {
 
   /// Destetados que todavía no tienen puesto el fierro de su dueño: abre la
   /// lista de esos animales para ponerles la identificación.
-  sinFierro,
+  sinFierro;
+
+  /// El botón de la tarjeta: "Anotar" abre Anotar con los animales ya
+  /// elegidos; los demás, "Ver", abren la lista. No hay "Marcar hecho": el
+  /// aviso se va solo cuando se anota lo que corresponde.
+  bool get abreAnotar => this == vacuna || this == destetar;
 }
 
 /// Qué tan urgente es: lo atrasado primero, después lo de hoy, después lo de
@@ -70,6 +83,9 @@ const diasAvisoAdelante = 7;
 
 /// Días de atraso hasta los que se avisa un parto.
 const diasPartoAtrasado = 15;
+
+/// Días después del servicio desde los que se avisa que falta el tacto.
+const diasParaTacto = 45;
 
 /// Calcula los avisos de [rebano] (ya calculado en [hoy]). Solo cuentan los
 /// animales en la finca, salvo el aviso de los que no aparecen.
@@ -122,6 +138,22 @@ List<Aviso> avisosDeHoy(
     );
   }
 
+  // En retiro: hasta el último día de retiro de cada animal.
+  final retiros = [
+    for (final a in enFinca)
+      if (finDeRetiro(a, hoyDia) case final f?) (a.id, f),
+  ];
+  if (retiros.isNotEmpty) {
+    avisos.add(
+      Aviso(
+        tipo: TipoAviso.enRetiro,
+        animalIds: [for (final r in retiros) r.$1]..sort(),
+        urgencia: Urgencia.pendiente,
+        fecha: retiros.map((r) => r.$2).reduce((a, b) => a.isAfter(b) ? a : b),
+      ),
+    );
+  }
+
   void sinFecha(TipoAviso tipo, Iterable<AnimalCalculado> animales) {
     final ids = [for (final a in animales) a.id]..sort();
     if (ids.isNotEmpty) {
@@ -135,6 +167,22 @@ List<Aviso> avisosDeHoy(
     TipoAviso.vacias,
     enFinca.where((a) => a.reproductivo.estado == EstadoReproductivo.vacia),
   );
+  final servidas = [
+    for (final a in enFinca)
+      if (servidaSinTacto(a, hoyDia)) (a.id, a.reproductivo.desde!),
+  ];
+  if (servidas.isNotEmpty) {
+    avisos.add(
+      Aviso(
+        tipo: TipoAviso.servidasSinTacto,
+        animalIds: [for (final s in servidas) s.$1]..sort(),
+        urgencia: Urgencia.pendiente,
+        fecha: servidas
+            .map((s) => s.$2)
+            .reduce((a, b) => a.isBefore(b) ? a : b),
+      ),
+    );
+  }
   sinFecha(TipoAviso.destetar, enFinca.where((a) => _paraDestetar(a, reglas)));
   sinFecha(
     TipoAviso.toretesParaDecidir,
@@ -182,6 +230,33 @@ bool destetadoSinFierro(
     !marcasSinFierro.contains(a.animal.marcaId) &&
     (tiene(a.vigentes, TipoEvento.destete) ||
         cumplioMeses(a.animal, reglas.edadDesteteMeses, a.hoy, reglas));
+
+/// El día en que [a] sale del retiro (ya se puede vender), si en [hoy]
+/// todavía está en retiro por una vacuna o un tratamiento con días de retiro.
+/// Si hay varios, el último.
+DateTime? finDeRetiro(AnimalCalculado a, DateTime hoy) {
+  final hoyDia = soloDia(hoy);
+  DateTime? fin;
+  for (final e in a.vigentes) {
+    final dias = switch (e.datos) {
+      DatosVacuna(:final diasRetiro) => diasRetiro,
+      DatosTratamiento(:final diasRetiro) => diasRetiro,
+      _ => null,
+    };
+    if (dias == null || dias <= 0) continue;
+    final libre = sumarDias(soloDia(e.fecha), dias);
+    if (libre.isAfter(hoyDia) && (fin == null || libre.isAfter(fin))) {
+      fin = libre;
+    }
+  }
+  return fin;
+}
+
+/// Servida hace [diasParaTacto] días o más y sin tacto después.
+bool servidaSinTacto(AnimalCalculado a, DateTime hoy) =>
+    a.reproductivo.estado == EstadoReproductivo.servida &&
+    a.reproductivo.desde != null &&
+    diasEntre(a.reproductivo.desde!, soloDia(hoy)) >= diasParaTacto;
 
 String _clave(String producto) => producto.trim().toLowerCase();
 

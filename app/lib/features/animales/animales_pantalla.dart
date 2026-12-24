@@ -19,7 +19,13 @@ import 'panel_animal.dart';
 
 /// Mis animales: lista en el celular, tabla con panel en la computadora.
 class AnimalesPantalla extends ConsumerStatefulWidget {
-  const AnimalesPantalla({super.key});
+  const AnimalesPantalla({this.filtro, this.aviso, super.key});
+
+  /// El filtro con que abre (desde un aviso de Inicio: "Por parir").
+  final FiltroAnimales? filtro;
+
+  /// Abre solo con los animales de este aviso de Inicio.
+  final TipoAviso? aviso;
 
   @override
   ConsumerState<AnimalesPantalla> createState() => _AnimalesPantallaState();
@@ -28,6 +34,10 @@ class AnimalesPantalla extends ConsumerStatefulWidget {
 class _AnimalesPantallaState extends ConsumerState<AnimalesPantalla> {
   final _buscador = TextEditingController();
   var _filtros = const FiltrosLista();
+
+  /// Título del aviso con que se abrió, mientras se ven solo sus animales.
+  String? _deAviso;
+  bool _empezado = false;
 
   /// `null` fuera del modo de elegir varios.
   Set<String>? _elegidos;
@@ -61,6 +71,34 @@ class _AnimalesPantallaState extends ConsumerState<AnimalesPantalla> {
   void _limpiar() {
     _buscador.clear();
     _cambiar(const FiltrosLista());
+  }
+
+  /// Al abrir desde un aviso de Inicio: su filtro o sus animales.
+  void _empezar() {
+    if (_empezado) return;
+    final filtro = widget.filtro;
+    if (filtro != null) {
+      _filtros = FiltrosLista(filtro: filtro);
+      _empezado = true;
+      return;
+    }
+    final tipo = widget.aviso;
+    if (tipo == null) {
+      _empezado = true;
+      return;
+    }
+    final avisos = ref.read(avisosProvider).value;
+    if (avisos == null) return;
+    _empezado = true;
+    final aviso = avisos.where((a) => a.tipo == tipo).firstOrNull;
+    _filtros = FiltrosLista(ids: {...?aviso?.animalIds});
+    _deAviso = aviso == null
+        ? null
+        : textoDeAviso(
+            aviso,
+            ref.read(hoyProvider),
+            ref.read(reglasProvider),
+          ).titulo;
   }
 
   void _alternar(String id) {
@@ -143,6 +181,9 @@ class _AnimalesPantallaState extends ConsumerState<AnimalesPantalla> {
   @override
   Widget build(BuildContext context) {
     final filas = ref.watch(filasAnimalesProvider);
+    if (widget.aviso != null) ref.watch(avisosProvider);
+    _empezar();
+    if (_filtros.ids == null) _deAviso = null;
     final finca = ref.watch(fincaActivaProvider).value;
     final marcas = ref.watch(marcasProvider).value ?? const <Marca>[];
     final lotes = ref.watch(lotesProvider).value ?? const <Lote>[];
@@ -294,6 +335,7 @@ class _Celular extends StatelessWidget {
                       visibles: visibles.length,
                       filtros: filtros,
                       onLimpiar: estado._limpiar,
+                      deAviso: estado._deAviso,
                     ),
                   ],
                 ),
@@ -541,7 +583,7 @@ class _Chips extends StatelessWidget {
           if (f.principal)
             ChipMuuva(
               texto: f.texto,
-              activo: f == elegido,
+              activo: f == elegido && filtros.ids == null,
               onTap: () => estado._cambiar(filtros.con(filtro: f)),
             ),
         ChipMuuva(
@@ -568,14 +610,36 @@ class _Resultado extends StatelessWidget {
     required this.visibles,
     required this.filtros,
     required this.onLimpiar,
+    this.deAviso,
   });
 
   final int visibles;
   final FiltrosLista filtros;
   final VoidCallback onLimpiar;
 
+  /// Título del aviso de Inicio con que se abrió la lista.
+  final String? deAviso;
+
   @override
   Widget build(BuildContext context) {
+    if (deAviso case final titulo?) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                TextosAnimales.delAviso(titulo),
+                style: MuuvaTexto.etiqueta.copyWith(
+                  color: MuuvaColores.textoSecundario,
+                ),
+              ),
+            ),
+            BotonTexto(texto: TextosAnimales.verTodos, onPressed: onLimpiar),
+          ],
+        ),
+      );
+    }
     final filtrado =
         filtros.filtro != FiltroAnimales.todas ||
         filtros.buscado.trim().isNotEmpty ||
@@ -797,6 +861,13 @@ class _Computadora extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 18),
+            if (estado._deAviso != null)
+              _Resultado(
+                visibles: visibles.length,
+                filtros: filtros,
+                onLimpiar: estado._limpiar,
+                deAviso: estado._deAviso,
+              ),
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
