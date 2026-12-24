@@ -5,8 +5,10 @@ import 'core/marca/letra_grande.dart';
 import 'core/marca/tema.dart';
 import 'core/rutas/rutas.dart';
 import 'core/textos.dart';
+import 'features/guardado/comun_guardado.dart';
 
-/// Raíz de la app: tema de la marca, "Letra grande" y rutas.
+/// Raíz de la app: tema de la marca, "Letra grande", rutas y el estado de
+/// guardado (que también arranca la sincronización).
 class MuuvaApp extends ConsumerWidget {
   const MuuvaApp({super.key});
 
@@ -18,8 +20,9 @@ class MuuvaApp extends ConsumerWidget {
       locale: const Locale('es'),
       theme: temaMuuva(),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          EscalaDeLetra(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => EscalaDeLetra(
+        child: ConEstadoDeGuardado(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

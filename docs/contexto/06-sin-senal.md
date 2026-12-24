@@ -72,3 +72,14 @@ Drift en web usa SQLite WASM con almacenamiento OPFS o IndexedDB (lo elige Drift
 2. Cortar la señal a mitad de una subida → al volver no hay duplicados.
 3. Dos teléfonos sin señal pesan el mismo animal → al sincronizar hay dos pesajes.
 4. Capataz sincroniza → su base local no tiene ninguna fila de `eventos_plata`.
+
+## Cómo quedó (Parte 12)
+
+- **Reglas** en `domain/sync/reglas_sync.dart`: orden de tablas, tandas de 50 (cada fila va una vez, con su último dato), páginas de 500, `desdeSeq` (último − 1000), esperas de reintento, quién gana al bajar, mensajes de rechazo en palabras simples y el estado de guardado.
+- **Sincronizador** en `data/sync/sincronizador.dart`: sube la cola en orden con upsert (ignorando duplicados en las tablas que solo se agregan). Si el servidor rechaza un grupo, prueba fila por fila y marca solo las malas con `ultimo_error`. Un error de red deja todo como estaba. Baja por `seq` tabla por tabla, guardando cada página en una transacción junto con `sync_estado` (clave `finca:tabla`). En las cosas editables no pisa una copia local más nueva. También sube la cola de fotos y baja una foto la primera vez que se abre.
+- **Cuándo corre** (`data/sync/sincronizacion.dart`): al abrir la app con una finca, al volver la señal o el wifi, cada 2 minutos, 3 s después de anotar algo y con "Subir ahora" (que también reintenta lo rechazado). Sin claves en `app/.env` no hace nada y el estado dice "Guardado en este celular".
+- **Estado de guardado:** abajo de la barra lateral en computadora. En celular es una franja arriba, que aparece solo cuando hay algo que contar (así Inicio queda como el boceto). Al tocarlo se abre **Lo guardado**: "Subir ahora", "Subir fotos solo con wifi" y "Cosas que no se pudieron subir". Esa lista se moverá a Ajustes en la Parte 13. Estado extra: con señal pero sin respuesta del servidor, "No se pudo subir. Se intenta de nuevo solo.".
+- **Primera carga:** si la finca nunca bajó en este celular y no tiene animales, se ve "Trayendo tus animales… X de Y" encima de todo. Sin señal: "Probar de nuevo" o "Seguir sin ellos por ahora".
+- **Fotos:** bucket privado `fotos` (migración `20261224000100_fotos_storage.sql`). Las ven los miembros de la finca (la primera carpeta de la ruta) y las suben dueño, capataz y peón. Nada para anon.
+- **Pendiente:** "Es el mismo / Es otro" para marca y número repetidos. Por ahora queda en "Cosas que no se pudieron subir" con el mensaje "Ya había un animal con esa identificación en la finca. Revisa si es el mismo.".
+- Cómo repetir las 4 pruebas: [pruebas-sin-senal.md](../pruebas-sin-senal.md).

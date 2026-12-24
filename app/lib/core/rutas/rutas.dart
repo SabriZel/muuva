@@ -11,6 +11,7 @@ import '../../features/animales/ficha_pantalla.dart';
 import '../../features/anotar/anotar_pantalla.dart';
 import '../../features/bienvenida/bienvenida_pantalla.dart';
 import '../../features/entrar/entrar_pantalla.dart';
+import '../../features/guardado/guardado_pantalla.dart';
 import '../../features/importar/importar_pantalla.dart';
 import '../../features/inicio/inicio_pantalla.dart';
 import '../../features/inicio/resumen_pantalla.dart';
@@ -34,6 +35,9 @@ abstract final class Rutas {
   static const String anotar = '/anotar';
   static const String resumen = '/resumen';
   static const String ajustes = '/ajustes';
+
+  /// "Lo guardado": se abre al tocar el estado de guardado.
+  static const String guardado = '/guardado';
 
   /// Solo en modo debug: todos los componentes base.
   static const String catalogo = '/catalogo';
@@ -180,6 +184,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.resumen,
         builder: (context, state) => const ResumenPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.guardado,
+        builder: (context, state) => const GuardadoPantalla(),
       ),
       _pendiente(Rutas.ajustes, Textos.ajustes, Destino.inicio),
       if (mostrarCatalogo)

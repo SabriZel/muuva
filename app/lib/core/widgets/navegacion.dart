@@ -217,6 +217,7 @@ class BarraLateral extends StatelessWidget {
     required this.guardado,
     this.alElegir,
     this.alTocarFinca,
+    this.alTocarGuardado,
     super.key,
   });
 
@@ -225,6 +226,7 @@ class BarraLateral extends StatelessWidget {
   final Guardado guardado;
   final AlElegirDestino? alElegir;
   final VoidCallback? alTocarFinca;
+  final VoidCallback? alTocarGuardado;
 
   @override
   Widget build(BuildContext context) {
@@ -311,7 +313,11 @@ class BarraLateral extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: MuuvaMedidas.e12),
-              EstadoGuardado(estado: guardado, caja: true),
+              EstadoGuardado(
+                estado: guardado,
+                caja: true,
+                alTocar: alTocarGuardado,
+              ),
             ],
           ),
         ),
@@ -426,26 +432,35 @@ class _BotonBarraLateral extends StatelessWidget {
 }
 
 /// Armazón de las pantallas principales: barra lateral desde 900 px y
-/// barra de abajo en celular.
+/// barra de abajo en celular. El estado de guardado sale de
+/// [GuardadoDeLaApp] si no se pasa [guardado]: en computadora va abajo de la
+/// barra lateral; en celular, arriba, solo cuando hay algo que contar.
 class ArmazonMuuva extends StatelessWidget {
   const ArmazonMuuva({
     required this.actual,
     required this.child,
     this.nombreFinca = 'Mi finca',
-    this.guardado = const TodoGuardado(),
+    this.guardado,
     this.alElegir,
+    this.conFranja = true,
     super.key,
   });
 
   final Destino actual;
   final Widget child;
   final String nombreFinca;
-  final Guardado guardado;
+  final Guardado? guardado;
+
+  /// `false` en la pantalla que ya muestra el estado en grande.
+  final bool conFranja;
   final AlElegirDestino? alElegir;
 
   @override
   Widget build(BuildContext context) {
     final ancho = MediaQuery.sizeOf(context).width;
+    final deLaApp = GuardadoDeLaApp.of(context);
+    final guardado = this.guardado ?? deLaApp?.guardado ?? const TodoGuardado();
+    final alTocarGuardado = deLaApp?.alTocar;
     if (MuuvaMedidas.esComputadora(ancho)) {
       return Scaffold(
         body: Row(
@@ -456,15 +471,38 @@ class ArmazonMuuva extends StatelessWidget {
               nombreFinca: nombreFinca,
               guardado: guardado,
               alElegir: alElegir,
+              alTocarGuardado: alTocarGuardado,
             ),
             Expanded(child: child),
           ],
         ),
       );
     }
+    // En celular, "Todo guardado" no ocupa lugar (así queda como el boceto).
+    final franja = switch (guardado) {
+      TodoGuardado() || SoloEnElCelular() => false,
+      _ => conFranja,
+    };
     return Scaffold(
       extendBody: true,
-      body: child,
+      body: franja
+          ? Column(
+              children: [
+                EstadoGuardado(
+                  estado: guardado,
+                  franja: true,
+                  alTocar: alTocarGuardado,
+                ),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: child,
+                  ),
+                ),
+              ],
+            )
+          : child,
       bottomNavigationBar: BarraAbajo(actual: actual, alElegir: alElegir),
     );
   }
