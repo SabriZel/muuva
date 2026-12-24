@@ -168,6 +168,9 @@ void main() {
           matching: find.byType(Scrollable),
         ),
       );
+      // Que se vea entero, no solo asomado.
+      await tester.ensureVisible(find.text('Resumen'));
+      await tester.pumpAndSettle();
       final resumen = tester.getRect(find.text('Resumen'));
       expect(resumen.bottom, lessThanOrEqualTo(caja(tester).top));
       expect(caja(tester), antes, reason: 'el estado de guardado no se mueve');
@@ -310,20 +313,30 @@ void main() {
             EstadoGuardado(estado: PorSubir(1)),
             EstadoGuardado(estado: PorSubir(3)),
             EstadoGuardado(estado: SinSenal()),
+            EstadoGuardado(estado: SinSenal(1)),
+            EstadoGuardado(estado: SinSenal(3)),
+            EstadoGuardado(estado: Reintentando(3)),
+            EstadoGuardado(estado: NoSeSubio(1)),
+            EstadoGuardado(estado: NoSeSubio(2)),
+            EstadoGuardado(estado: SoloEnElCelular()),
           ],
         ),
       ),
     );
-    expect(find.text('Todo guardado · sincronizado'), findsOneWidget);
-    expect(
-      find.text('1 por subir · se sube cuando haya señal'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('3 por subir · se suben cuando haya señal'),
-      findsOneWidget,
-    );
-    expect(find.text('Sin señal: se guarda en el celular'), findsOneWidget);
+    for (final texto in [
+      'Todo guardado · sincronizado',
+      'Subiendo 1…',
+      'Subiendo 3…',
+      'Sin señal: se guarda en el celular',
+      'Sin señal: 1 guardado en el celular',
+      'Sin señal: 3 guardados en el celular',
+      'No se pudo subir. Se intenta de nuevo solo.',
+      '1 no se pudo subir · ver',
+      '2 no se pudieron subir · ver',
+      'Guardado en este celular',
+    ]) {
+      expect(find.text(texto), findsOneWidget, reason: texto);
+    }
   });
 
   testWidgets('Un aviso con acción muestra su botón y lo atiende', (

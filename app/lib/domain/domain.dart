@@ -21,3 +21,4 @@ export 'modelos/entrada.dart';
 export 'modelos/fecha.dart';
 export 'modelos/finca.dart';
 export 'modelos/marca_lote.dart';
+export 'sync/reglas_sync.dart';

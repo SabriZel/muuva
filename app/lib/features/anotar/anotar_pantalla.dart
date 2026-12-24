@@ -553,7 +553,6 @@ class _AnotarPantallaState extends ConsumerState<AnotarPantalla> {
     return ArmazonMuuva(
       actual: Destino.anotar,
       nombreFinca: finca?.nombre ?? 'Mi finca',
-      guardado: haySenal ? const TodoGuardado() : const SinSenal(),
       child: SafeArea(
         bottom: false,
         child: computadora

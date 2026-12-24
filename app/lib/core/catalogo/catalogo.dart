@@ -551,9 +551,17 @@ class _CatalogoState extends ConsumerState<Catalogo> {
         SizedBox(height: 10),
         EstadoGuardado(estado: PorSubir(3)),
         SizedBox(height: 10),
-        EstadoGuardado(estado: SinSenal()),
+        EstadoGuardado(estado: SinSenal(3)),
+        SizedBox(height: 10),
+        EstadoGuardado(estado: Reintentando(3)),
+        SizedBox(height: 10),
+        EstadoGuardado(estado: NoSeSubio(1)),
+        SizedBox(height: 10),
+        EstadoGuardado(estado: SoloEnElCelular()),
         SizedBox(height: 14),
         EstadoGuardado(estado: TodoGuardado(), caja: true),
+        SizedBox(height: 14),
+        EstadoGuardado(estado: SinSenal(3), franja: true),
       ],
     );
   }
