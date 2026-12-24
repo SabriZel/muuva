@@ -35,6 +35,7 @@ Finca fincaDesdeFila(FincaGuardada f) => Finca(
   tamanoAprox: TamanoFinca.desdeCodigo(f.tamanoAprox),
   edadDesteteMeses: f.edadDesteteMeses,
   edadAdultoMeses: f.edadAdultoMeses,
+  nombresCategorias: leerNombresCategorias(f.nombresCategorias),
 );
 
 FincasCompanion filaDeFinca(Finca f, Control c) => FincasCompanion.insert(
@@ -44,6 +45,7 @@ FincasCompanion filaDeFinca(Finca f, Control c) => FincasCompanion.insert(
   tamanoAprox: Value(f.tamanoAprox?.codigo),
   edadDesteteMeses: Value(f.edadDesteteMeses),
   edadAdultoMeses: Value(f.edadAdultoMeses),
+  nombresCategorias: Value(jsonEncode(nombresParaGuardar(f.nombresCategorias))),
   creadoEn: c.creadoEn,
   creadoPor: c.creadoPor,
   actualizadoEn: c.actualizadoEn,
@@ -56,6 +58,7 @@ Map<String, Object?> fincaParaServidor(Finca f, Control c) => {
   'tamano_aprox': f.tamanoAprox?.codigo,
   'edad_destete_meses': f.edadDesteteMeses,
   'edad_adulto_meses': f.edadAdultoMeses,
+  'nombres_categorias': nombresParaGuardar(f.nombresCategorias),
   'creado_en': _momento(c.creadoEn),
   'creado_por': c.creadoPor,
   'actualizado_en': _momento(c.actualizadoEn),
@@ -99,14 +102,20 @@ Map<String, Object?> marcaParaServidor(Marca m, Control c) => {
   'actualizado_en': _momento(c.actualizadoEn),
 };
 
-Lote loteDesdeFila(LoteGuardado l) =>
-    Lote(id: l.id, fincaId: l.fincaId, nombre: l.nombre, activo: l.activo);
+Lote loteDesdeFila(LoteGuardado l) => Lote(
+  id: l.id,
+  fincaId: l.fincaId,
+  nombre: l.nombre,
+  activo: l.activo,
+  paraQue: ParaQueLote.desdeCodigo(l.paraQue),
+);
 
 LotesCompanion filaDeLote(Lote l, Control c) => LotesCompanion.insert(
   id: l.id,
   fincaId: l.fincaId,
   nombre: l.nombre,
   activo: Value(l.activo),
+  paraQue: Value(l.paraQue?.codigo),
   creadoEn: c.creadoEn,
   creadoPor: c.creadoPor,
   actualizadoEn: c.actualizadoEn,
@@ -117,6 +126,7 @@ Map<String, Object?> loteParaServidor(Lote l, Control c) => {
   'finca_id': l.fincaId,
   'nombre': l.nombre,
   'activo': l.activo,
+  'para_que': l.paraQue?.codigo,
   'creado_en': _momento(c.creadoEn),
   'creado_por': c.creadoPor,
   'actualizado_en': _momento(c.actualizadoEn),

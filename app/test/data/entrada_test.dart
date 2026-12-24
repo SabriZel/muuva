@@ -233,6 +233,39 @@ void main() {
     expect((await db.leerYo()).fincaActivaId, isNull);
   });
 
+  test('si entra otra persona, se borra lo que había en el celular', () async {
+    final entrada = repo();
+    await entrada.alEntrar(ana);
+    await entrada.empezar(nombreFinca: 'El Rodeo');
+    await entrada.salir();
+    expect(await db.select(db.fincas).get(), hasLength(1));
+
+    await entrada.alEntrar(
+      const UsuarioEntrado(id: 'otra', correo: 'otra@gmail.com'),
+    );
+    expect(await db.select(db.fincas).get(), isEmpty);
+    expect(await db.select(db.marcas).get(), isEmpty);
+    expect(await db.select(db.colaPorSubir).get(), isEmpty);
+    final yo = await db.leerYo();
+    expect(yo.usuarioId, 'otra');
+    expect(yo.datosDe, 'otra');
+    expect(
+      yo.dispositivoId,
+      isNotEmpty,
+      reason: 'el celular sigue siendo el mismo',
+    );
+  });
+
+  test('si vuelve la misma persona, lo guardado sigue ahí', () async {
+    final entrada = repo();
+    await entrada.alEntrar(ana);
+    final finca = await entrada.empezar(nombreFinca: 'El Rodeo');
+    await entrada.salir();
+    await entrada.alEntrar(ana);
+    expect(await db.select(db.fincas).get(), hasLength(1));
+    expect((await db.leerYo()).fincaActivaId, finca.id);
+  });
+
   test('salir deja el celular afuera', () async {
     final entrada = repo();
     await entrada.alEntrar(ana);

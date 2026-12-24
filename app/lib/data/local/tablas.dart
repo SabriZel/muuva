@@ -39,6 +39,10 @@ class Fincas extends Table with _Control {
   IntColumn get edadDesteteMeses => integer().withDefault(const Constant(8))();
   IntColumn get edadAdultoMeses => integer().withDefault(const Constant(24))();
 
+  /// Cómo llama la finca a cada categoría, en JSON (`{"vaquilla": "…"}`).
+  TextColumn get nombresCategorias =>
+      text().withDefault(const Constant('{}'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -66,6 +70,9 @@ class Invitaciones extends Table {
   TextColumn get creadoPor => text()();
   DateTimeColumn get creadoEn => dateTime()();
   DateTimeColumn get aceptadaEn => dateTime().nullable()();
+
+  /// El dueño la retiró antes de que la aceptaran.
+  DateTimeColumn get anuladaEn => dateTime().nullable()();
   IntColumn get seq => integer().nullable()();
 
   @override
@@ -97,6 +104,9 @@ class Lotes extends Table with _Control {
   TextColumn get fincaId => text()();
   TextColumn get nombre => text()();
   BoolColumn get activo => boolean().withDefault(const Constant(true))();
+
+  /// Para qué es: cria, recria, engorde, toros, vacas_secas (opcional).
+  TextColumn get paraQue => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -278,6 +288,10 @@ class Yo extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get usuarioId => text().nullable()();
   TextColumn get fincaActivaId => text().nullable()();
+
+  /// De quién son los datos guardados en el celular (queda al cerrar la
+  /// sesión). Si entra otra persona, se borran.
+  TextColumn get datosDe => text().nullable()();
 
   /// Identifica este celular en `eventos.dispositivo_id`.
   TextColumn get dispositivoId => text()();

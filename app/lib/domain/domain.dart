@@ -1,6 +1,7 @@
 /// Reglas del negocio de Muuva: modelos, eventos y cálculos en Dart puro.
 library;
 
+export 'calculos/ajustes.dart';
 export 'calculos/animal_calculado.dart';
 export 'calculos/anotar.dart';
 export 'calculos/avisos.dart';

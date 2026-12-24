@@ -38,6 +38,7 @@ class InicioPantalla extends ConsumerWidget {
         ahora: ref.watch(ahoraProvider),
         reglas: ref.watch(reglasProvider),
         filas: ref.watch(filasAnimalesProvider).value ?? const [],
+        nombres: ref.watch(nombresCategoriasProvider),
       );
       cuerpo = computadora
           ? _Computadora(datos: datos)
@@ -65,6 +66,7 @@ class _Datos {
     required this.ahora,
     required this.reglas,
     required this.filas,
+    required this.nombres,
   });
 
   final String nombreFinca;
@@ -74,6 +76,7 @@ class _Datos {
   final DateTime ahora;
   final ReglasFinca reglas;
   final List<FilaAnimalLista> filas;
+  final NombresCategorias nombres;
 
   late final contadores = ContadoresInicio.de(rebano);
 }
@@ -94,20 +97,33 @@ class _Celular extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(margen, 24, margen, abajo + 110),
         children: [
-          Text(
-            datos.nombreFinca,
-            style: MuuvaTexto.etiqueta.copyWith(
-              fontSize: 17,
-              color: MuuvaColores.primario,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  datos.nombreFinca,
+                  style: MuuvaTexto.etiqueta.copyWith(
+                    fontSize: 17,
+                    color: MuuvaColores.primario,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: TextosInicio.ajustes,
+                onPressed: () => context.go(Rutas.ajustes),
+                icon: const Icon(
+                  LucideIcons.settings,
+                  color: MuuvaColores.textoSecundario,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
           Text(
             saludo(datos.ahora),
             style: MuuvaTexto.titulo.copyWith(fontSize: 34),
           ),
           const SizedBox(height: 18),
-          _Contadores(contadores: datos.contadores),
+          _Contadores(contadores: datos.contadores, nombres: datos.nombres),
           const SizedBox(height: 26),
           const Text(
             TextosInicio.hoyTienesQueHacer,
@@ -129,9 +145,12 @@ class _Celular extends StatelessWidget {
 }
 
 class _Contadores extends StatelessWidget {
-  const _Contadores({required this.contadores});
+  const _Contadores({required this.contadores, required this.nombres});
 
   final ContadoresInicio contadores;
+
+  /// Si la finca les cambió el nombre a las vacas o a los toros.
+  final NombresCategorias nombres;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +159,9 @@ class _Contadores extends StatelessWidget {
         Expanded(
           child: Contador(
             numero: contadores.vacas,
-            palabra: TextosInicio.vacas,
+            palabra: nombres.propios.containsKey(Categoria.vaca)
+                ? nombres.plural(Categoria.vaca)
+                : TextosInicio.vacas,
             color: MuuvaColores.numeroVacas,
           ),
         ),
@@ -156,7 +177,9 @@ class _Contadores extends StatelessWidget {
         Expanded(
           child: Contador(
             numero: contadores.toros,
-            palabra: TextosInicio.toros,
+            palabra: nombres.propios.containsKey(Categoria.toro)
+                ? nombres.plural(Categoria.toro)
+                : TextosInicio.toros,
             color: MuuvaColores.numeroToros,
           ),
         ),
@@ -268,7 +291,10 @@ class _Computadora extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: SizedBox(
               width: 560,
-              child: _Contadores(contadores: datos.contadores),
+              child: _Contadores(
+                contadores: datos.contadores,
+                nombres: datos.nombres,
+              ),
             ),
           ),
           const SizedBox(height: 22),

@@ -18,6 +18,7 @@ FincaGuardada fincaDelServidor(Fila f) => FincaGuardada(
   tamanoAprox: f['tamano_aprox'] as String?,
   edadDesteteMeses: (f['edad_destete_meses'] as num?)?.toInt() ?? 8,
   edadAdultoMeses: (f['edad_adulto_meses'] as num?)?.toInt() ?? 24,
+  nombresCategorias: _json(f['nombres_categorias']) ?? '{}',
   creadoEn: _momento(f['creado_en']),
   creadoPor: f['creado_por'] as String,
   actualizadoEn: _momento(f['actualizado_en']),
@@ -53,6 +54,7 @@ LoteGuardado loteDelServidor(Fila f) => LoteGuardado(
   fincaId: f['finca_id'] as String,
   nombre: f['nombre'] as String,
   activo: f['activo'] as bool? ?? true,
+  paraQue: f['para_que'] as String?,
   creadoEn: _momento(f['creado_en']),
   creadoPor: f['creado_por'] as String,
   actualizadoEn: _momento(f['actualizado_en']),
@@ -79,6 +81,7 @@ InvitacionGuardada invitacionDelServidor(Fila f) => InvitacionGuardada(
   creadoPor: f['creado_por'] as String,
   creadoEn: _momento(f['creado_en']),
   aceptadaEn: _momentoONulo(f['aceptada_en']),
+  anuladaEn: _momentoONulo(f['anulada_en']),
   seq: _seq(f['seq']),
 );
 

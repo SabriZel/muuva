@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/marca/letra_grande.dart';
 import '../../core/rutas/rutas.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/ajustes_proveedores.dart';
 import '../../data/sync/sincronizacion.dart';
 import '../../domain/domain.dart';
 import 'primera_carga_pantalla.dart';
@@ -10,7 +12,16 @@ import 'primera_carga_pantalla.dart';
 /// Las palabras de "Lo guardado" y de la primera carga.
 abstract final class TextosGuardado {
   static const titulo = 'Lo guardado';
-  static const volver = 'Volver';
+  static const volver = 'Ajustes';
+  static const esElMismo = 'Es el mismo';
+  static const esOtro = 'Es otro';
+  static const esOtroDetalle =
+      'Ponle otra identificación a este animal. El que ya estaba queda igual.';
+  static const numeroNuevo = 'Identificación nueva';
+  static const cancelar = 'Cancelar';
+  static const cambiar = 'Cambiar';
+  static const unidos = 'Listo: quedó uno solo, con todo lo anotado.';
+  static const cambiado = 'Listo: se cambió la identificación.';
   static const subirAhora = 'Subir ahora';
   static const soloWifi = 'Subir fotos solo con wifi';
   static const soloWifiDetalle =
@@ -61,12 +72,21 @@ class ConEstadoDeGuardado extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(estadoDeGuardadoProvider);
+    // "Letra grande" queda guardada en el celular: al abrir la app se lee
+    // una vez; después la cambia Ajustes (que también la guarda).
+    ref.listen(letraGrandeGuardadaProvider, (antes, ahora) {
+      if (ahora case AsyncData(:final value)
+          when value || antes is AsyncData<bool>) {
+        ref.read(letraGrandeProvider.notifier).cambiar(activa: value);
+      }
+    });
     final carga = ref.watch(
       sincronizacionProvider.select((s) => s.primeraCarga),
     );
     return GuardadoDeLaApp(
       guardado: guardadoDeLaApp(estado),
       alTocar: () => ref.read(routerProvider).push(Rutas.guardado),
+      alAbrirAjustes: () => ref.read(routerProvider).go(Rutas.ajustes),
       child: Stack(
         children: [
           Positioned.fill(child: child),

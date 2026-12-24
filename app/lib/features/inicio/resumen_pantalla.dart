@@ -47,6 +47,7 @@ class ResumenPantalla extends ConsumerWidget {
       AsyncData(value: final rebano) => _Contenido(
         rebano: rebano,
         hoy: hoy,
+        nombres: ref.watch(nombresCategoriasProvider),
         computadora: computadora,
         margen: margen,
       ),
@@ -68,12 +69,14 @@ class _Contenido extends StatelessWidget {
   const _Contenido({
     required this.rebano,
     required this.hoy,
+    required this.nombres,
     required this.computadora,
     required this.margen,
   });
 
   final List<AnimalCalculado> rebano;
   final DateTime hoy;
+  final NombresCategorias nombres;
   final bool computadora;
   final double margen;
 
@@ -91,7 +94,7 @@ class _Contenido extends StatelessWidget {
       for (final c in categoriasDelResumen)
         Contador(
           numero: porCategoria[c] ?? 0,
-          palabra: pluralDe(c),
+          palabra: nombres.plural(c),
           color: switch (c) {
             Categoria.vaca || Categoria.vaquilla => MuuvaColores.numeroVacas,
             Categoria.ternero ||

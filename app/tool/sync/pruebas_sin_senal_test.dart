@@ -100,6 +100,15 @@ class ServidorConCorte implements ServidorSync {
       _si(() => real.subirFoto(ruta, bytes));
 
   @override
+  Future<FilaServidor?> buscarAnimal({
+    required String fincaId,
+    required String marcaId,
+    required String numero,
+  }) => _si(
+    () => real.buscarAnimal(fincaId: fincaId, marcaId: marcaId, numero: numero),
+  );
+
+  @override
   Future<Uint8List> bajarFoto(String ruta) => _si(() => real.bajarFoto(ruta));
 }
 

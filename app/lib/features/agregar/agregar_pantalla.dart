@@ -376,7 +376,9 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
           ? '${marca.sigla} ${nuevo.numero}'
           : madre != null
           ? nombreEnLista(nuevo, madre: madre.animal)
-          : nuevo.categoriaAlRegistrar.nombre;
+          : ref
+                .read(nombresCategoriasProvider)
+                .nombre(nuevo.categoriaAlRegistrar);
       if (otro) {
         _limpiar();
         avisos.showSnackBar(

@@ -5,6 +5,7 @@ library;
 import '../modelos/animal.dart';
 import '../modelos/fecha.dart';
 import '../modelos/marca_lote.dart';
+import 'ajustes.dart' show NombresCategorias;
 import 'animal_calculado.dart';
 import 'estado.dart';
 import 'reproductivo.dart';
@@ -239,6 +240,7 @@ class FilaAnimalLista {
     required this.marca,
     required this.madre,
     required this.lote,
+    this.nombres = const NombresCategorias(),
   }) : nombre = nombreEnLista(calculado.animal, madre: madre),
        pildora = pildoraDe(calculado),
        _clave = _claveDe(calculado.animal, marca);
@@ -247,6 +249,12 @@ class FilaAnimalLista {
   final Marca? marca;
   final Animal? madre;
   final Lote? lote;
+
+  /// Cómo llama la finca a cada categoría.
+  final NombresCategorias nombres;
+
+  /// "Vaca", o el nombre que le puso la finca ("Vaquillona").
+  String get tipo => nombres.nombre(calculado.categoria);
 
   /// "Pinta", "Ternero de la 157" o "Sin nombre".
   final String nombre;
@@ -265,7 +273,6 @@ class FilaAnimalLista {
   /// "Vaca · Arete 0457", o "Vaca · 6 años" si no tiene arete.
   String get detalle {
     final arete = animal.arete;
-    final tipo = calculado.categoria.nombre;
     if (arete != null && arete.isNotEmpty) return '$tipo · Arete $arete';
     return '$tipo · ${calculado.edad.texto(animal.sexo)}';
   }
@@ -332,6 +339,7 @@ List<FilaAnimalLista> armarFilas(
   List<AnimalCalculado> animales, {
   required List<Marca> marcas,
   required List<Lote> lotes,
+  NombresCategorias nombres = const NombresCategorias(),
 }) {
   final porId = {for (final a in animales) a.id: a.animal};
   final marcasPorId = {for (final m in marcas) m.id: m};
@@ -343,6 +351,7 @@ List<FilaAnimalLista> armarFilas(
         marca: marcasPorId[a.animal.marcaId],
         madre: porId[a.animal.madreId],
         lote: lotesPorId[a.loteId],
+        nombres: nombres,
       ),
   ]..sort(compararFilas);
   return filas;
@@ -487,7 +496,7 @@ List<List<Object>> planillaAnimales(List<FilaAnimalLista> filas) => [
       f.marca?.duenoNombre ?? '',
       f.animal.arete ?? '',
       f.animal.nombre ?? '',
-      f.calculado.categoria.nombre,
+      f.tipo,
       f.animal.sexo == Sexo.hembra ? 'Hembra' : 'Macho',
       f.calculado.edad.texto(f.animal.sexo),
       f.calculado.ultimoPeso?.kg ?? '',

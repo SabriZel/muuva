@@ -216,10 +216,10 @@ void main() {
       expect(find.text(titulo), findsWidgets, reason: ruta);
     }
 
-    // Las pantallas que faltan muestran el menú para ir a otra.
+    // Ajustes se ve dentro del armazón, con el menú para ir a otra.
     router.go(Rutas.ajustes);
     await tester.pumpAndSettle();
-    expect(find.text('Esta pantalla está en camino.'), findsOneWidget);
+    expect(find.text('MI FINCA'), findsOneWidget);
     await tester.tap(find.text('Animales'));
     await tester.pumpAndSettle();
     expect(router.state.uri.path, Rutas.animales);

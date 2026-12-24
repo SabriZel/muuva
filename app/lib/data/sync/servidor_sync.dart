@@ -55,6 +55,13 @@ abstract interface class ServidorSync {
   Future<void> subirFoto(String ruta, Uint8List bytes);
 
   /// Baja una foto del bucket `fotos`.
+  /// El animal de la finca con esa marca y número, o `null` si no hay.
+  Future<FilaServidor?> buscarAnimal({
+    required String fincaId,
+    required String marcaId,
+    required String numero,
+  });
+
   Future<Uint8List> bajarFoto(String ruta);
 }
 
@@ -149,6 +156,21 @@ class ServidorSyncSupabase implements ServidorSync {
   }
 
   @override
+  Future<FilaServidor?> buscarAnimal({
+    required String fincaId,
+    required String marcaId,
+    required String numero,
+  }) => _hablar(
+    () => _cliente
+        .from('animales')
+        .select()
+        .eq('finca_id', fincaId)
+        .eq('marca_id', marcaId)
+        .eq('numero', numero)
+        .maybeSingle(),
+  );
+
+  @override
   Future<Uint8List> bajarFoto(String ruta) async {
     try {
       return await _cliente.storage.from(_bucket).download(ruta);
@@ -183,6 +205,13 @@ class SinServidorSync implements ServidorSync {
 
   @override
   Future<void> subirFoto(String ruta, Uint8List bytes) async => _nada();
+
+  @override
+  Future<FilaServidor?> buscarAnimal({
+    required String fincaId,
+    required String marcaId,
+    required String numero,
+  }) async => _nada();
 
   @override
   Future<Uint8List> bajarFoto(String ruta) async => _nada();
