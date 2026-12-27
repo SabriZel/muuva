@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// La llave para firmar el APK. En GitHub la arma el flujo "Entregar" con los
+// secretos; en la computadora, si no está, se firma con la de prueba.
+val datosLlave = Properties()
+val archivoLlave = rootProject.file("key.properties")
+if (archivoLlave.exists()) {
+    archivoLlave.inputStream().use { datosLlave.load(it) }
 }
 
 android {
@@ -15,7 +25,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "bo.muuva.muuva"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +38,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (archivoLlave.exists()) {
+                keyAlias = datosLlave.getProperty("keyAlias")
+                keyPassword = datosLlave.getProperty("keyPassword")
+                storeFile = file(datosLlave.getProperty("storeFile"))
+                storePassword = datosLlave.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (archivoLlave.exists()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
     }
 }

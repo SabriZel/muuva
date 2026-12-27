@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Para hablar con el servidor (la versión de prueba lo tiene sola; la
+         que se entrega, no). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="muuva"
+        android:label="Muuva"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
