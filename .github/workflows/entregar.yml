@@ -1,0 +1,231 @@
+# Entregar: al subir una etiqueta v* (por ejemplo v0.1.0):
+#   1. revisa (analyze y test),
+#   2. arma el APK firmado y lo publica en GitHub Releases,
+#   3. arma la web y la publica en Cloudflare Pages (proyecto PROYECTO_WEB).
+# Los pasos para sacar una versión están en docs/entregar.md.
+#
+# Secretos que usa (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_ANON_KEY      la app habla con este Supabase
+#   ANDROID_LLAVE                        la llave del APK (.jks) en base64
+#   ANDROID_LLAVE_CLAVE                  la contraseña de esa llave
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+name: Entregar
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entregar-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  # La web queda en https://<PROYECTO_WEB>.pages.dev (muuva.pages.dev es de otros).
+  PROYECTO_WEB: muuva-app
+
+jobs:
+  revisar:
+    name: Analizar y probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión de la etiqueta
+        id: version
+        env:
+          ETIQUETA: ${{ github.ref_name }}
+        run: |
+          if ! [[ "$ETIQUETA" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La etiqueta tiene que ser como v0.1.0 (llegó $ETIQUETA)."
+            exit 1
+          fi
+          echo "version=${ETIQUETA#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: SQLite
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  apk:
+    name: APK en GitHub Releases
+    needs: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: app
+    env:
+      VERSION: ${{ needs.revisar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar que estén los secretos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ANDROID_LLAVE: ${{ secrets.ANDROID_LLAVE }}
+          ANDROID_LLAVE_CLAVE: ${{ secrets.ANDROID_LLAVE_CLAVE }}
+        run: |
+          falta=0
+          for s in SUPABASE_URL SUPABASE_ANON_KEY ANDROID_LLAVE ANDROID_LLAVE_CLAVE; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s"; falta=1; fi
+          done
+          exit $falta
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # La llave y las claves solo existen mientras corre este trabajo.
+      - name: Llave y claves
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ANDROID_LLAVE: ${{ secrets.ANDROID_LLAVE }}
+          ANDROID_LLAVE_CLAVE: ${{ secrets.ANDROID_LLAVE_CLAVE }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env
+          echo "$ANDROID_LLAVE" | base64 --decode > android/app/muuva.jks
+          {
+            echo "storeFile=muuva.jks"
+            echo "storePassword=$ANDROID_LLAVE_CLAVE"
+            echo "keyPassword=$ANDROID_LLAVE_CLAVE"
+            echo "keyAlias=muuva"
+          } > android/key.properties
+
+      - run: flutter pub get
+
+      - name: Armar el APK
+        run: |
+          flutter build apk --release \
+            --dart-define-from-file=.env \
+            --build-name="$VERSION" \
+            --build-number="${{ github.run_number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk "muuva-$VERSION.apk"
+
+      # Si el APK quedó firmado con la llave de prueba, no se publica.
+      - name: Revisar la firma
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "muuva-$VERSION.apk" > firma.txt
+          if grep -q "CN=Android Debug" firma.txt; then
+            echo "::error::El APK quedó firmado con la llave de prueba."
+            exit 1
+          fi
+          grep "Signer #1 certificate DN" firma.txt
+
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: ${{ github.ref_name }}
+        run: |
+          cat > notas.md <<EOF
+          Muuva $VERSION para Android.
+
+          Para instalar: en el celular, abre este enlace, descarga
+          **muuva-$VERSION.apk** y ábrelo. Si Android pregunta, permite
+          "instalar apps de esta fuente". Si ya tienes Muuva, se actualiza
+          sin perder lo guardado.
+
+          La web está en https://$PROYECTO_WEB.pages.dev
+          EOF
+          if gh release view "$ETIQUETA" > /dev/null 2>&1; then
+            gh release upload "$ETIQUETA" "muuva-$VERSION.apk" --clobber
+          else
+            gh release create "$ETIQUETA" "muuva-$VERSION.apk" \
+              --title "Muuva $VERSION" --notes-file notas.md
+          fi
+
+  web:
+    name: Web en Cloudflare Pages
+    needs: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    env:
+      VERSION: ${{ needs.revisar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar que estén los secretos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          falta=0
+          for s in SUPABASE_URL SUPABASE_ANON_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s"; falta=1; fi
+          done
+          exit $falta
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Claves
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env
+
+      - run: flutter pub get
+
+      - name: Armar la web
+        run: |
+          flutter build web --release \
+            --dart-define-from-file=.env \
+            --build-name="$VERSION" \
+            --build-number="${{ github.run_number }}"
+          rm .env
+
+      # La primera vez crea el proyecto; después solo publica.
+      - name: Publicar en Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if ! npx --yes wrangler@4 pages project list | grep -qw -- "$PROYECTO_WEB"; then
+            npx --yes wrangler@4 pages project create "$PROYECTO_WEB" --production-branch=main
+          fi
+          npx --yes wrangler@4 pages deploy build/web \
+            --project-name="$PROYECTO_WEB" --branch=main --commit-dirty=true

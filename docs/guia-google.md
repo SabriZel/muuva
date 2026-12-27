@@ -21,7 +21,7 @@ Hace falta configurar dos lugares: **Google Cloud** (que Google sepa quién es M
 5. En **Público**:
    - Mientras la app esté en *Prueba*, solo entran los correos que agregues en **Usuarios de prueba** (hasta 100). Agrega el tuyo y los de la finca.
    - Cuando la vayan a usar todos, toca **Publicar la app** → *En producción*. Con estos permisos básicos no hace falta verificación.
-6. En **Desarrolladores / Dominios autorizados** (en *Información de la marca*), agrega `supabase.co`. Más adelante, al publicar la web, agrega también `muuva.pages.dev`.
+6. En **Desarrolladores / Dominios autorizados** (en *Información de la marca*), agrega `supabase.co`. Más adelante, al publicar la web, agrega también `muuva-app.pages.dev`.
 
 ## 2 · Google Cloud: el cliente OAuth
 
@@ -30,7 +30,7 @@ Hace falta configurar dos lugares: **Google Cloud** (que Google sepa quién es M
    - Aunque Muuva también es app de Android, alcanza con este cliente web: la app abre Google en el navegador y Supabase hace el resto. No hace falta cliente de Android ni huella SHA-1.
 3. **Orígenes de JavaScript autorizados:**
    - `http://localhost:3000` (la web en tu computadora)
-   - más adelante: `https://muuva.pages.dev`
+   - más adelante: `https://muuva-app.pages.dev`
 4. **URI de redireccionamiento autorizados.** Es la dirección de Supabase que recibe la respuesta de Google:
    - `https://vtitpebtaiwgqqitozum.supabase.co/auth/v1/callback` (`muuva-prueba`; Supabase la muestra en el paso 3.2 para copiarla)
    - `http://127.0.0.1:54321/auth/v1/callback` (Supabase local, solo si vas a probar en local)
@@ -48,11 +48,11 @@ Hace falta configurar dos lugares: **Google Cloud** (que Google sepa quién es M
    - Debajo está el **Callback URL** (`https://vtitpebtaiwgqqitozum.supabase.co/auth/v1/callback`). Tiene que ser el mismo que pusiste en el paso 2.4.
    - **Save**.
 3. **Authentication → URL Configuration**:
-   - **Site URL:** `http://localhost:3000` mientras pruebas. Al publicar la web, cámbiala a `https://muuva.pages.dev`.
+   - **Site URL:** `http://localhost:3000` mientras pruebas. Al publicar la web, cámbiala a `https://muuva-app.pages.dev`.
    - **Redirect URLs → Add URL**, una por una:
      - `http://localhost:3000/**`
      - `bo.muuva.muuva://entrar` (la vuelta a la app de Android e iPhone)
-     - más adelante: `https://muuva.pages.dev/**`
+     - más adelante: `https://muuva-app.pages.dev/**`
 
 ## 4 · La app apuntando a `muuva-prueba`
 

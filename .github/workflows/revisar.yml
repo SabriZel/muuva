@@ -1,0 +1,46 @@
+# Revisar: en cada push a dev (y en cada pull request a dev) corre
+# `flutter analyze` y `flutter test`. No usa ningún secreto.
+name: Revisar
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: Analizar y probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      # Las pruebas usan SQLite en memoria (Drift).
+      - name: SQLite
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Paquetes
+        run: flutter pub get
+
+      - name: Analizar
+        run: flutter analyze
+
+      - name: Probar
+        run: flutter test

@@ -43,7 +43,7 @@ Lee solo lo que la parte actual necesita, pero **siempre** respeta los principio
 - **Excel:** paquete `excel` para leer y escribir `.xlsx`; `file_picker` para elegir archivos.
 - **Otros:** `uuid` (ids), `intl` (fechas y Bs en español), `flutter_svg` (logo), `lucide_icons_flutter` (íconos), `image` e `image_picker` (fotos), `connectivity_plus` (señal), `flutter_launcher_icons` (íconos de la app).
 - **Pruebas:** `flutter_test` para widgets y `test` para `domain/`.
-- **Entrega etapa 1:** APK por GitHub Releases y web en Cloudflare Pages (`muuva.pages.dev`). Sin tiendas.
+- **Entrega etapa 1:** APK por GitHub Releases y web en Cloudflare Pages (`muuva-app.pages.dev`). Sin tiendas.
 
 Si quieres agregar un paquete que no está en esta lista, explica por qué en el mensaje del commit.
 
