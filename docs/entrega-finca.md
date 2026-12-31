@@ -13,11 +13,13 @@ Lista para pasar de `muuva-prueba` al ambiente real. Se hace en este orden. **Es
 
 ## 2 · Pasar la app al ambiente real
 
-- [ ] En cada celular y computadora donde se probó: esperar a que no quede nada por subir y **Cerrar sesión** en Ajustes. Lo de prueba no pasa al real.
-- [ ] Cambiar en GitHub los secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY` por los de `muuva-real` (la clave *publishable*, nunca la *secret* ni la `service_role`).
+- [x] En cada celular y computadora donde se probó: esperar a que no quede nada por subir y **Cerrar sesión** en Ajustes. Lo de prueba no pasa al real.
+- [x] Cambiar en GitHub los secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY` por los de `muuva-real` (la clave *publishable*, nunca la *secret* ni la `service_role`).
 - [ ] Sacar una versión nueva y entrar.
 
 Desde ese momento, la web y el APK publicados usan los datos reales. Para probar cambios queda `muuva-prueba` en la computadora, con `app/.env`.
+
+- [ ] **Antes de cargar los animales:** en modo avión, anotar algo, esperar unos minutos y volver a la señal. Tiene que subir solo y verse en la computadora.
 
 ## 3 · Cargar los animales
 
