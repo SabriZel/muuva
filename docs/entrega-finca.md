@@ -4,8 +4,8 @@ Lista para pasar de `muuva-prueba` al ambiente real. Se hace en este orden. **Es
 
 ## 1 · Crear el ambiente real
 
-- [ ] En supabase.com, crear el proyecto `muuva-real` (plan gratis, región São Paulo). La contraseña de la base se guarda en un lugar seguro, nunca en el repositorio ni en el chat.
-- [ ] Aplicar las 6 migraciones de `supabase/migrations/` y comprobar que estén todas.
+- [x] En supabase.com, crear el proyecto `muuva-real` (plan gratis, región São Paulo). La contraseña de la base se guarda en un lugar seguro, nunca en el repositorio ni en el chat.
+- [x] Aplicar las 6 migraciones de `supabase/migrations/` y comprobar que estén todas (31 dic 2026: tablas, políticas, permisos y disparadores iguales a `muuva-prueba`).
 - [ ] **No** cargar la finca de ejemplo.
 - [ ] Correo, igual que en `muuva-prueba`: SMTP propio, código de 6 números y las dos plantillas (`supabase/templates/codigo.html`).
 - [ ] *URL Configuration*: `https://muuva-app.pages.dev` y `bo.muuva.muuva://entrar`.
