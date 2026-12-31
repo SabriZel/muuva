@@ -1,7 +1,7 @@
 // Prueba que la web armada abre sin señal, en Chrome y en el motor de Safari:
 //   1. abre con señal y espera a que la app quede guardada;
 //   2. apaga el servidor, cierra la página y la abre de nuevo;
-//   3. publica una versión nueva y comprueba que se pone en la apertura siguiente.
+//   3. publica versiones nuevas y comprueba que cada una se pone en la apertura siguiente.
 //   node probar_sin_senal.mjs <carpeta web armada> <carpeta de capturas>
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
 
 const [origen, capturas] = [resolve(process.argv[2]), resolve(process.argv[3] ?? 'capturas')];
+/** Cuántas veces se cambia de versión: el cambio depende de tiempos y una sola no alcanza. */
+const CAMBIOS = 5;
 const aqui = dirname(fileURLToPath(import.meta.url));
 mkdirSync(capturas, { recursive: true });
 
@@ -84,18 +86,21 @@ async function probar(nombre, motor) {
     exigir(true, 'abre sin señal también desde otra dirección');
     await pagina.close();
 
-    appendFileSync(join(carpeta, 'main.dart.js'), '\nwindow.versionDePrueba = 2;\n');
-    execFileSync(process.execPath, [join(aqui, 'armar_sin_senal.mjs'), carpeta], { stdio: 'inherit' });
-    s = await servidor(carpeta, puerto);
-    pagina = await abrir(contexto, url);
-    exigir((await pagina.evaluate(() => window.versionDePrueba)) === undefined, 'no cambia de versión con la app abierta');
-    await pagina.waitForFunction(
-      () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
-    await pagina.close();
-    await apagar(s);
-    pagina = await abrir(contexto, url);
-    exigir((await pagina.evaluate(() => window.versionDePrueba)) === 2, 'la versión nueva se pone en la apertura siguiente, incluso sin señal');
-    await pagina.close();
+    const version = () => pagina.evaluate(() => window.versionDePrueba ?? 1);
+    for (let nueva = 2; nueva <= CAMBIOS + 1; nueva++) {
+      appendFileSync(join(carpeta, 'main.dart.js'), `\nwindow.versionDePrueba = ${nueva};\n`);
+      execFileSync(process.execPath, [join(aqui, 'armar_sin_senal.mjs'), carpeta], { stdio: 'inherit' });
+      s = await servidor(carpeta, puerto);
+      pagina = await abrir(contexto, url);
+      exigir((await version()) === nueva - 1, `no cambia a la versión ${nueva} con la app abierta`);
+      await pagina.waitForFunction(
+        () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
+      await pagina.close();
+      await apagar(s);
+      pagina = await abrir(contexto, url);
+      exigir((await version()) === nueva, `la versión ${nueva} se pone en la apertura siguiente, incluso sin señal`);
+      await pagina.close();
+    }
   } finally {
     await contexto.close();
     if (s.listening) await apagar(s);

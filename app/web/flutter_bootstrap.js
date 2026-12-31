@@ -22,12 +22,21 @@
     const registro = await trabajadores.getRegistration();
     if (!registro || !registro.waiting || !trabajadores.controller) return false;
     return new Promise((listo) => {
-      const espera = setTimeout(() => listo(false), 3000);
+      let abierta = false;
+      window.addEventListener('flutter-first-frame', () => (abierta = true), { once: true });
+      // En un celular lento el cambio puede tardar: se abre igual, y si llega
+      // antes de que se vea la app, se recarga con la versión nueva.
+      let tarde = false;
+      const espera = setTimeout(() => {
+        tarde = true;
+        listo(false);
+      }, 6000);
       trabajadores.addEventListener(
         'controllerchange',
         () => {
           clearTimeout(espera);
-          listo(true);
+          if (!tarde) listo(true);
+          else if (!abierta) location.reload();
         },
         { once: true },
       );
