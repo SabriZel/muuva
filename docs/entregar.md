@@ -34,7 +34,7 @@ Android solo actualiza una app si la versión nueva viene firmada con **la misma
 ### 2 · La cuenta de Cloudflare
 
 1. Entra a <https://dash.cloudflare.com/sign-up> y crea una cuenta gratis (con tu correo).
-2. **El ID de la cuenta:** en el panel, entra a **Workers & Pages**. A la derecha dice **Account ID**: ese número lo vas a copiar en GitHub (paso 4).
+2. **El ID de la cuenta:** en el panel, entra a **Workers & Pages**. A la derecha dice **Account ID**: ese número lo vas a copiar en GitHub (paso 4). Son 32 letras y números, y es lo mismo que aparece en la dirección del panel: `dash.cloudflare.com/<Account ID>/...`.
 3. **El token:** arriba a la derecha, tu perfil → **My Profile → API Tokens → Create Token → Create Custom Token**:
    - Nombre: `Muuva GitHub`.
    - Permisos: **Account · Cloudflare Pages · Edit**.
@@ -112,6 +112,7 @@ Cuando estén los 6, la lista de secretos muestra sus nombres (nunca los valores
 | **La etiqueta tiene que ser como v0.1.0** | Borra la etiqueta mala (`git tag -d v1` y `git push origin :v1`) y crea una bien. |
 | **Analizar y probar** en rojo | Hay una prueba que falla: no se publicó nada. Se arregla en `dev` y se saca la versión siguiente. |
 | Falla **Armar el APK** con "keystore" o "password" | La llave o su contraseña no coinciden: vuelve a copiar `ANDROID_LLAVE` con el comando de arriba y revisa `ANDROID_LLAVE_CLAVE`. |
+| Falla **Publicar en Cloudflare Pages** con "Could not route" o "object identifier is invalid" (7003) | `CLOUDFLARE_ACCOUNT_ID` está mal copiado: vuelve a cargarlo (paso 2.2). |
 | Falla **Publicar en Cloudflare Pages** con "Authentication" | El token no tiene el permiso **Cloudflare Pages · Edit** o el Account ID no es el de esa cuenta. |
 | La web abre pero no deja entrar con Google | Falta el paso 3 (Redirect URLs) o el de `docs/guia-google.md`. |
 
