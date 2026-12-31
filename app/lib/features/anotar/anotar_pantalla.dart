@@ -24,7 +24,7 @@ abstract final class TextosAnotar {
   static const quePaso = '¿Qué pasó?';
   static const aTodoUnLote = 'Anotar a todo un lote';
   static const cuando = '¿Cuándo?';
-  static const buscar = 'Número, arete o nombre';
+  static const buscar = 'Número o nombre';
   static const ultimos = 'Últimos usados';
   static const nadie = 'No hay ninguno que coincida.';
   static const todoUnLote = 'Todo un lote';
@@ -39,13 +39,14 @@ abstract final class TextosAnotar {
   static const hembra = 'Hembra';
   static const masDatosParto = '+ Arete, peso al nacer y nota';
   static const areteCria = 'Arete del ternero (opcional)';
-  static const pistaArete = 'Ej. 0645 · la identificación va después';
+  static const pistaArete = 'Ej. 0645';
+  static const ayudaArete = 'La identificación de fierro va después.';
   static const pesoNacer = 'Peso al nacer (opcional)';
   static const pesoDestete = 'Peso al destete (opcional)';
   static const kg = 'kg';
   static const nota = 'Nota (opcional)';
   static const pistaNota = 'Ej. parto difícil, ayudó el vaquero';
-  static const pistaNotaBaja = 'Ej. la vieron cerca del río';
+  static const pistaNotaBaja = 'Ej. cerca del río';
   static const queVacuna = '¿Qué vacuna?';
   static const pistaVacuna = 'Ej. Aftosa';
   static const vacunas = ['Aftosa', 'Rabia', 'Carbunclo', 'Brucelosis'];
@@ -948,6 +949,7 @@ class _Formulario extends StatelessWidget {
       Campo(
         etiqueta: TextosAnotar.areteCria,
         pista: TextosAnotar.pistaArete,
+        ayuda: TextosAnotar.ayudaArete,
         controller: e._arete,
       ),
       _CampoKilos(
@@ -1598,6 +1600,22 @@ class _Opciones<T> extends StatelessWidget {
   final ValueChanged<T> alElegir;
   final int columnas;
 
+  /// Ancho de la palabra más larga, con la letra que se ve.
+  double _palabraMasLarga(BuildContext context) {
+    final estilo = DefaultTextStyle.of(context).style.merge(_Opcion.letra);
+    var ancho = 0.0;
+    for (final palabra in opciones.expand((o) => o.$2.split(' '))) {
+      final medida = TextPainter(
+        text: TextSpan(text: palabra, style: estilo),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      ancho = math.max(ancho, medida.width);
+      medida.dispose();
+    }
+    return ancho;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -1605,12 +1623,8 @@ class _Opciones<T> extends StatelessWidget {
         const espacio = 12.0;
         // Con letra grande en un celular angosto, una debajo de otra si
         // alguna palabra no entra entera ("Enfermedad").
-        final escala = MediaQuery.textScalerOf(context);
-        final palabra = opciones
-            .expand((o) => o.$2.split(' '))
-            .fold(0, (a, p) => math.max(a, p.length));
         final entra =
-            escala.scale(18) * 0.62 * palabra + 24 <=
+            _palabraMasLarga(context) + _Opcion.bordes <=
             (c.maxWidth - espacio * (this.columnas - 1)) / this.columnas;
         final columnas = entra ? this.columnas : 1;
         final ancho = (c.maxWidth - espacio * (columnas - 1)) / columnas;
@@ -1645,6 +1659,16 @@ class _Opcion extends StatelessWidget {
   final bool elegida;
   final VoidCallback onTap;
 
+  static const double _aire = 10;
+
+  /// Lo que el botón ocupa a los costados del texto.
+  static const double bordes = 2 * (_aire + MuuvaMedidas.borde) + 1;
+
+  static final TextStyle letra = MuuvaTexto.cuerpo.copyWith(
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+  );
+
   @override
   Widget build(BuildContext context) {
     final tinta = elegida ? MuuvaColores.primario : MuuvaColores.etiqueta;
@@ -1655,7 +1679,7 @@ class _Opcion extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 54),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: _aire, vertical: 6),
         decoration: BoxDecoration(
           color: elegida
               ? MuuvaColores.seleccionFondo
@@ -1669,11 +1693,7 @@ class _Opcion extends StatelessWidget {
         child: Text(
           texto,
           textAlign: TextAlign.center,
-          style: MuuvaTexto.cuerpo.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: tinta,
-          ),
+          style: letra.copyWith(color: tinta),
         ),
       ),
     );

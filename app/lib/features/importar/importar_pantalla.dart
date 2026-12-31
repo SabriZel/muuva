@@ -653,6 +653,35 @@ class _FilaColumna extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final columna = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titulo, style: MuuvaTexto.tarjetaTitulo),
+        if (ejemplo != null)
+          Text(
+            'Ej. $ejemplo',
+            style: MuuvaTexto.detalle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+    final destino = Text(
+      campo?.titulo ?? TextosImportar.noCargar,
+      style: MuuvaTexto.cuerpo.copyWith(
+        fontWeight: FontWeight.w700,
+        color: campo == null
+            ? MuuvaColores.textoTerciario
+            : MuuvaColores.primario,
+      ),
+    );
+    const flecha = Icon(
+      LucideIcons.arrowRight,
+      size: 18,
+      color: MuuvaColores.textoTerciario,
+    );
+    // Con letra grande no entran lado a lado: el dato va abajo.
+    final apilar = MediaQuery.textScalerOf(context).scale(1) >= 1.15;
     return Presionable(
       onTap: onTap,
       child: Container(
@@ -665,39 +694,30 @@ class _FilaColumna extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(titulo, style: MuuvaTexto.tarjetaTitulo),
-                  if (ejemplo != null)
-                    Text(
-                      'Ej. $ejemplo',
-                      style: MuuvaTexto.detalle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            if (apilar)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    columna,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        flecha,
+                        const SizedBox(width: 8),
+                        Expanded(child: destino),
+                      ],
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Icon(
-              LucideIcons.arrowRight,
-              size: 18,
-              color: MuuvaColores.textoTerciario,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                campo?.titulo ?? TextosImportar.noCargar,
-                style: MuuvaTexto.cuerpo.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: campo == null
-                      ? MuuvaColores.textoTerciario
-                      : MuuvaColores.primario,
+                  ],
                 ),
-              ),
-            ),
+              )
+            else ...[
+              Expanded(child: columna),
+              const SizedBox(width: 12),
+              flecha,
+              const SizedBox(width: 12),
+              Expanded(child: destino),
+            ],
             const SizedBox(width: 6),
             const Icon(
               LucideIcons.chevronDown,

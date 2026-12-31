@@ -176,7 +176,7 @@ Future<void> _capturar(
   );
 
   Future<void> buscar(String texto, String elegir) async {
-    final buscador = find.widgetWithText(TextField, 'Número, arete o nombre');
+    final buscador = find.widgetWithText(TextField, 'Número o nombre');
     await tester.ensureVisible(buscador);
     await tester.pumpAndSettle();
     await tester.enterText(buscador, texto);

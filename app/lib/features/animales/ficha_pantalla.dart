@@ -673,7 +673,7 @@ class _LoQueCosto extends StatelessWidget {
       constraints: const BoxConstraints(
         minHeight: MuuvaMedidas.altoBotonPrincipal,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: MuuvaColores.superficie,
         borderRadius: BorderRadius.circular(MuuvaMedidas.radioBoton),
