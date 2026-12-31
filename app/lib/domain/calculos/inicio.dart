@@ -134,19 +134,23 @@ TextoAviso textoDeAviso(Aviso aviso, DateTime hoy, ReglasFinca reglas) {
     ),
     TipoAviso.servidasSinTacto => (
       titulo: '${_n(n, 'vaca servida', 'vacas servidas')} sin tacto',
-      detalle: 'Servidas hace más de $diasParaTacto días',
+      detalle:
+          '${n == 1 ? 'Servida' : 'Servidas'} hace más de $diasParaTacto días',
     ),
     TipoAviso.destetar => (
       titulo: '${_n(n, 'ternero', 'terneros')} para destetar',
-      detalle: 'Cumplieron ${reglas.edadDesteteMeses} meses',
+      detalle:
+          '${n == 1 ? 'Cumplió' : 'Cumplieron'} ${reglas.edadDesteteMeses} meses',
     ),
     TipoAviso.toretesParaDecidir => (
       titulo: '${_n(n, 'torete', 'toretes')} para decidir',
-      detalle: '¿Toro o novillo? · cumplieron ${reglas.edadAdultoMeses} meses',
+      detalle:
+          '¿Toro o novillo? · ${n == 1 ? 'cumplió' : 'cumplieron'} '
+          '${reglas.edadAdultoMeses} meses',
     ),
     TipoAviso.sinFierro => (
       titulo: '${_n(n, 'animal destetado', 'animales destetados')} sin fierro',
-      detalle: 'Ponerles el fierro de su dueño',
+      detalle: '${n == 1 ? 'Ponerle' : 'Ponerles'} el fierro de su dueño',
     ),
     TipoAviso.noAparecen => (
       titulo: n == 1 ? '1 animal no aparece' : '$n animales no aparecen',

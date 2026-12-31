@@ -687,10 +687,9 @@ class _FilaColumna extends StatelessWidget {
               color: MuuvaColores.textoTerciario,
             ),
             const SizedBox(width: 12),
-            Flexible(
+            Expanded(
               child: Text(
                 campo?.titulo ?? TextosImportar.noCargar,
-                textAlign: TextAlign.end,
                 style: MuuvaTexto.cuerpo.copyWith(
                   fontWeight: FontWeight.w700,
                   color: campo == null
@@ -1340,8 +1339,31 @@ class _Listo extends StatelessWidget {
     final informe = estado._informe;
     final partes = [
       r.animales == 1 ? '1 animal' : '${r.animales} animales',
-      '${r.eventos} eventos',
-      if (r.fotos > 0) '${r.fotos} fotos',
+      if (r.eventos > 0) r.eventos == 1 ? '1 evento' : '${r.eventos} eventos',
+      if (r.fotos > 0) r.fotos == 1 ? '1 foto' : '${r.fotos} fotos',
+    ];
+    final cargados = partes.length == 1
+        ? partes.single
+        : '${partes.sublist(0, partes.length - 1).join(', ')} y '
+              '${partes.last}';
+    final botones = [
+      BotonPrincipal(
+        texto: TextosImportar.verAnimales,
+        expandido: !ancha,
+        onPressed: () => context.go(Rutas.animales),
+      ),
+      if (estado._afuera.isNotEmpty)
+        BotonSecundario(
+          texto: TextosImportar.bajarAfuera,
+          icono: LucideIcons.download,
+          expandido: !ancha,
+          onPressed: estado._bajarAfuera,
+        ),
+      BotonSecundario(
+        texto: TextosImportar.otraVez,
+        expandido: !ancha,
+        onPressed: estado._empezarDeNuevo,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1349,7 +1371,9 @@ class _Listo extends StatelessWidget {
         _Nota(
           estado: Estado.bien,
           icono: LucideIcons.circleCheck,
-          texto: 'Se cargaron ${partes.join(', ')}.',
+          texto:
+              '${r.animales == 1 && partes.length == 1 ? 'Se cargó' : 'Se cargaron'} '
+              '$cargados.',
         ),
         if (estado._afuera.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -1388,29 +1412,7 @@ class _Listo extends StatelessWidget {
           _Informe(filas: informe),
         ],
         const SizedBox(height: 24),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            BotonPrincipal(
-              texto: TextosImportar.verAnimales,
-              expandido: false,
-              onPressed: () => context.go(Rutas.animales),
-            ),
-            if (estado._afuera.isNotEmpty)
-              BotonSecundario(
-                texto: TextosImportar.bajarAfuera,
-                icono: LucideIcons.download,
-                expandido: false,
-                onPressed: estado._bajarAfuera,
-              ),
-            BotonSecundario(
-              texto: TextosImportar.otraVez,
-              expandido: false,
-              onPressed: estado._empezarDeNuevo,
-            ),
-          ],
-        ),
+        Wrap(spacing: 12, runSpacing: 12, children: botones),
       ],
     );
   }

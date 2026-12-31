@@ -22,7 +22,7 @@ abstract final class TextosFicha {
   static const partos = 'Partos';
   static const peso = 'Peso';
   static const ultimoPeso = 'Último peso';
-  static const marcaMadre = 'Identificación madre';
+  static const marcaMadre = 'Madre';
   static const madre = 'Madre';
   static const padre = 'Padre';
   static const lote = 'Lote';

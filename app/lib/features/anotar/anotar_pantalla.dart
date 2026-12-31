@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ abstract final class TextosAnotar {
   static const quePaso = '¿Qué pasó?';
   static const aTodoUnLote = 'Anotar a todo un lote';
   static const cuando = '¿Cuándo?';
-  static const buscar = 'Identificación, arete o nombre';
+  static const buscar = 'Número, arete o nombre';
   static const ultimos = 'Últimos usados';
   static const nadie = 'No hay ninguno que coincida.';
   static const todoUnLote = 'Todo un lote';
@@ -44,6 +45,7 @@ abstract final class TextosAnotar {
   static const kg = 'kg';
   static const nota = 'Nota (opcional)';
   static const pistaNota = 'Ej. parto difícil, ayudó el vaquero';
+  static const pistaNotaBaja = 'Ej. la vieron cerca del río';
   static const queVacuna = '¿Qué vacuna?';
   static const pistaVacuna = 'Ej. Aftosa';
   static const vacunas = ['Aftosa', 'Rabia', 'Carbunclo', 'Brucelosis'];
@@ -1226,7 +1228,7 @@ class _Formulario extends StatelessWidget {
       const SizedBox(height: 16),
       Campo(
         etiqueta: TextosAnotar.nota,
-        pista: TextosAnotar.pistaNota,
+        pista: TextosAnotar.pistaNotaBaja,
         controller: e._nota,
       ),
     ];
@@ -1601,6 +1603,16 @@ class _Opciones<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         const espacio = 12.0;
+        // Con letra grande en un celular angosto, una debajo de otra si
+        // alguna palabra no entra entera ("Enfermedad").
+        final escala = MediaQuery.textScalerOf(context);
+        final palabra = opciones
+            .expand((o) => o.$2.split(' '))
+            .fold(0, (a, p) => math.max(a, p.length));
+        final entra =
+            escala.scale(18) * 0.62 * palabra + 24 <=
+            (c.maxWidth - espacio * (this.columnas - 1)) / this.columnas;
+        final columnas = entra ? this.columnas : 1;
         final ancho = (c.maxWidth - espacio * (columnas - 1)) / columnas;
         return Wrap(
           spacing: espacio,

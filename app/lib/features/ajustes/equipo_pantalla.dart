@@ -17,8 +17,8 @@ abstract final class TextosEquipo {
   static const pendientes = 'INVITACIONES SIN ACEPTAR';
   static const invitar = 'Invitar a alguien';
   static const invitarDetalle =
-      'Le llega el acceso a su correo: cuando entre a Muuva con ese correo, '
-      'ya está en la finca. Hace falta internet.';
+      'Avísale que entre a Muuva con ese correo: ya va a estar en la finca. '
+      'Hace falta internet.';
   static const correo = 'Correo';
   static const rol = 'Qué hace en la finca';
   static const mandar = 'Invitar';

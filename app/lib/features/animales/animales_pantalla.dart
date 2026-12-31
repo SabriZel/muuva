@@ -395,7 +395,8 @@ class _Celular extends StatelessWidget {
           Positioned(
             left: margen,
             right: margen,
-            bottom: abajo + 86,
+            // `abajo` ya cuenta la barra de abajo (extendBody).
+            bottom: abajo + 12,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(MuuvaMedidas.radioBoton),
@@ -913,20 +914,17 @@ class _Computadora extends StatelessWidget {
 
 /// Las columnas de la tabla: título y ancho.
 const _columnas = <(String, int)>[
-  ('Identificación', 13),
-  ('Dueño', 10),
-  ('Arete', 7),
-  ('Nombre', 12),
-  ('Tipo', 8),
-  ('Edad', 13),
-  ('Peso', 8),
-  ('Lote', 8),
-  ('Seña', 6),
-  ('Estado', 16),
+  ('Identificación', 101),
+  ('Dueño', 80),
+  ('Arete', 48),
+  ('Nombre', 103),
+  ('Tipo', 58),
+  ('Edad', 133),
+  ('Peso', 61),
+  ('Lote', 58),
+  ('Seña', 43),
+  ('Estado', 125),
 ];
-
-/// Ancho mínimo por cada parte de [_columnas]: más angosta, se desplaza.
-const double _anchoPorParte = 7;
 
 /// Desde este ancho de tabla se muestra la columna Dueño.
 const double _anchoConDueno = 980;
@@ -1003,7 +1001,8 @@ class _Tabla extends StatelessWidget {
                 final cols = _cols(c.maxWidth);
                 final minimo =
                     _anchoCasilla +
-                    cols.fold(0, (a, c) => a + c.$2) * _anchoPorParte;
+                    MediaQuery.textScalerOf(context)
+                        .scale(cols.fold(0, (a, c) => a + c.$2));
                 final ancho = math.max(c.maxWidth, minimo);
                 final tabla = SizedBox(
                   width: ancho,
@@ -1214,7 +1213,7 @@ class _Celda extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     flex: partes,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 5),
       child: Align(alignment: Alignment.centerLeft, child: child),
     ),
   );

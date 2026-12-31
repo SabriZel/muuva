@@ -206,51 +206,64 @@ class _Meses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cambiar = alCambiar;
+    final textos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          style: MuuvaTexto.cuerpo.copyWith(fontWeight: FontWeight.w700),
+        ),
+        Text(
+          detalle,
+          style: MuuvaTexto.detalle.copyWith(
+            color: MuuvaColores.textoSecundario,
+          ),
+        ),
+      ],
+    );
+    final control = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (cambiar != null)
+          IconButton(
+            tooltip: TextosCategorias.menos,
+            onPressed: valor > 1 ? () => cambiar(valor - 1) : null,
+            icon: const Icon(LucideIcons.minus),
+          ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 76),
+          child: Text(
+            TextosCategorias.meses(valor),
+            textAlign: TextAlign.center,
+            style: MuuvaTexto.cuerpo.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        if (cambiar != null)
+          IconButton(
+            tooltip: TextosCategorias.mas,
+            onPressed: valor < 60 ? () => cambiar(valor + 1) : null,
+            icon: const Icon(LucideIcons.plus),
+          ),
+      ],
+    );
+    // Con letra grande el texto queda apretado al lado de los botones.
+    final apilar = MediaQuery.textScalerOf(context).scale(1) >= 1.15;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: apilar
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  titulo,
-                  style: MuuvaTexto.cuerpo.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  detalle,
-                  style: MuuvaTexto.detalle.copyWith(
-                    color: MuuvaColores.textoSecundario,
-                  ),
-                ),
+                textos,
+                Align(alignment: Alignment.centerRight, child: control),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: textos),
+                control,
               ],
             ),
-          ),
-          if (cambiar != null)
-            IconButton(
-              tooltip: TextosCategorias.menos,
-              onPressed: valor > 1 ? () => cambiar(valor - 1) : null,
-              icon: const Icon(LucideIcons.minus),
-            ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 76),
-            child: Text(
-              TextosCategorias.meses(valor),
-              textAlign: TextAlign.center,
-              style: MuuvaTexto.cuerpo.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          if (cambiar != null)
-            IconButton(
-              tooltip: TextosCategorias.mas,
-              onPressed: valor < 60 ? () => cambiar(valor + 1) : null,
-              icon: const Icon(LucideIcons.plus),
-            ),
-        ],
-      ),
     );
   }
 }
