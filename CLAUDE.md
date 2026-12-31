@@ -8,7 +8,8 @@ La meta de cada pantalla: **funcional, estética y útil**. Si algo no cumple la
 
 | Documento | Para qué |
 |---|---|
-| `docs/PLAN.md` | El orden de trabajo, parte por parte, y el progreso. **Empieza aquí.** |
+| `docs/PLAN.md` | El orden de trabajo de las fases 0 y 1, parte por parte, y el progreso. **Empieza aquí.** |
+| `docs/PLAN-fase-2.md` | El plan de la fase 2 (Partes 17 a 27). Se usa cuando la usuaria lo pide o cuando la fase 1 está completa |
 | `docs/contexto/01-producto.md` | Qué es Muuva, quién la usa, roles, qué entra en cada fase |
 | `docs/contexto/02-pantallas.md` | Qué muestra y qué hace cada pantalla de la fase 1 |
 | `docs/contexto/03-datos.md` | Tablas, tipos de evento y sus datos, permisos por fila |
@@ -85,12 +86,12 @@ Reglas de capas:
 
 ## Cómo se trabaja
 
-1. Abre `docs/PLAN.md` y toma **la primera parte sin marcar**. Una parte por vez.
+1. Abre `docs/PLAN.md` (o `docs/PLAN-fase-2.md` si se trabaja en la fase 2) y toma **la primera parte sin marcar**. Una parte por vez.
 2. Lee los documentos que esa parte indica y **mira las capturas** (`docs/boceto/capturas/`) de las pantallas que nombra.
 3. Programa primero `domain/` con pruebas, después `data/`, después la pantalla.
 4. Corre `flutter analyze` y `flutter test`. Si toca pantallas, corre la app (`flutter run -d chrome` o en el celular) y míralo.
 5. Revisa la lista "Terminado significa" de abajo.
-6. Marca la parte como hecha en `docs/PLAN.md` con la fecha y una línea de lo que quedó.
+6. Marca la parte como hecha en su plan con la fecha y una línea de lo que quedó.
 7. Commit en español, corto y claro: `Fase 1 · Mis animales: lista y filtro por dueño`. Trabaja en una rama `parte/<nombre>` y une a `dev`; `main` solo recibe versiones probadas.
 
 Si algo del plan no tiene sentido o falta un dato del negocio, **pregunta** en vez de inventar. Los datos de la finca real (edades de destete, nombres de categorías, vacunas) se confirman con la gente de la finca.

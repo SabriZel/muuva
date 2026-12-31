@@ -42,8 +42,8 @@ Si las 3 personas de la finca de prueba son de confianza entre sí, en la fase 1
 |---|---|---|
 | **0 · Preparación** | Repo, Supabase, app base, marca, finca de ejemplo, conversar con la finca, revisar el Excel | La finca acepta probar un mes |
 | **1 · Prototipo** | Bienvenida, crear finca, entrar con correo o Google, Mis animales, Ficha, Agregar animal, Cargar desde Excel, Anotar rápido con los 9 mosaicos (parió, destete, vacuna, tratamiento, pesaje, preñez, compra, venta, murió), Inicio con lo de hoy, sin señal y sincronización, APK y web | **La finca lo usa un mes en vez del cuaderno** |
-| **2 · Versión 1** | Sanidad y modo manga, Reproducción e IATF, Vacas para revisar, Depósito e insumos, Equipo, tareas y permisos completos, más avisos, Resumen completo | La finca la sigue usando y pagaría |
-| **3 · Gestión** | Potreros y rotación, mezclas, pesajes y ganancia, plata y costos, dueños y caja común, varias fincas, papeles y PDF, tiendas | El costo por animal cuadra con lo real |
+| **2 · Versión 1** | Sanidad y modo manga, Reproducción e IATF con termo, Vacas para revisar, Depósito e insumos con proveedores, Equipo, tareas y permisos completos, contar un lote y bajas del año, más avisos y recordatorios, Resumen completo. Plan: `docs/PLAN-fase-2.md` | La finca la sigue usando y pagaría |
+| **3 · Gestión** | Potreros y rotación, mezclas, pesajes y ganancia (también en la manga), plata y costos, jornales, deudas con proveedores, dueños y caja común, varias fincas, papeles y PDF, tiendas | El costo por animal cuadra con lo real |
 | **4 · Datos** | Indicadores y embudo de cría, lluvia, predicciones, voz y balanza | 1 a 2 años de datos |
 
 Lo que **no** entra en la fase 1 se deja afuera aunque sea tentador. Si una pantalla de la fase 1 tiene un botón hacia algo de una fase posterior, se muestra deshabilitado con "Pronto" o se esconde.
