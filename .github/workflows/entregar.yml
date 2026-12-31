@@ -132,16 +132,23 @@ jobs:
             --build-number="${{ github.run_number }}"
           cp build/app/outputs/flutter-apk/app-release.apk "muuva-$VERSION.apk"
 
-      # Si el APK quedó firmado con la llave de prueba, no se publica.
+      # Solo se publica si el APK está firmado con la llave de Muuva: la huella
+      # del certificado del APK tiene que ser la misma que la de la llave.
       - name: Revisar la firma
+        env:
+          ANDROID_LLAVE_CLAVE: ${{ secrets.ANDROID_LLAVE_CLAVE }}
         run: |
+          keytool -exportcert -keystore android/app/muuva.jks -alias muuva \
+            -storepass:env ANDROID_LLAVE_CLAVE -file llave.cer
+          huella=$(sha256sum llave.cer | cut -d' ' -f1)
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "muuva-$VERSION.apk" > firma.txt
-          if grep -q "CN=Android Debug" firma.txt; then
-            echo "::error::El APK quedó firmado con la llave de prueba."
+          cat firma.txt
+          if ! tr -d ':' < firma.txt | grep -qi "$huella"; then
+            echo "::error::El APK no está firmado con la llave de Muuva."
             exit 1
           fi
-          grep "Signer #1 certificate DN" firma.txt
+          echo "Firmado con la llave de Muuva."
 
       - name: Publicar en GitHub Releases
         env:
