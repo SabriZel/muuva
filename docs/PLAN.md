@@ -80,7 +80,7 @@ Cómo pedir la siguiente: en Claude Code escribe **`/siguiente`** (o pega el ped
 
 - [ ] **Parte 15 · Pulir y probar en el campo**
   > Revisa toda la app contra el boceto y la lista "Terminado significa" de CLAUDE.md, pantalla por pantalla, en 360 px, 1440 px y con Letra grande. Arregla textos, espacios, estados vacíos y errores. Mide el arranque y el desplazamiento en modo profile en un Android de gama baja. Prueba la web en Safari de iPhone instalada en la pantalla de inicio. Escribe `docs/guia-de-uso.md`: una página con capturas para la gente de la finca (cómo instalar en Android, cómo agregar a inicio en iPhone, cómo anotar un parto, qué significa "por subir"). Terminado: lista de lo revisado con todo marcado.
-  > **Avance (31 dic 2026):** hechas la web sin señal, la revisión de pantallas (`docs/revision-pantallas.md`) y `docs/guia-de-uso.md`. **Falta:** instalar el APK en un Android de gama baja y medir ahí.
+  > **Avance (31 dic 2026):** hechas la web sin señal, la revisión de pantallas (`docs/revision-pantallas.md`) y `docs/guia-de-uso.md`. **Falta:** instalar el APK en un Android de gama baja y medir ahí, y aclarar por qué lo anotado en el iPhone no está en `muuva-prueba`.
 
 - [ ] **Tarea · Configurar SMTP propio en Supabase (Gmail con contraseña de aplicación o Brevo) y la plantilla con el código**
   > Por qué: en el plan gratis, el correo de Supabase solo envía a los miembros del equipo del proyecto (2 por hora) y no deja cambiar la plantilla sin SMTP propio. Sin esto, la gente de la finca no recibe el código de 6 números. Hacerlo en el proyecto real antes de la Parte 16 (y en `muuva-prueba` si se quiere probar con correos de verdad).
