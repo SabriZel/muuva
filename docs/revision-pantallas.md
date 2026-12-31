@@ -22,7 +22,8 @@ Avisos de abajo en computadora: ya no cruzan toda la pantalla.
 - [x] `docs/guia-de-uso.md`.
 - [x] `flutter analyze` y `flutter test` en verde en GitHub.
 - [x] En el iPhone, en modo avión: anotar, cerrar, abrir y ver que sigue (31 dic 2026).
-- [x] Al volver la señal, lo anotado en el iPhone aparece en la computadora (31 dic 2026).
+- [x] Con señal, lo anotado en el iPhone sube solo: un animal y un pesaje llegaron a `muuva-prueba` en segundos (31 dic 2026).
+- [ ] Lo anotado en modo avión en el iPhone sube al volver la señal y aparece en la computadora.
 - [ ] Arranque y desplazamiento en modo profile en un Android de gama baja (falta conseguir el celular).
 - [ ] Instalar el APK en un Android de verdad.
 
