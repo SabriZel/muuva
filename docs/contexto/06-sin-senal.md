@@ -64,7 +64,11 @@ Pantalla ──guardar──▶ Repositorio ──▶ Drift (SQLite) ──▶ c
 
 ## Web
 
-Drift en web usa SQLite WASM con almacenamiento OPFS o IndexedDB (lo elige Drift). La web también es instalable (PWA) y funciona sin señal después de la primera carga gracias al service worker de Flutter.
+Drift en web usa SQLite WASM con almacenamiento OPFS o IndexedDB (lo elige Drift). La web también es instalable (PWA) y abre sin señal después de la primera carga con internet.
+
+El service worker de Flutter ya no guarda nada (está en desuso), así que Muuva tiene el suyo: `sin_senal.js`. Después de `flutter build web --no-web-resources-cdn`, `tool/web/armar_sin_senal.mjs` lo arma con la lista de archivos y la huella de cada uno. Guarda solo la app, nunca datos de la finca ni del servidor. Si se corta la señal a mitad de la bajada, sigue la próxima vez; una versión nueva baja solo lo que cambió y se pone en la **apertura siguiente**, no mientras alguien anota. `tool/web/probar_sin_senal.mjs` lo prueba en GitHub con Chrome y el motor de Safari, con el servidor apagado.
+
+En iPhone, el ícono de la pantalla de inicio guarda sus datos aparte de Safari: hay que abrirlo y entrar **una vez con internet** desde el ícono.
 
 ## Pruebas obligatorias
 

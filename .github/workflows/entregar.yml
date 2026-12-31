@@ -220,11 +220,29 @@ jobs:
 
       - name: Armar la web
         run: |
-          flutter build web --release \
+          flutter build web --release --no-web-resources-cdn \
             --dart-define-from-file=.env \
             --build-name="$VERSION" \
             --build-number="${{ github.run_number }}"
           rm .env
+          node tool/web/armar_sin_senal.mjs build/web
+
+      - name: Preparar los navegadores de prueba
+        working-directory: app/tool/web
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+
+      - name: Probar que abre sin señal
+        run: node tool/web/probar_sin_senal.mjs build/web capturas_web
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-web
+          path: app/capturas_web
+          if-no-files-found: ignore
 
       # La primera vez crea el proyecto; después solo publica.
       - name: Publicar en Cloudflare Pages

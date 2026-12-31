@@ -15,3 +15,5 @@ app/.env.*
 !app/.env.ejemplo
 *.jks
 key.properties
+node_modules/
+app/capturas_web/
