@@ -491,7 +491,7 @@ String queVaAPasar(
       return 'Queda como su último peso y se ve cuánto gana por día.';
     case QueAnotar.prenez:
       if (b.resultado == ResultadoPrenez.vacia) {
-        return 'Queda Vacía hasta el próximo servicio o tacto.';
+        return 'Queda vacía hasta el próximo servicio o tacto.';
       }
       final meses = numero(b.meses);
       if (b.resultado == ResultadoPrenez.prenada && meses != null) {
@@ -499,10 +499,10 @@ String queVaAPasar(
           soloDia(b.fecha),
           (ReglasFinca.diasGestacion - meses * ReglasFinca.diasPorMes).round(),
         );
-        return 'Queda Preñada. Pariría más o menos el '
+        return 'Queda preñada. Pariría más o menos el '
             '${fechaCorta(parto, hoy: b.fecha)}.';
       }
-      return 'Queda Preñada o Vacía según lo que elijas.';
+      return 'Queda preñada o vacía según lo que elijas.';
     case QueAnotar.compra:
       return 'Después cargas los animales que llegaron: entran al stock.';
     case QueAnotar.venta:

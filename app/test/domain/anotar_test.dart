@@ -307,7 +307,7 @@ void main() {
           ),
         ),
         // 283 − 7 × 30,4 = 70 días después del 20 dic.
-        'Queda Preñada. Pariría más o menos el 28 feb 2027.',
+        'Queda preñada. Pariría más o menos el 28 feb 2027.',
       );
     });
 

@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muuva/app.dart';
+import 'package:muuva/core/marca/letra_grande.dart';
 import 'package:muuva/core/marca/tema.dart';
 import 'package:muuva/core/rutas/rutas.dart';
 import 'package:muuva/data/ejemplo/cargar_ejemplo.dart';
@@ -43,6 +44,15 @@ const cola = String.fromEnvironment('COLA');
 /// Quien carga en la finca nueva (el mismo id se crea en el Supabase local).
 const usuarioPrueba = '00000000-0000-4000-8000-00000000c0de';
 
+class _LetraFija extends LetraGrande {
+  _LetraFija(this.valor);
+
+  final bool valor;
+
+  @override
+  bool build() => valor;
+}
+
 Future<void> _cargarLetras() async {
   final roboto = FontLoader(familiaRoboto);
   for (final peso in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
@@ -57,6 +67,7 @@ Future<void> _cargarLetras() async {
 }
 
 const celular = Size(390, 844);
+const celular360 = Size(360, 740);
 const computadora = Size(1440, 900);
 
 void main() {
@@ -69,10 +80,13 @@ void main() {
 
   for (final (nombre, tamano) in [
     ('celular', celular),
+    ('celular360', celular360),
+    ('celular360-letragrande', celular360),
     ('computadora', computadora),
   ]) {
+    final grande = nombre.endsWith('letragrande');
     testWidgets('elegir-$nombre', (tester) async {
-      final s = await _abrir(tester, tamano);
+      final s = await _abrir(tester, tamano, grande: grande);
       await s.foto('1-elegir-$nombre');
     });
 
@@ -80,6 +94,7 @@ void main() {
       final s = await _abrir(
         tester,
         tamano,
+        grande: grande,
         archivo: 'test/fixtures/planilla_desordenada.csv',
       );
       await s.tocar('Una planilla de Excel');
@@ -90,6 +105,7 @@ void main() {
       final s = await _abrir(
         tester,
         tamano,
+        grande: grande,
         archivo: 'test/fixtures/planilla_con_errores.csv',
       );
       await s.tocar('Una planilla de Excel');
@@ -101,6 +117,7 @@ void main() {
       final s = await _abrir(
         tester,
         tamano,
+        grande: grande,
         archivo: 'test/fixtures/planilla_desordenada.csv',
       );
       await s.tocar('Una planilla de Excel');
@@ -109,11 +126,12 @@ void main() {
       await s.foto('4-listo-planilla-$nombre');
     });
 
-    if (toborochi.isNotEmpty) {
+    if (toborochi.isNotEmpty && !nombre.startsWith('celular360')) {
       testWidgets('toborochi-$nombre', (tester) async {
         final s = await _abrir(
           tester,
           tamano,
+          grande: grande,
           archivo: toborochi,
           fincaNueva: true,
         );
@@ -219,6 +237,7 @@ Future<_Sesion> _abrir(
   Size tamano, {
   String? archivo,
   bool fincaNueva = false,
+  bool grande = false,
 }) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.windows;
   addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -254,6 +273,7 @@ Future<_Sesion> _abrir(
   final contenedor = ProviderContainer(
     overrides: [
       baseLocalProvider.overrideWithValue(db),
+      letraGrandeProvider.overrideWith(() => _LetraFija(grande)),
       servidorFincasProvider.overrideWithValue(null),
       hoyProvider.overrideWithValue(hoy),
       elegirArchivoProvider.overrideWithValue(

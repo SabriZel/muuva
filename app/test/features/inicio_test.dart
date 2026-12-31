@@ -104,11 +104,7 @@ void main() {
       ('Vacuna de Aftosa', '25 animales · en 5 días', 'Anotar'),
       ('6 vacas vacías', 'Revisar o vender', 'Ver'),
       ('4 terneros para destetar', 'Cumplieron 8 meses', 'Anotar'),
-      (
-        '1 torete para decidir',
-        '¿Toro o novillo? · cumplieron 24 meses',
-        'Ver',
-      ),
+      ('1 torete para decidir', '¿Toro o novillo? · cumplió 24 meses', 'Ver'),
       ('1 animal no aparece', 'Si aparece, anótalo en su ficha', 'Ver'),
     ]);
 

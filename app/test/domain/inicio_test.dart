@@ -90,6 +90,21 @@ void main() {
       texto(TipoAviso.destetar, hoy, Urgencia.pendiente).detalle,
       'Cumplieron 6 meses',
     );
+
+    String deUno(TipoAviso t) => textoDeAviso(
+      Aviso(
+        tipo: t,
+        animalIds: const ['a'],
+        urgencia: Urgencia.pendiente,
+        fecha: hoy,
+      ),
+      hoy,
+      const ReglasFinca(edadDesteteMeses: 6),
+    ).detalle;
+    expect(deUno(TipoAviso.destetar), 'Cumplió 6 meses');
+    expect(deUno(TipoAviso.servidasSinTacto), startsWith('Servida hace'));
+    expect(deUno(TipoAviso.toretesParaDecidir), contains('cumplió'));
+    expect(deUno(TipoAviso.sinFierro), 'Ponerle el fierro de su dueño');
   });
 
   test('por parir pronto: dentro de los días de "Por parir", la más próxima '

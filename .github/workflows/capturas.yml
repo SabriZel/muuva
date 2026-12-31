@@ -1,0 +1,54 @@
+# Capturas: saca las capturas de todas las pantallas (360, 390 y 1440 px, y con
+# Letra grande) para compararlas con docs/boceto/capturas. Corre en las ramas
+# parte/* y deja las imágenes en la corrida. No usa ningún secreto.
+name: Capturas
+
+on:
+  push:
+    branches: ['parte/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capturas:
+    name: ${{ matrix.grupo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [agregar, ajustes, animales, anotar, entrada, guardado, importar, inicio]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: SQLite
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - run: flutter pub get
+
+      - name: Sacar las capturas
+        run: |
+          mkdir -p "$RUNNER_TEMP/capturas"
+          flutter test "tool/capturas/capturas_${{ matrix.grupo }}_test.dart" \
+            --dart-define=CAPTURAS="$RUNNER_TEMP/capturas"
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.grupo }}
+          path: ${{ runner.temp }}/capturas

@@ -83,8 +83,8 @@ abstract final class TextosAgregar {
   static const muchosTexto =
       'Sube tu planilla de Excel y los cargamos todos de una vez. Te '
       'mostramos cómo quedarían antes de guardar.';
-  static const arrastra = 'Arrastra tu Excel aquí';
-  static const haceClic = 'o haz clic para buscarlo';
+  static const arrastra = 'Elige tu archivo de Excel';
+  static const haceClic = 'Haz clic para buscarlo';
   static const planillaEjemplo = 'Descargar planilla de ejemplo';
   static const tituloCompra = 'Animales comprados';
   static String compraA(String? vendedor, String fecha) => vendedor == null
@@ -440,9 +440,13 @@ class _AgregarPantallaState extends ConsumerState<AgregarPantalla> {
   @override
   Widget build(BuildContext context) {
     final finca = ref.watch(fincaActivaProvider).value;
-    final marcas = ref.watch(marcasProvider).value ?? const <Marca>[];
     final lotes = ref.watch(lotesProvider).value ?? const <Lote>[];
-    final filas = ref.watch(filasAnimalesProvider).value ?? const [];
+    final filas =
+        ref.watch(filasAnimalesProvider).value ?? const <FilaAnimalLista>[];
+    // La marca con más animales primero, igual que en Mis animales.
+    final cuenta = contarPorMarca(filas);
+    final marcas = [...ref.watch(marcasProvider).value ?? const <Marca>[]]
+      ..sort((a, b) => (cuenta[b.id] ?? 0).compareTo(cuenta[a.id] ?? 0));
     final computadora = MuuvaMedidas.esComputadora(
       MediaQuery.sizeOf(context).width,
     );
@@ -1234,7 +1238,14 @@ class _Etiqueta extends StatelessWidget {
         Text.rich(
           TextSpan(
             text: texto,
-            children: [if (obligatorio) const TextSpan(text: ' *')],
+            children: [
+              if (obligatorio)
+                TextSpan(
+                  text: ' *',
+                  style: TextStyle(color: Estado.problema.tinta),
+                  semanticsLabel: ', obligatorio',
+                ),
+            ],
           ),
           style: MuuvaTexto.etiqueta,
         ),

@@ -22,7 +22,7 @@ abstract final class TextosFicha {
   static const partos = 'Partos';
   static const peso = 'Peso';
   static const ultimoPeso = 'Último peso';
-  static const marcaMadre = 'Identificación madre';
+  static const marcaMadre = 'Madre';
   static const madre = 'Madre';
   static const padre = 'Padre';
   static const lote = 'Lote';
@@ -673,7 +673,7 @@ class _LoQueCosto extends StatelessWidget {
       constraints: const BoxConstraints(
         minHeight: MuuvaMedidas.altoBotonPrincipal,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: MuuvaColores.superficie,
         borderRadius: BorderRadius.circular(MuuvaMedidas.radioBoton),

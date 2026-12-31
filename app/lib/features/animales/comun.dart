@@ -18,7 +18,7 @@ abstract final class TextosAnimales {
   static const titulo = 'Mis animales';
   static const agregar = '+ Agregar';
   static const agregarAnimal = 'Agregar animal';
-  static const buscar = 'Buscar por identificación, arete o nombre';
+  static const buscar = 'Número, arete o nombre';
   static const mas = 'Más';
   static const todos = 'Todos';
   static const todosLosLotes = 'Todos los lotes';

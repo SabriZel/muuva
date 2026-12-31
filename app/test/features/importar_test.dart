@@ -82,7 +82,7 @@ void main() {
 
     await tocar(tester, find.text('Cargar 5 animales'));
     await esperar(tester);
-    expect(find.text('Se cargaron 5 animales, 5 eventos.'), findsOneWidget);
+    expect(find.text('Se cargaron 5 animales y 5 eventos.'), findsOneWidget);
     final despues = (await tester.runAsync(() => db.select(db.animales).get()))!
         .length;
     expect(despues - antes, 5);
