@@ -1,10 +1,11 @@
-# Revisar: en cada push a dev (y en cada pull request a dev) corre
-# `flutter analyze` y `flutter test`. No usa ningún secreto.
+# Revisar: en cada push a dev o a una rama parte/* (y en cada pull request a
+# dev) corre `flutter analyze` y `flutter test`, y prueba que la web abra sin
+# señal en Chrome y en el motor de Safari. No usa ningún secreto.
 name: Revisar
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, 'parte/**']
   pull_request:
     branches: [dev]
 
@@ -44,3 +45,50 @@ jobs:
 
       - name: Probar
         run: flutter test
+
+  web:
+    name: Web sin señal
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: flutter pub get
+
+      # Con un servidor inventado: la prueba no habla con Supabase.
+      - name: Armar la web
+        run: |
+          flutter build web --release --no-web-resources-cdn \
+            --dart-define=SUPABASE_URL=https://muuva.invalid \
+            --dart-define=SUPABASE_ANON_KEY=sb_publishable_prueba
+          node tool/web/armar_sin_senal.mjs build/web
+
+      - name: Preparar los navegadores de prueba
+        working-directory: app/tool/web
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+
+      - name: Probar que abre sin señal
+        run: node tool/web/probar_sin_senal.mjs build/web capturas_web
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-web
+          path: app/capturas_web
+          if-no-files-found: ignore

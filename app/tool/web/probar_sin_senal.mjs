@@ -1,0 +1,107 @@
+// Prueba que la web armada abre sin señal, en Chrome y en el motor de Safari:
+//   1. abre con señal y espera a que la app quede guardada;
+//   2. apaga el servidor, cierra la página y la abre de nuevo;
+//   3. publica una versión nueva y comprueba que se pone en la apertura siguiente.
+//   node probar_sin_senal.mjs <carpeta web armada> <carpeta de capturas>
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, webkit } from 'playwright';
+
+const [origen, capturas] = [resolve(process.argv[2]), resolve(process.argv[3] ?? 'capturas')];
+const aqui = dirname(fileURLToPath(import.meta.url));
+mkdirSync(capturas, { recursive: true });
+
+const tipos = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf',
+};
+
+/** Servidor parecido a Cloudflare Pages: lo que no existe devuelve la página de entrada. */
+function servidor(carpeta, puerto = 0) {
+  const s = createServer((pedido, respuesta) => {
+    const ruta = decodeURIComponent(new URL(pedido.url, 'http://x').pathname);
+    if (ruta === '/index.html') return respuesta.writeHead(308, { location: '/' }).end();
+    let archivo = join(carpeta, normalize(ruta));
+    if (!existsSync(archivo) || statSync(archivo).isDirectory()) archivo = join(carpeta, 'index.html');
+    respuesta.writeHead(200, {
+      'content-type': tipos[extname(archivo)] ?? 'application/octet-stream',
+      'cache-control': 'public, max-age=0, must-revalidate',
+    });
+    respuesta.end(readFileSync(archivo));
+  });
+  return new Promise((listo) => s.listen(puerto, '127.0.0.1', () => listo(s)));
+}
+const apagar = (s) => new Promise((listo) => { s.close(listo); s.closeAllConnections(); });
+
+function exigir(condicion, mensaje) {
+  if (!condicion) throw new Error(mensaje);
+  console.log(`  bien: ${mensaje}`);
+}
+
+async function abrir(contexto, url) {
+  const pagina = await contexto.newPage();
+  pagina.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(`  [${m.type()}] ${m.text()}`));
+  pagina.on('pageerror', (e) => console.log(`  [falla] ${e.message}`));
+  await pagina.goto(url, { waitUntil: 'commit', timeout: 20000 });
+  await pagina.waitForFunction(() => window.primerCuadro === true, null, { timeout: 45000 });
+  await pagina.waitForTimeout(2000); // que lea la base local y dibuje
+  return pagina;
+}
+
+async function probar(nombre, motor) {
+  console.log(nombre);
+  const carpeta = mkdtempSync(join(tmpdir(), 'muuva-web-'));
+  cpSync(origen, carpeta, { recursive: true });
+  let s = await servidor(carpeta);
+  const puerto = s.address().port;
+  const url = `http://127.0.0.1:${puerto}/`;
+  const contexto = await motor.launchPersistentContext(mkdtempSync(join(tmpdir(), 'muuva-perfil-')), {
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await contexto.addInitScript(() =>
+      window.addEventListener('flutter-first-frame', () => (window.primerCuadro = true)));
+
+    let pagina = await abrir(contexto, url);
+    await pagina.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await pagina.screenshot({ path: join(capturas, `${nombre}-1-con-senal.png`) });
+    exigir(true, 'abre con señal y queda guardada');
+    await pagina.close();
+
+    await apagar(s);
+    let cortado = false;
+    await fetch(url).catch(() => (cortado = true));
+    exigir(cortado, 'el servidor está apagado');
+    pagina = await abrir(contexto, url);
+    await pagina.screenshot({ path: join(capturas, `${nombre}-2-sin-senal.png`) });
+    exigir(true, 'cerrada y abierta de nuevo sin señal');
+    await pagina.close();
+    pagina = await abrir(contexto, `${url}?code=prueba#/animales`);
+    exigir(true, 'abre sin señal también desde otra dirección');
+    await pagina.close();
+
+    appendFileSync(join(carpeta, 'main.dart.js'), '\nwindow.versionDePrueba = 2;\n');
+    execFileSync(process.execPath, [join(aqui, 'armar_sin_senal.mjs'), carpeta], { stdio: 'inherit' });
+    s = await servidor(carpeta, puerto);
+    pagina = await abrir(contexto, url);
+    exigir((await pagina.evaluate(() => window.versionDePrueba)) === undefined, 'no cambia de versión con la app abierta');
+    await pagina.waitForFunction(
+      () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
+    await pagina.close();
+    await apagar(s);
+    pagina = await abrir(contexto, url);
+    exigir((await pagina.evaluate(() => window.versionDePrueba)) === 2, 'la versión nueva se pone en la apertura siguiente, incluso sin señal');
+    await pagina.close();
+  } finally {
+    await contexto.close();
+    if (s.listening) await apagar(s);
+  }
+}
+
+const resultados = await Promise.allSettled([probar('chrome', chromium), probar('safari', webkit)]);
+for (const r of resultados) if (r.status === 'rejected') console.error(r.reason);
+process.exit(resultados.some((r) => r.status === 'rejected') ? 1 : 0);
