@@ -21,7 +21,8 @@ Avisos de abajo en computadora: ya no cruzan toda la pantalla.
 - [x] La web abre sin señal (Chrome y el motor de Safari en GitHub; probado en un iPhone 14).
 - [x] `docs/guia-de-uso.md`.
 - [x] `flutter analyze` y `flutter test` en verde en GitHub.
-- [ ] En el iPhone, en modo avión: anotar, cerrar, abrir y ver que sigue; con señal, que aparezca en la computadora.
+- [x] En el iPhone, en modo avión: anotar, cerrar, abrir y ver que sigue (31 dic 2026).
+- [ ] Al volver la señal, que lo anotado en el iPhone aparezca en la computadora.
 - [ ] Arranque y desplazamiento en modo profile en un Android de gama baja (falta conseguir el celular).
 - [ ] Instalar el APK en un Android de verdad.
 
