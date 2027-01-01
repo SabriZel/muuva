@@ -4,6 +4,7 @@
 //   3. publica versiones nuevas y comprueba que cada una se pone en la apertura siguiente.
 //   node probar_sin_senal.mjs <carpeta web armada> <carpeta de capturas>
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -13,7 +14,7 @@ import { chromium, webkit } from 'playwright';
 
 const [origen, capturas] = [resolve(process.argv[2]), resolve(process.argv[3] ?? 'capturas')];
 /** Cuántas veces se cambia de versión: el cambio depende de tiempos y una sola no alcanza. */
-const CAMBIOS = 5;
+const CAMBIOS = Number(process.env.CAMBIOS ?? 5);
 const aqui = dirname(fileURLToPath(import.meta.url));
 mkdirSync(capturas, { recursive: true });
 
@@ -67,6 +68,25 @@ async function probar(nombre, motor) {
   try {
     await contexto.addInitScript(() =>
       window.addEventListener('flutter-first-frame', () => (window.primerCuadro = true)));
+    // Diario de cada apertura: qué service worker manda y cuándo cambia. Pasa
+    // las recargas (sessionStorage) y se muestra si algo salió raro.
+    await contexto.addInitScript(() => {
+      const sw = navigator.serviceWorker;
+      if (!sw) return;
+      const anotar = async (que) => {
+        const ms = Math.round(performance.now());
+        const controla = sw.controller;
+        const estado = controla?.state;
+        const r = await sw.getRegistration();
+        const linea = `${que}@${ms} controla=${estado} activo=${r?.active?.state}` +
+          ` mismo=${r?.active === controla} espera=${r?.waiting?.state}`;
+        sessionStorage.diario = `${sessionStorage.diario ?? ''}\n      ${linea}`;
+      };
+      anotar('inicio');
+      sw.addEventListener('controllerchange', () => anotar('cambio'));
+      window.addEventListener('flutter-first-frame', () => anotar('cuadro'));
+      for (const ms of [50, 150, 400, 1000, 3000, 6500]) setTimeout(() => anotar('reloj'), ms);
+    });
 
     let pagina = await abrir(contexto, url);
     await pagina.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -97,7 +117,37 @@ async function probar(nombre, motor) {
         () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
       await pagina.close();
       await apagar(s);
+      const inicio = Date.now();
       pagina = await abrir(contexto, url);
+      console.log(`  ${nombre}: abrió en ${Date.now() - inicio} ms`);
+      const tardo = Date.now() - inicio;
+      const diario = await pagina.evaluate(() => sessionStorage.diario);
+      if ((await version()) !== nueva || tardo > 6000 || diario.includes('mismo=false')) {
+        const esperada = createHash('sha256')
+          .update(readFileSync(join(carpeta, 'main.dart.js'))).digest('base64');
+        const visto = await pagina.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration();
+          const preguntar = (w) => w && Promise.race([
+            new Promise((listo) => {
+              const canal = new MessageChannel();
+              canal.port1.onmessage = (e) => listo(e.data);
+              w.postMessage('version', [canal.port2]);
+            }),
+            new Promise((listo) => setTimeout(() => listo('no contesta'), 3000)),
+          ]);
+          const texto = await fetch('main.dart.js').then((x) => x.text(), (e) => `${e}`);
+          const guardadas = (await (await caches.open('muuva-archivos')).keys())
+            .map((p) => new URL(p.url)).filter((u) => u.pathname.endsWith('/main.dart.js'))
+            .map((u) => u.searchParams.get('huella'));
+          return {
+            corre: window.versionDePrueba ?? 1, entrega: texto.slice(-30).trim(), guardadas,
+            controla: await preguntar(navigator.serviceWorker.controller),
+            activo: await preguntar(r?.active), espera: await preguntar(r?.waiting),
+          };
+        });
+        console.log(`  diario de ${nombre}, versión ${nueva}:${diario}`);
+        console.log(`  visto en ${nombre}: ${JSON.stringify({ esperada, ...visto })}`);
+      }
       exigir((await version()) === nueva, `la versión ${nueva} se pone en la apertura siguiente, incluso sin señal`);
       await pagina.close();
     }

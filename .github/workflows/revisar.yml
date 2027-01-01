@@ -47,8 +47,12 @@ jobs:
         run: flutter test
 
   web:
-    name: Web sin señal
+    name: Web sin señal (${{ matrix.vez }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        vez: [1, 2, 3]
     timeout-minutes: 30
     defaults:
       run:
@@ -83,12 +87,16 @@ jobs:
           npx playwright install --with-deps chromium webkit
 
       - name: Probar que abre sin señal
+        # El cambio de versión depende de tiempos: se repite mucho para que una
+        # falla de vez en cuando se vea acá y no al publicar.
+        env:
+          CAMBIOS: '20'
         run: node tool/web/probar_sin_senal.mjs build/web capturas_web
 
       - name: Guardar las capturas
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: capturas-web
+          name: capturas-web-${{ matrix.vez }}
           path: app/capturas_web
           if-no-files-found: ignore

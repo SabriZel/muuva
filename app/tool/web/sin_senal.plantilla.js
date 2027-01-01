@@ -59,6 +59,8 @@ self.addEventListener('activate', (evento) =>
 
 self.addEventListener('message', (evento) => {
   if (evento.data === 'activar') self.skipWaiting();
+  // Qué versión de la app guarda este service worker (lo usa la prueba).
+  if (evento.data === 'version') evento.ports[0]?.postMessage(ARCHIVOS.get('main.dart.js'));
 });
 
 self.addEventListener('fetch', (evento) => {
