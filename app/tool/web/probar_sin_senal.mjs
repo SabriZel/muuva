@@ -67,6 +67,25 @@ async function probar(nombre, motor) {
   try {
     await contexto.addInitScript(() =>
       window.addEventListener('flutter-first-frame', () => (window.primerCuadro = true)));
+    // Diario de cada apertura: qué service worker manda y cuándo cambia. Pasa
+    // las recargas (sessionStorage) y se muestra si algo salió raro.
+    await contexto.addInitScript(() => {
+      const sw = navigator.serviceWorker;
+      if (!sw) return;
+      const anotar = async (que) => {
+        const ms = Math.round(performance.now());
+        const controla = sw.controller;
+        const estado = controla?.state;
+        const r = await sw.getRegistration();
+        const linea = `${que}@${ms} controla=${estado} activo=${r?.active?.state}` +
+          ` mismo=${r?.active === controla} espera=${r?.waiting?.state}`;
+        sessionStorage.diario = `${sessionStorage.diario ?? ''}\n      ${linea}`;
+      };
+      anotar('inicio');
+      sw.addEventListener('controllerchange', () => anotar('cambio'));
+      window.addEventListener('flutter-first-frame', () => anotar('cuadro'));
+      for (const ms of [50, 150, 400, 1000, 3000, 6500]) setTimeout(() => anotar('reloj'), ms);
+    });
 
     let pagina = await abrir(contexto, url);
     await pagina.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -100,14 +119,10 @@ async function probar(nombre, motor) {
       const inicio = Date.now();
       pagina = await abrir(contexto, url);
       console.log(`  ${nombre}: abrió en ${Date.now() - inicio} ms`);
-      if ((await version()) !== nueva) {
-        console.log('  estado:', nombre, await pagina.evaluate(async () => {
-          const r = await navigator.serviceWorker.getRegistration();
-          return JSON.stringify({
-            controla: navigator.serviceWorker.controller?.state,
-            activo: r?.active?.state, espera: r?.waiting?.state, instala: r?.installing?.state,
-          });
-        }));
+      const tardo = Date.now() - inicio;
+      const diario = await pagina.evaluate(() => sessionStorage.diario);
+      if ((await version()) !== nueva || tardo > 6000 || diario.includes('mismo=false')) {
+        console.log(`  diario de ${nombre}, versión ${nueva}:${diario}`);
       }
       exigir((await version()) === nueva, `la versión ${nueva} se pone en la apertura siguiente, incluso sin señal`);
       await pagina.close();

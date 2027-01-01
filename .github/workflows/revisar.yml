@@ -47,8 +47,12 @@ jobs:
         run: flutter test
 
   web:
-    name: Web sin señal
+    name: Web sin señal (${{ matrix.vez }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        vez: [1, 2, 3]
     timeout-minutes: 30
     defaults:
       run:
@@ -93,6 +97,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: capturas-web
+          name: capturas-web-${{ matrix.vez }}
           path: app/capturas_web
           if-no-files-found: ignore
