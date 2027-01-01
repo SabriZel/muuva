@@ -97,7 +97,9 @@ async function probar(nombre, motor) {
         () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
       await pagina.close();
       await apagar(s);
+      const inicio = Date.now();
       pagina = await abrir(contexto, url);
+      console.log(`  ${nombre}: abrió en ${Date.now() - inicio} ms`);
       if ((await version()) !== nueva) {
         console.log('  estado:', nombre, await pagina.evaluate(async () => {
           const r = await navigator.serviceWorker.getRegistration();
