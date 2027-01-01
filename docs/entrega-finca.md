@@ -7,7 +7,7 @@ Lista para pasar de `muuva-prueba` al ambiente real. Se hace en este orden. **Es
 - [x] En supabase.com, crear el proyecto `muuva-real` (plan gratis, región São Paulo). La contraseña de la base se guarda en un lugar seguro, nunca en el repositorio ni en el chat.
 - [x] Aplicar las 6 migraciones de `supabase/migrations/` y comprobar que estén todas (31 dic 2026: tablas, políticas, permisos y disparadores iguales a `muuva-prueba`).
 - [ ] **No** cargar la finca de ejemplo.
-- [ ] Correo, igual que en `muuva-prueba`: SMTP propio, código de 6 números y las dos plantillas (`supabase/templates/codigo.html`).
+- [x] Correo, igual que en `muuva-prueba`: SMTP propio, código de 6 números y las dos plantillas (`supabase/templates/codigo.html`).
 - [ ] *URL Configuration*: `https://muuva-app.pages.dev` y `bo.muuva.muuva://entrar`.
 - [ ] Probar que el código le llegue a un correo que no sea del equipo de Supabase.
 
@@ -15,11 +15,12 @@ Lista para pasar de `muuva-prueba` al ambiente real. Se hace en este orden. **Es
 
 - [x] En cada celular y computadora donde se probó: esperar a que no quede nada por subir y **Cerrar sesión** en Ajustes. Lo de prueba no pasa al real.
 - [x] Cambiar en GitHub los secretos `SUPABASE_URL` y `SUPABASE_ANON_KEY` por los de `muuva-real` (la clave *publishable*, nunca la *secret* ni la `service_role`).
-- [ ] Sacar una versión nueva (hecho: v0.2.0) y entrar.
+- [x] Sacar una versión nueva (v0.2.0) y entrar: el código de 6 números llega y la finca quedó creada en `muuva-real` (1 ene 2027).
+- [ ] Entrar también en la computadora y ver la misma finca.
 
 Desde ese momento, la web y el APK publicados usan los datos reales. Para probar cambios queda `muuva-prueba` en la computadora, con `app/.env`.
 
-- [ ] **Antes de cargar los animales:** en modo avión, anotar algo, esperar unos minutos y volver a la señal. Tiene que subir solo y verse en la computadora.
+- [ ] **Antes de cargar los animales:** en modo avión, cambiar el nombre de la finca, esperar unos minutos y volver a la señal. Tiene que subir solo y verse en la computadora.
 
 ## 3 · Cargar los animales
 
