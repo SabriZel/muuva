@@ -237,6 +237,12 @@ class Sincronizacion extends Notifier<EstadoSincronizacion> {
         ultimaVez: ref.read(ahoraProvider),
         primeraCarga: () => null,
       );
+    } on SinAcceso catch (e) {
+      // Le quitaron el acceso: lo de la finca sale de este celular.
+      _fincaRevisada = null;
+      state = const EstadoSincronizacion();
+      ref.read(fincaQuitadaProvider.notifier).poner(finca.nombre);
+      await ref.read(entradaRepositorioProvider).perdioElAcceso(e.fincaId);
     } on Object catch (e) {
       final fallos = state.fallosSeguidos + 1;
       if (e is! ErrorDeRed) debugPrint('Sincronizar: $e');

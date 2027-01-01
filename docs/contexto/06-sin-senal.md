@@ -29,6 +29,7 @@ Pantalla ──guardar──▶ Repositorio ──▶ Drift (SQLite) ──▶ c
   - Cosas editables (`fincas`, `marcas`, `lotes`, `animales`): upsert que actualiza, siempre con `actualizado_en` (ver Conflictos).
   - No hace falta mandar `seq`: lo pone el servidor. `creado_por` tiene que ser el usuario conectado o el servidor rechaza la fila.
 - Orden de tablas en cada tanda: `fincas` → `marcas` → `lotes` → `animales` → `eventos` → `eventos_plata` → `cambios`, para no romper llaves foráneas.
+- Antes de bajar se pregunta si la persona sigue en el equipo (`tengoAcceso`): el servidor no da error al que sacaron, solo deja de mandarle filas. Si ya no está, se borra lo de esa finca en el celular, también lo que no subió, y se cierra la sesión (o pasa a su otra finca). Sin señal no se borra nada, y una finca que todavía no subió no cuenta como "sin acceso".
 - Si el servidor rechaza una fila por permisos o datos inválidos: se marca con `ultimo_error`, **no bloquea** al resto, y se muestra en Ajustes → "Cosas que no se pudieron subir" con palabras simples.
 - Si falla la red: reintentar con espera creciente (5 s, 30 s, 2 min, 10 min).
 

@@ -106,6 +106,36 @@ class BaseLocal extends _$BaseLocal {
     );
   });
 
+  /// Borra lo de una sola finca (datos, fotos y lo que estaba por subir) y
+  /// deja [activa] como la finca de este celular.
+  Future<void> borrarFinca(
+    String fincaId, {
+    required String activa,
+  }) => transaction(() async {
+    await cambiarYo(YoCompanion(fincaActivaId: Value(activa)));
+    for (final t in allTables) {
+      if (!t.columnsByName.containsKey('finca_id')) continue;
+      await customUpdate(
+        'DELETE FROM ${t.actualTableName} WHERE finca_id = ?',
+        variables: [Variable.withString(fincaId)],
+        updates: {t},
+        updateKind: UpdateKind.delete,
+      );
+    }
+    for (final c in await select(colaPorSubir).get()) {
+      final fila = jsonDecode(c.payload) as Map;
+      if (c.filaId == fincaId || fila['finca_id'] == fincaId) {
+        await (delete(colaPorSubir)..where((x) => x.id.equals(c.id))).go();
+      }
+    }
+    await (delete(
+      fotosPorSubir,
+    )..where((f) => f.rutaServidor.like('$fincaId/%'))).go();
+    await (delete(fotosLocales)..where((f) => f.ruta.like('$fincaId/%'))).go();
+    await (delete(syncEstado)..where((s) => s.tabla.like('$fincaId:%'))).go();
+    await (delete(fincas)..where((f) => f.id.equals(fincaId))).go();
+  });
+
   /// Cambia la fila de `yo`.
   Future<void> cambiarYo(YoCompanion cambios) async {
     await leerYo();

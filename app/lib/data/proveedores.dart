@@ -218,6 +218,20 @@ final entradaRepositorioProvider = Provider<EntradaRepositorio>(
   ),
 );
 
+/// La finca a la que le quitaron el acceso a esta persona, para explicarle
+/// en Entrar por qué se cerró su sesión.
+class FincaQuitada extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void poner(String nombre) => state = nombre;
+  void olvidar() => state = null;
+}
+
+final fincaQuitadaProvider = NotifierProvider<FincaQuitada, String?>(
+  FincaQuitada.new,
+);
+
 /// Afuera, sin finca o adentro. Las rutas lo usan para elegir pantalla.
 final estadoEntradaProvider = StreamProvider<EstadoEntrada>(
   (ref) => ref.watch(entradaRepositorioProvider).verEstado(),

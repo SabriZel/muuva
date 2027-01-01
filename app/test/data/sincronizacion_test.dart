@@ -12,6 +12,7 @@ import 'package:muuva/data/repositorios/fincas_repositorio.dart';
 import 'package:muuva/data/sync/sincronizacion.dart';
 import 'package:muuva/domain/domain.dart';
 
+import 'entrada_test.dart' show AutenticacionFalsa;
 import 'servidor_falso.dart';
 
 const yoId = '00000000-0000-4000-8000-0000000000aa';
@@ -22,6 +23,7 @@ void main() {
 
   late ServidorFalso servidor;
   late StreamController<bool> senal;
+  late AutenticacionFalsa autenticacion;
 
   /// Un celular con la app abierta: el estado de guardado ya se mira (como
   /// en la pantalla), así que la sincronización arranca sola.
@@ -35,6 +37,8 @@ void main() {
       overrides: [
         baseLocalProvider.overrideWithValue(db),
         servidorSyncProvider.overrideWithValue(conServidor ? servidor : null),
+        servidorFincasProvider.overrideWithValue(null),
+        autenticacionProvider.overrideWithValue(autenticacion),
         haySenalProvider.overrideWith((ref) async* {
           yield conSenal;
           yield* senal.stream;
@@ -69,6 +73,8 @@ void main() {
     servidor = ServidorFalso();
     senal = StreamController<bool>.broadcast();
     addTearDown(senal.close);
+    autenticacion = AutenticacionFalsa();
+    addTearDown(autenticacion.sesiones.close);
   });
 
   test('al abrir con una finca, sube lo que había y queda todo '
@@ -201,6 +207,76 @@ void main() {
     expect(b.read(sincronizacionProvider).primeraCarga, isNull);
     await notifier.subirAhora();
     expect(b.read(sincronizacionProvider).primeraCarga, isNull);
+  });
+
+  Future<int> cuantos(BaseLocal db, String tabla) async =>
+      (await db.customSelect('SELECT count(*) AS n FROM $tabla').getSingle())
+          .read<int>('n');
+
+  test('si le quitan el acceso, se borra lo guardado, se cierra la sesión y '
+      'se explica por qué', () async {
+    final (c, db) = await celular();
+    await crearFinca(db);
+    await listo(c);
+    expect(await cuantos(db, 'marcas'), 1);
+
+    servidor.sinAcceso = true;
+    await listo(c);
+    for (final t in ['fincas', 'marcas', 'lotes', 'cola_por_subir']) {
+      expect(await cuantos(db, t), 0, reason: t);
+    }
+    final yo = await db.leerYo();
+    expect(yo.usuarioId, isNull);
+    expect(yo.fincaActivaId, isNull);
+    expect(autenticacion.salio, isTrue);
+    expect(c.read(fincaQuitadaProvider), 'El Rodeo');
+  });
+
+  test('sin señal no se pierde nada aunque le hayan quitado el acceso; al '
+      'volver la señal se entera', () async {
+    final (c, db) = await celular();
+    await crearFinca(db);
+    await listo(c);
+
+    servidor
+      ..sinAcceso = true
+      ..sinSenal = true;
+    await listo(c);
+    expect(await cuantos(db, 'fincas'), 1);
+    expect(autenticacion.salio, isFalse);
+
+    servidor.sinSenal = false;
+    await c.read(sincronizacionProvider.notifier).subirAhora();
+    expect(await cuantos(db, 'fincas'), 0);
+    expect(autenticacion.salio, isTrue);
+  });
+
+  test('una finca que el servidor todavía no aceptó no se borra', () async {
+    final (c, db) = await celular();
+    servidor.sinSenal = true;
+    final finca = await crearFinca(db);
+    servidor
+      ..rechazos[finca.id] = '23514'
+      ..sinSenal = false
+      ..sinAcceso = true;
+    await c.read(sincronizacionProvider.notifier).subirAhora();
+    expect(await cuantos(db, 'fincas'), 1);
+    expect(autenticacion.salio, isFalse);
+  });
+
+  test('con otra finca, pasa a la otra y solo se borra la que le '
+      'quitaron', () async {
+    final (c, db) = await celular(conSenal: false);
+    final una = await crearFinca(db);
+    final otra = await crearFinca(db);
+    await c.read(entradaRepositorioProvider).perdioElAcceso(una.id);
+    expect((await db.leerYo()).fincaActivaId, otra.id);
+    expect((await db.select(db.fincas).get()).map((f) => f.id), [otra.id]);
+    expect((await db.select(db.marcas).get()).map((m) => m.fincaId), [otra.id]);
+    final cola = await db.select(db.colaPorSubir).get();
+    expect(cola, isNotEmpty);
+    expect(cola.where((x) => x.payload.contains(una.id)), isEmpty);
+    expect(autenticacion.salio, isFalse);
   });
 
   test('sin servidor no hace nada y dice "Guardado en este celular"', () async {
