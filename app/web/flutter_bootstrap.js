@@ -35,15 +35,16 @@
     const anterior = trabajadores.controller;
     if (!anterior) return;
     const registro = await trabajadores.getRegistration();
-    const cambiando =
-      registro?.active?.state === 'activating' || anterior.state === 'redundant';
+    // Si la página ya la maneja la versión activa no hay nada que esperar,
+    // aunque Safari la deje como "activating" para siempre.
+    const cambiando = !!registro?.active && registro.active !== anterior;
     if (!registro?.waiting && !cambiando) return;
     // Safari a veces no avisa del cambio (o pierde el pedido): se mira cada
     // medio segundo cómo va y se vuelve a pedir, sin depender del aviso.
     for (let vez = 0; vez < 12; vez++) {
       registro.waiting?.postMessage('activar');
       await new Promise((listo) => setTimeout(listo, 500));
-      if (!registro.waiting && registro.active?.state === 'activated') {
+      if (!registro.waiting && registro.active !== anterior) {
         location.reload();
         await new Promise(() => {}); // se está recargando: no abrir la anterior
       }

@@ -4,6 +4,7 @@
 //   3. publica versiones nuevas y comprueba que cada una se pone en la apertura siguiente.
 //   node probar_sin_senal.mjs <carpeta web armada> <carpeta de capturas>
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -122,7 +123,30 @@ async function probar(nombre, motor) {
       const tardo = Date.now() - inicio;
       const diario = await pagina.evaluate(() => sessionStorage.diario);
       if ((await version()) !== nueva || tardo > 6000 || diario.includes('mismo=false')) {
+        const esperada = createHash('sha256')
+          .update(readFileSync(join(carpeta, 'main.dart.js'))).digest('base64');
+        const visto = await pagina.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration();
+          const preguntar = (w) => w && Promise.race([
+            new Promise((listo) => {
+              const canal = new MessageChannel();
+              canal.port1.onmessage = (e) => listo(e.data);
+              w.postMessage('version', [canal.port2]);
+            }),
+            new Promise((listo) => setTimeout(() => listo('no contesta'), 3000)),
+          ]);
+          const texto = await fetch('main.dart.js').then((x) => x.text(), (e) => `${e}`);
+          const guardadas = (await (await caches.open('muuva-archivos')).keys())
+            .map((p) => new URL(p.url)).filter((u) => u.pathname.endsWith('/main.dart.js'))
+            .map((u) => u.searchParams.get('huella'));
+          return {
+            corre: window.versionDePrueba ?? 1, entrega: texto.slice(-30).trim(), guardadas,
+            controla: await preguntar(navigator.serviceWorker.controller),
+            activo: await preguntar(r?.active), espera: await preguntar(r?.waiting),
+          };
+        });
         console.log(`  diario de ${nombre}, versión ${nueva}:${diario}`);
+        console.log(`  visto en ${nombre}: ${JSON.stringify({ esperada, ...visto })}`);
       }
       exigir((await version()) === nueva, `la versión ${nueva} se pone en la apertura siguiente, incluso sin señal`);
       await pagina.close();
