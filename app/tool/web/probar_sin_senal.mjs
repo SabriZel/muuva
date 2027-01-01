@@ -55,6 +55,33 @@ async function abrir(contexto, url) {
   return pagina;
 }
 
+/**
+ * Espera a que la versión nueva termine de bajar y quede lista para ponerse.
+ * No sirve `waitForFunction`: no espera las promesas, las toma por un sí, y el
+ * servidor se apagaba a veces con la versión a medio bajar.
+ */
+async function esperarVersion(pagina, esperada) {
+  const limite = Date.now() + 30000;
+  let lista;
+  while (Date.now() < limite) {
+    lista = await pagina.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      if (!r?.waiting) return null;
+      return Promise.race([
+        new Promise((listo) => {
+          const canal = new MessageChannel();
+          canal.port1.onmessage = (e) => listo(e.data);
+          r.waiting.postMessage('version', [canal.port2]);
+        }),
+        new Promise((listo) => setTimeout(() => listo('no contesta'), 3000)),
+      ]);
+    });
+    if (lista === esperada) return;
+    await pagina.waitForTimeout(200);
+  }
+  throw new Error(`la versión nueva no terminó de bajar (en espera: ${lista})`);
+}
+
 async function probar(nombre, motor) {
   console.log(nombre);
   const carpeta = mkdtempSync(join(tmpdir(), 'muuva-web-'));
@@ -113,8 +140,9 @@ async function probar(nombre, motor) {
       s = await servidor(carpeta, puerto);
       pagina = await abrir(contexto, url);
       exigir((await version()) === nueva - 1, `no cambia a la versión ${nueva} con la app abierta`);
-      await pagina.waitForFunction(
-        () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting), null, { timeout: 30000, polling: 500 });
+      const esperada = createHash('sha256')
+        .update(readFileSync(join(carpeta, 'main.dart.js'))).digest('base64');
+      await esperarVersion(pagina, esperada);
       await pagina.close();
       await apagar(s);
       const inicio = Date.now();
@@ -123,8 +151,6 @@ async function probar(nombre, motor) {
       const tardo = Date.now() - inicio;
       const diario = await pagina.evaluate(() => sessionStorage.diario);
       if ((await version()) !== nueva || tardo > 6000 || diario.includes('mismo=false')) {
-        const esperada = createHash('sha256')
-          .update(readFileSync(join(carpeta, 'main.dart.js'))).digest('base64');
         const visto = await pagina.evaluate(async () => {
           const r = await navigator.serviceWorker.getRegistration();
           const preguntar = (w) => w && Promise.race([
