@@ -35,6 +35,9 @@ abstract final class TextosEntrar {
   static String otroCodigoEn(int segundos) =>
       'Mandar otro código en $segundos s';
   static const otroCorreo = 'Usar otro correo';
+  static String sinAcceso(String finca) =>
+      'Ya no tienes acceso a $finca. Si es un error, habla con el dueño de la '
+      'finca.';
   static const codigoReenviado = 'Te mandamos otro código.';
   static const faltaCorreo = 'Escribe tu correo.';
   static const correoMalo =
@@ -127,6 +130,7 @@ class _EntrarPantallaState extends ConsumerState<EntrarPantalla> {
       await _auth.mandarCodigo(correo);
       if (!mounted) return;
       _codigo.clear();
+      ref.read(fincaQuitadaProvider.notifier).olvidar();
       setState(() {
         _enviadoA = correo;
         if (otraVez) _aviso = TextosEntrar.codigoReenviado;
@@ -193,6 +197,10 @@ class _EntrarPantallaState extends ConsumerState<EntrarPantalla> {
         const SizedBox(height: MuuvaMedidas.e16),
         if (_error != null) ...[
           AvisoError(_error!),
+          const SizedBox(height: MuuvaMedidas.e16),
+        ],
+        if (ref.watch(fincaQuitadaProvider) case final finca?) ...[
+          AvisoError(TextosEntrar.sinAcceso(finca)),
           const SizedBox(height: MuuvaMedidas.e16),
         ],
         BotonPrincipal(

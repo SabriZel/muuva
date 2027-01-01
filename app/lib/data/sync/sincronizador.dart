@@ -173,13 +173,39 @@ class Sincronizador {
     return fila == null;
   }
 
+  /// Si el servidor ya conoce la finca: alguna vez bajó, o no queda en la
+  /// cola. Una finca que todavía no subió no es "sin acceso".
+  Future<bool> _estaEnElServidor(String fincaId) async {
+    final bajada =
+        await (db.select(db.syncEstado)..where(
+              (s) =>
+                  s.tabla.equals(_clave(fincaId, 'fincas')) &
+                  s.ultimoSeq.isBiggerThanValue(0),
+            ))
+            .getSingleOrNull();
+    if (bajada != null) return true;
+    final enCola =
+        await (db.select(db.colaPorSubir)
+              ..where(
+                (c) => c.tabla.equals('fincas') & c.filaId.equals(fincaId),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return enCola == null;
+  }
+
   /// Baja lo nuevo de [fincaId], tabla por tabla, de a [tamanoPagina] filas,
   /// desde un poco antes del último `seq` visto. [avance] cuenta los
-  /// animales la primera vez.
+  /// animales la primera vez. Si a la persona le quitaron el acceso, avisa
+  /// con [SinAcceso] y no baja nada.
   Future<void> bajar(
     String fincaId, {
     void Function(AvanceCarga avance)? avance,
   }) async {
+    if (await _estaEnElServidor(fincaId) &&
+        !await servidor.tengoAcceso(fincaId)) {
+      throw SinAcceso(fincaId);
+    }
     final total = avance == null
         ? 0
         : await servidor.contar('animales', fincaId: fincaId);

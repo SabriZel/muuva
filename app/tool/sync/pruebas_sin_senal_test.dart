@@ -89,6 +89,10 @@ class ServidorConCorte implements ServidorSync {
   );
 
   @override
+  Future<bool> tengoAcceso(String fincaId) =>
+      _si(() => real.tengoAcceso(fincaId));
+
+  @override
   Future<List<FilaServidor>> bajarPerfiles() => _si(real.bajarPerfiles);
 
   @override

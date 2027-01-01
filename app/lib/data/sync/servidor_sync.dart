@@ -29,6 +29,15 @@ class RechazoDelServidor implements Exception {
   String toString() => 'Rechazo ($codigo): $detalle';
 }
 
+/// El dueño le quitó a esta persona el acceso a la finca.
+class SinAcceso implements Exception {
+  const SinAcceso(this.fincaId);
+  final String fincaId;
+
+  @override
+  String toString() => 'Sin acceso a la finca $fincaId';
+}
+
 /// Lo que el sincronizador le pide al servidor. Hay una versión con
 /// Supabase y otra de mentira para las pruebas.
 abstract interface class ServidorSync {
@@ -44,6 +53,10 @@ abstract interface class ServidorSync {
     required int desde,
     int limite = tamanoPagina,
   });
+
+  /// Si la persona que entró sigue en el equipo de la finca. Sin esto no se
+  /// nota que le quitaron el acceso: el servidor solo deja de mandar filas.
+  Future<bool> tengoAcceso(String fincaId);
 
   /// Los perfiles que la persona puede ver (el suyo y los de su equipo).
   Future<List<FilaServidor>> bajarPerfiles();
@@ -126,6 +139,19 @@ class ServidorSyncSupabase implements ServidorSync {
   );
 
   @override
+  Future<bool> tengoAcceso(String fincaId) => _hablar(() async {
+    final yo = _cliente.auth.currentUser?.id;
+    if (yo == null) throw const ErrorDeRed('sin sesión');
+    final filas = await _cliente
+        .from('usuarios_finca')
+        .select('usuario_id')
+        .eq('finca_id', fincaId)
+        .eq('usuario_id', yo)
+        .eq('activo', true);
+    return filas.isNotEmpty;
+  });
+
+  @override
   Future<List<FilaServidor>> bajarPerfiles() =>
       _hablar(() => _cliente.from('perfiles').select());
 
@@ -196,6 +222,9 @@ class SinServidorSync implements ServidorSync {
     required int desde,
     int limite = tamanoPagina,
   }) async => _nada();
+
+  @override
+  Future<bool> tengoAcceso(String fincaId) async => _nada();
 
   @override
   Future<List<FilaServidor>> bajarPerfiles() async => _nada();

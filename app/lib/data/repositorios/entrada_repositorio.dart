@@ -171,6 +171,36 @@ class EntradaRepositorio {
     );
   }
 
+  /// El dueño le quitó el acceso a [fincaId]: lo de esa finca se borra de
+  /// este celular, también lo que no subió (el servidor ya no lo acepta). Si
+  /// la persona tiene otra finca, pasa a esa; si no, se cierra la sesión.
+  Future<void> perdioElAcceso(String fincaId) async {
+    final yo = await db.leerYo();
+    final usuarioId = yo.usuarioId;
+    final otra = usuarioId == null
+        ? null
+        : await (db.select(db.usuariosFinca)
+                ..where(
+                  (u) =>
+                      u.usuarioId.equals(usuarioId) &
+                      u.activo &
+                      u.fincaId.equals(fincaId).not(),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+    if (otra != null) {
+      await db.borrarFinca(fincaId, activa: otra.fincaId);
+      return;
+    }
+    await db.borrarDatos();
+    try {
+      await autenticacion.salir();
+    } on Object catch (e) {
+      // Los datos ya no están; la sesión sola no deja ver nada.
+      debugPrint('No se pudo cerrar la sesión: $e');
+    }
+  }
+
   /// Cierra la sesión en este celular. Lo guardado se queda por si vuelve
   /// la misma persona; si entra otra, se borra (ver [alEntrar]). Lo que no
   /// subió se pierde en ese caso: la pantalla avisa antes.

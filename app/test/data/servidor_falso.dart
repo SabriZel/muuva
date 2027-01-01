@@ -113,6 +113,16 @@ class ServidorFalso implements ServidorSync, ServidorEquipo {
     return filas.take(limite).toList();
   }
 
+  /// Como si el dueño le hubiera quitado el acceso a quien pide: el servidor
+  /// no da error, solo deja de mandar filas.
+  bool sinAcceso = false;
+
+  @override
+  Future<bool> tengoAcceso(String fincaId) async {
+    _senal();
+    return !sinAcceso;
+  }
+
   @override
   Future<List<FilaServidor>> bajarPerfiles() async {
     _senal();
