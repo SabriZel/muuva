@@ -255,11 +255,13 @@ void main() {
     final (c, db) = await celular();
     servidor.sinSenal = true;
     final finca = await crearFinca(db);
+    await listo(c);
     servidor
       ..rechazos[finca.id] = '23514'
       ..sinSenal = false
       ..sinAcceso = true;
     await c.read(sincronizacionProvider.notifier).subirAhora();
+    await listo(c);
     expect(await cuantos(db, 'fincas'), 1);
     expect(autenticacion.salio, isFalse);
   });
