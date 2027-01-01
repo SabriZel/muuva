@@ -13,7 +13,7 @@ import { chromium, webkit } from 'playwright';
 
 const [origen, capturas] = [resolve(process.argv[2]), resolve(process.argv[3] ?? 'capturas')];
 /** Cuántas veces se cambia de versión: el cambio depende de tiempos y una sola no alcanza. */
-const CAMBIOS = 5;
+const CAMBIOS = Number(process.env.CAMBIOS ?? 5);
 const aqui = dirname(fileURLToPath(import.meta.url));
 mkdirSync(capturas, { recursive: true });
 
@@ -98,6 +98,15 @@ async function probar(nombre, motor) {
       await pagina.close();
       await apagar(s);
       pagina = await abrir(contexto, url);
+      if ((await version()) !== nueva) {
+        console.log('  estado:', nombre, await pagina.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration();
+          return JSON.stringify({
+            controla: navigator.serviceWorker.controller?.state,
+            activo: r?.active?.state, espera: r?.waiting?.state, instala: r?.installing?.state,
+          });
+        }));
+      }
       exigir((await version()) === nueva, `la versión ${nueva} se pone en la apertura siguiente, incluso sin señal`);
       await pagina.close();
     }
